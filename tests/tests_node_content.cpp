@@ -655,7 +655,6 @@ TEST(CellContentTest, MarkupInTheTextsAndObjectsOfACell)
             object.setProperty("char_offset", "0");
             if (CtAnchWidgType::ImageLatex == type) object.setProperty("filename", CtConst::LATEX_FILENAME);
             object.contentData = text;
-            object.setProperty("_content", text);
             cell.embeddedWidgets = {object};
             cells.push_back(cell);
         }

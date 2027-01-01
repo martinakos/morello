@@ -21,6 +21,7 @@
 
 #include "ct_delta_engine.h"
 #include "ct_base.h"
+#include "ct_content_edit.h"
 #include "ct_logging.h"
 #include <algorithm>
 #include <map>
@@ -351,6 +352,24 @@ bool forwardRCel(CtNodeContent& content, const std::vector<std::string>& parts)
     return true;
 }
 
+// RPL|start|..., see CtContentEdit::serialize()
+bool applyRPL(CtNodeContent& content, const std::vector<std::string>& parts, const bool forward)
+{
+    return CtContentEdit::replay(content, parts, 1, forward);
+}
+
+// CRpl|offset of the table|row|column|start in the cell|...
+bool applyCRpl(CtNodeContent& content, const std::vector<std::string>& parts, const bool forward)
+{
+    if (parts.size() < 6) return false;
+    const int offset = pos_of(content, parts[1]);
+    const size_t row = std::stoul(parts[2]), col = std::stoul(parts[3]);
+    const CtWidgetDesc table = content.getWidgetDescAt(offset);
+    if (row >= table.richTableData.size() or col >= table.richTableData[row].size()) return false;
+    CtNodeContent cell = CtContentEdit::from_cell(table.richTableData[row][col]);
+    return CtContentEdit::replay(cell, parts, 4, forward) and content.setWidgetRichTableCell(offset, row, col, CtContentEdit::to_cell(cell));
+}
+
 bool applySingleReverse(CtNodeContent& content, const std::string& line)
 {
     auto parts = splitPipe(line);
@@ -368,6 +387,8 @@ bool applySingleReverse(CtNodeContent& content, const std::string& line)
     if (type == "TCel") return reverseTCel(content, parts);
     if (type == "CBed") return reverseCBed(content, parts);
     if (type == "RCel") return reverseRCel(content, parts);
+    if (type == "RPL") return applyRPL(content, parts, false/*forward*/);
+    if (type == "CRpl") return applyCRpl(content, parts, false/*forward*/);
     return false;
 }
 
@@ -388,6 +409,8 @@ bool applySingleForward(CtNodeContent& content, const std::string& line)
     if (type == "TCel") return forwardTCel(content, parts);
     if (type == "CBed") return forwardCBed(content, parts);
     if (type == "RCel") return forwardRCel(content, parts);
+    if (type == "RPL") return applyRPL(content, parts, true/*forward*/);
+    if (type == "CRpl") return applyCRpl(content, parts, true/*forward*/);
     return false;
 }
 
@@ -702,6 +725,10 @@ std::optional<std::string> join_lines(const std::string& older, const std::strin
     if ("RCel" == type and 6 == a.size() and 6 == b.size() and a[1] == b[1] and a[2] == b[2] and a[3] == b[3]) {
         return "RCel|" + a[1] + "|" + a[2] + "|" + a[3] + "|" + a[4] + "|" + b[5];
     }
+    if ("CRpl" == type and a.size() > 5 and b.size() > 5 and a[1] == b[1] and a[2] == b[2] and a[3] == b[3]) {
+        const std::optional<std::string> joined = CtContentEdit::join(a, b, 4);
+        return joined ? std::optional<std::string>{"CRpl|" + a[1] + "|" + a[2] + "|" + a[3] + "|" + *joined} : std::nullopt;
+    }
     if ("WPrp" == type and a[1] == b[1] and 0 == (a.size() - 2) % 3 and 0 == (b.size() - 2) % 3) {
         std::map<std::string, std::pair<std::string, std::string>> props;
         for (size_t i = 2; i < a.size(); i += 3) props[a[i]] = {a[i + 1], a[i + 2]};
@@ -818,7 +845,7 @@ bool CtDeltaEngine::isReplayable(const std::string& deltaData)
         const std::string& type = parts[0];
         if (type != "INS" && type != "DEL" && type != "FMT" && type != "RFM" &&
             type != "TED" && type != "WIns" && type != "WMod" && type != "WPrp" &&
-            type != "TCel" && type != "CBed" && type != "RCel") {
+            type != "TCel" && type != "CBed" && type != "RCel" && type != "RPL" && type != "CRpl") {
             return false;
         }
     }

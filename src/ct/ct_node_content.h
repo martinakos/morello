@@ -113,14 +113,35 @@ struct CtTextSpan {
     }
 };
 
+// The data of an object, such as a picture. It can be many megabytes, and every copy of the
+// object has the same one: it is replaced and never changed
+class CtContentData {
+public:
+    CtContentData() = default;
+    CtContentData(std::string data) { if (not data.empty()) _pData = std::make_shared<const std::string>(std::move(data)); }
+    CtContentData(const char* data) : CtContentData{std::string{data}} {}
+
+    const std::string& str() const { static const std::string nothing; return _pData ? *_pData : nothing; }
+    operator const std::string&() const { return str(); }
+    bool empty() const { return not _pData; }
+    size_t size() const { return str().size(); }
+    void clear() { _pData.reset(); }
+    bool isSameCopy(const CtContentData& other) const { return _pData == other._pData; }
+
+    friend bool operator==(const CtContentData& a, const CtContentData& b) { return a._pData == b._pData or a.str() == b.str(); }
+    friend bool operator!=(const CtContentData& a, const CtContentData& b) { return not (a == b); }
+
+private:
+    std::shared_ptr<const std::string> _pData; // none when it is empty
+};
+
 // Lightweight descriptor for embedded widgets (images, tables, codeboxes)
 // Stores properties but not the actual widgets
 struct CtWidgetDesc {
     CtAnchWidgType type{CtAnchWidgType::None};
     std::map<std::string, std::string> properties;  // Type-specific properties
 
-    // Structured content (replaces properties["_content"] for non-table widgets)
-    std::string contentData;  // codebox text, image base64, latex source, embfile blob
+    CtContentData contentData;  // codebox text, image base64, latex source, embfile blob
 
     // Table cell data (rows × cols) — only populated for plain table types (TableHeavy / TableLight)
     std::vector<std::vector<CtString>> tableData;
@@ -145,7 +166,7 @@ struct CtWidgetDesc {
     // Typed accessors — avoid stoi/bool-string conversions at every callsite
     int         getCharOffset()         const { return _intProperty("char_offset", 0); }
     std::string getJustification()      const { return getProperty("justification", "left"); }
-    std::string getContent()            const { return !contentData.empty() ? contentData : getProperty("_content"); }
+    std::string getContent()            const { return contentData.str(); }
     // CodeBox
     std::string getSyntaxHighlighting() const { return getProperty("syntax_highlighting"); }
     bool        isWidthInPixels()       const { const auto v = getProperty("width_in_pixels");    return v == "1" || v == "true"; }

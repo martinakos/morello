@@ -2398,7 +2398,6 @@ TEST_F(StripPictureTest, ThatCannotBeRead)
         _pWin->curr_buffer()->set_text("one two three");
         CtWidgetDesc desc = CtImagePng::make_desc(CtPixbufPtr{});
         desc.contentData = CtBase64::encode(data);
-        desc.setProperty("_content", desc.contentData);
         desc.setProperty("display_width", "90");
         desc.setProperty("display_height", "60");
         (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->get_iter_at_offset(OFFSET), desc);

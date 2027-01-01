@@ -55,7 +55,9 @@ Offsets in memory are positions of a `QString`, where an emoji counts as two. Of
 | Pages: add, delete, move, sort, properties | `ct_node_commands` |
 | Strokes and canvases | `ct_drawing_commands` |
 
-A command keeps only what changed, for example the text inserted and its place. `TextEditCommand` is the exception: it keeps the page before and after, and is used for pasting and other changes of several kinds at once.
+A command keeps only what changed, for example the text inserted and its place. For pasting and other changes of several kinds at once only the page before and after is known: `TextEditCommand` compares them and keeps the part that is different, as a `CtContentEdit`. `EditRichCellCommand` does the same for a cell of a table.
+
+The data of a picture, a file or a formula is a `CtContentData`. All the copies of an object share it, so a command or a copy of a page does not copy the pictures. In the timeline, a picture that is in the page before and after a change is not written: the entry has its hash, and the replay takes it from the page.
 
 **CtTextEditSession** turns typing into commands. It listens to the signals of a `CtTextBuffer` (insert, erase, apply and remove a tag) and joins what is typed into one step, which ends at a word, a change of page, a save or another action.
 

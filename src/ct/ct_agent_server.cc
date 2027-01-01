@@ -1399,7 +1399,6 @@ std::string xml_for_agent(const CtNodeContent& content)
         if (CtAnchWidgType::ImagePng == object.desc.type or CtAnchWidgType::ImageEmbFile == object.desc.type) {
             CtWidgetDesc desc = object.desc;
             desc.contentData.clear();
-            desc.properties.erase("_content");
             desc.setProperty("keep", std::to_string(index));
             copy.replaceWidget(object.offset, desc);
         }
@@ -2111,12 +2110,6 @@ std::string checked_justification(const std::string& value)
     return value;
 }
 
-void set_content_data(CtWidgetDesc& desc, const std::string& data)
-{
-    desc.contentData = data;
-    desc.setProperty("_content", data);
-}
-
 std::string png_base64_from_file(const std::string& path)
 {
     const CtPixbufPtr pixbuf = CtPixbuf::create_from_file(path);
@@ -2127,7 +2120,7 @@ std::string png_base64_from_file(const std::string& path)
 void image_apply(CtAgentCtx& ctx, CtWidgetDesc& desc, const json& props)
 {
     if (props.contains("path")) {
-        set_content_data(desc, png_base64_from_file(checked_input_path(ctx, props.at("path").get<std::string>())));
+        desc.contentData = png_base64_from_file(checked_input_path(ctx, props.at("path").get<std::string>()));
         desc.properties.erase("display_width");
         desc.properties.erase("display_height");
     }
@@ -2296,7 +2289,7 @@ json tool_update_object(CtAgentCtx& ctx, const json& args)
             image_apply(ctx, desc, props);
             break;
         case CtAnchWidgType::ImageLatex:
-            if (args.contains("content")) set_content_data(desc, arg_req<std::string>(args, "content"));
+            if (args.contains("content")) desc.contentData = arg_req<std::string>(args, "content");
             break;
         case CtAnchWidgType::ImageAnchor:
             if (props.contains("name")) desc.setProperty("anchor", props.at("name").get<std::string>());
@@ -2980,7 +2973,7 @@ CtNodeContent content_from_agent_xml(const std::string& xml, const CtNodeContent
         }
         CtWidgetDesc desc = object.desc;
         desc.properties.erase("keep");
-        set_content_data(desc, oldObjects[index].desc.getContent());
+        desc.contentData = oldObjects[index].desc.getContent();
         newContent.replaceWidget(object.offset, desc);
     }
     return newContent;

@@ -21,9 +21,11 @@
 
 #pragma once
 
+#include "ct_content_edit.h"
 #include "ct_command.h"
 #include "ct_document_model.h"
 #include "ct_string.h"
+#include <optional>
 #include <ctime>
 #include <memory>
 
@@ -131,8 +133,7 @@ private:
     double _newScrollPos{-1.0};
 };
 
-// Lightweight delta command for editing a single rich table cell's content.
-// Stores only old/new CtCellContent instead of full node XML snapshots.
+// A change in a cell of a table. It keeps the part of the cell that is different
 class EditRichCellCommand : public CtCommand {
 public:
     EditRichCellCommand(
@@ -162,6 +163,8 @@ public:
 
     void setOldScrollPos(double pos) { _oldScrollPos = pos; }
     void setNewScrollPos(double pos) { _newScrollPos = pos; }
+    // The cell has the change already, and execute() is not called
+    void setDone() { _newContent.reset(); }
     std::string getActionType() const override { return "RCel"; }
     int getRegionOffset() const override { return _widgetCharOffset; }
     std::pair<int, int> getTableCell() const override { return {static_cast<int>(_row), static_cast<int>(_col)}; }
@@ -170,7 +173,8 @@ public:
 
 private:
     void _applyContent(const CtCellContent& content, int64_t ts);
-    void _checkCell(const CtCellContent& expected) const;
+    // As it is now. Throws a CtTextChangedError when it is not there
+    CtNodeContent _cell() const;
 
     std::shared_ptr<CtDocumentModel> _docModel;
     CtRichCellView* _pView;
@@ -180,8 +184,8 @@ private:
     CtTextAround _around;
     size_t _row;
     size_t _col;
-    CtCellContent _oldContent;
-    CtCellContent _newContent;
+    std::optional<CtCellContent> _newContent; // the whole cell, until it is done for the first time
+    CtContentEdit _edit;
     int _oldCursorPos;
     int _newCursorPos;
     double _oldScrollPos{-1.0};

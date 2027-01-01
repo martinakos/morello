@@ -12,8 +12,8 @@
  *   also captures tag-apply/remove signals for the format-change path
  * - Signal-based capture: changes of the buffer are captured in real-time during sessions
  *
- * STRUCTURED SNAPSHOT COMMANDS (used by paste path):
- * - TextEditCommand: CtNodeContent before/after snapshot (paste and widget fallback)
+ * COMMANDS MADE OF TWO STATES (used by paste path):
+ * - TextEditCommand: compares the page before and after a change, and keeps the part that is different
  *
  * The delta-based approach provides:
  * - ~40x memory reduction (5KB vs 205KB per edit session)
@@ -42,17 +42,17 @@
 #pragma once
 
 #include "ct_command.h"
-#include "ct_delta_engine.h"
+#include "ct_content_edit.h"
 #include "ct_document_model.h"
 #include "ct_string.h"
 #include <memory>
+#include <optional>
 
 // Forward declarations
 class CtDocumentModel;
 
-// Command for text editing operations
-// Stores before/after structured CtNodeContent snapshots of node content
-// Used for paste operations that may include widgets
+// A change of a page for which only the page before and after it is known, such as a paste with
+// formats and objects. It keeps the part that is different
 class TextEditCommand : public CtCommand {
 public:
     TextEditCommand(
@@ -69,12 +69,14 @@ public:
     void undo() override;
     void redo() override;
     std::string getDescription() const override;
+    // The page has the change already, and execute() is not called
+    void setDone() { _newContent.reset(); }
 
     int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "TED"; }
-    int getRegionOffset() const override { return _change.start; }
+    int getRegionOffset() const override { return _edit.change().start; }
     FileRegion getFileRegion() const override;
     std::string serializeDelta() const override;
     void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;
@@ -82,9 +84,8 @@ public:
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
     int64_t _nodeId;
-    CtNodeContent _oldContent;
-    CtNodeContent _newContent;
-    CtContentChange _change; // what is different in the two contents
+    std::optional<CtNodeContent> _newContent; // the whole page, until it is done for the first time
+    CtContentEdit _edit;
     int _oldCursorPos;
     int _newCursorPos;
     std::string _description;

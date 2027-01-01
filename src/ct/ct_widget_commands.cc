@@ -162,11 +162,11 @@ EditRichCellCommand::EditRichCellCommand(
     , _recorded(*_docModel, _nodeId, _widgetCharOffset)
     , _row(row)
     , _col(col)
-    , _oldContent(oldContent)
     , _newContent(newContent)
+    , _edit(CtContentEdit::as_in_page(CtContentEdit::from_cell(oldContent)), CtContentEdit::as_in_page(CtContentEdit::from_cell(newContent)))
     , _oldCursorPos(oldCursorPos)
     , _newCursorPos(newCursorPos)
-    , _description(std::move(description))
+    , _description(not description.empty() ? std::move(description) : CtContentEdit::describe(oldContent.getPlainText(), newContent.getPlainText()))
 {
     if (const auto node = _docModel->getNodeById(_nodeId)) _around.capture(node->getContent(), _widgetCharOffset, _widgetCharOffset + 1);
 }
@@ -195,66 +195,35 @@ void EditRichCellCommand::execute()
         _recorded.capture(node->getContent(), _widgetCharOffset);
         _around.capture(node->getContent(), _widgetCharOffset, _widgetCharOffset + 1);
     }
-    _applyContent(_newContent, _newTsLastSave);
+    // The first time the model may not have yet what the user wrote in the cell
+    _applyContent(_newContent ? *_newContent : CtContentEdit::to_cell(_edit.done(_cell())), _newTsLastSave);
+    _newContent.reset();
 }
 
-void EditRichCellCommand::_checkCell(const CtCellContent& expected) const
+CtNodeContent EditRichCellCommand::_cell() const
 {
     const auto node = _docModel->getNodeById(_nodeId);
-    if (!node) return;
-    const CtWidgetDesc table = node->getContent().getWidgetDescAt(_widgetCharOffset);
+    const CtWidgetDesc table = node ? node->getContent().getWidgetDescAt(_widgetCharOffset) : CtWidgetDesc{};
     if (_row >= table.richTableData.size() || _col >= table.richTableData[_row].size()) throw CtTextChangedError{"the cell is not there"};
-    checkSameText(expected.getPlainText(), table.richTableData[_row][_col].getPlainText());
     _around.check(node->getContent(), _widgetCharOffset, _widgetCharOffset + 1);
+    return CtContentEdit::from_cell(table.richTableData[_row][_col]);
 }
 
-void EditRichCellCommand::undo()    { _checkCell(_newContent); _applyContent(_oldContent, _oldTsLastSave); }
-void EditRichCellCommand::redo()    { _checkCell(_oldContent); _applyContent(_newContent, _newTsLastSave); }
+void EditRichCellCommand::undo()
+{
+    _applyContent(CtContentEdit::to_cell(_edit.undone(_cell())), _oldTsLastSave);
+    _newContent.reset();
+}
+
+void EditRichCellCommand::redo()
+{
+    _applyContent(CtContentEdit::to_cell(_edit.done(_cell())), _newTsLastSave);
+    _newContent.reset();
+}
 
 std::string EditRichCellCommand::getDescription() const
 {
-    if (!_description.empty()) {
-        return "[" + std::to_string(_nodeId) + "] " + _description;
-    }
-
-    // Match the descriptions produced by TextEditCommand
-    std::string description = "[" + std::to_string(_nodeId) + "] ";
-    CtString oldText = _oldContent.getPlainText();
-    CtString newText = _newContent.getPlainText();
-
-    if (newText.length() > oldText.length()) {
-        size_t addedLen = newText.length() - oldText.length();
-        size_t diffPos = 0;
-        while (diffPos < oldText.length() && diffPos < newText.length() &&
-               oldText[diffPos] == newText[diffPos]) {
-            diffPos++;
-        }
-        CtString addedText = newText.substr(diffPos, addedLen);
-        if (addedText == "\n") {
-            description += "Type newline";
-        } else if (addedText.find('\n') != CtString::npos) {
-            description += "Type text with newlines";
-        } else {
-            CtString displayText = addedText;
-            if (displayText.length() > 1 && displayText[displayText.length() - 1] == ' ') {
-                if (displayText.length() < 2 || displayText[displayText.length() - 2] != ' ') {
-                    displayText = displayText.substr(0, displayText.length() - 1);
-                }
-            }
-            if (displayText.length() > 30) {
-                description += "Type \"" + displayText.substr(0, 30).raw() + "...\"";
-            } else {
-                description += "Type \"" + displayText.raw() + "\"";
-            }
-        }
-    } else if (oldText.length() > newText.length()) {
-        size_t deletedLen = oldText.length() - newText.length();
-        description += "Delete " + std::to_string(deletedLen) + " chars";
-    } else {
-        description += "Edit text";
-    }
-
-    return description;
+    return "[" + std::to_string(_nodeId) + "] " + _description;
 }
 
 std::string InsertWidgetDeltaCommand::serializeDelta() const
@@ -272,6 +241,10 @@ std::string ModifyWidgetDeltaCommand::serializeDelta() const
 {
     // without the picture, or the cells, when they are the same
     if (const std::string props = CtDeltaEngine::serializePropsChange(_recorded.str(), _oldWidgetDesc, _newWidgetDesc); not props.empty()) return props;
+    // with the pictures that are in both only once, in the page
+    if (CtContentEdit::have_same_data(_oldWidgetDesc, _newWidgetDesc)) {
+        return "RPL|" + CtContentEdit::serialize(_recorded.value(), {CtContentElement{_oldWidgetDesc}}, {CtContentElement{_newWidgetDesc}});
+    }
     std::string oldXml = _oldWidgetDesc.toXml(_charOffset).raw();
     std::string newXml = _newWidgetDesc.toXml(_charOffset).raw();
     return "WMod|" + _recorded.str() + "|" + CtBase64::encode(oldXml) + "|" + CtBase64::encode(newXml);
@@ -279,9 +252,6 @@ std::string ModifyWidgetDeltaCommand::serializeDelta() const
 
 std::string EditRichCellCommand::serializeDelta() const
 {
-    std::string oldXml = _oldContent.toXml().raw();
-    std::string newXml = _newContent.toXml().raw();
-    return "RCel|" + _recorded.str() + "|" + std::to_string(_row)
-         + "|" + std::to_string(_col) + "|" + CtBase64::encode(oldXml) + "|" + CtBase64::encode(newXml);
+    return "CRpl|" + _recorded.str() + "|" + std::to_string(_row) + "|" + std::to_string(_col) + "|" + _edit.serialize();
 }
 

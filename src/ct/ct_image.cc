@@ -123,12 +123,6 @@ void CtImage::hideEvent(QHideEvent* pEvent)
     CtAnchoredWidget::hideEvent(pEvent);
 }
 
-static void set_content(CtWidgetDesc& desc, const std::string& content)
-{
-    desc.contentData = content;
-    desc.setProperty("_content", content);
-}
-
 static CtWidgetDesc new_desc(const CtAnchWidgType type, const std::string& justification)
 {
     CtWidgetDesc desc{type};
@@ -163,12 +157,12 @@ CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidge
     CtWidgetDesc desc = new_desc(CtAnchWidgType::ImagePng, justification);
     desc.setProperty("link", link);
     if (not pixbuf) {
-        set_content(desc, "");
+        desc.contentData = "";
         return desc;
     }
     const std::string png = pixbuf->to_png();
     if (png.empty()) throw std::bad_alloc{};
-    set_content(desc, CtBase64::encode(png));
+    desc.contentData = CtBase64::encode(png);
     check_memory_for(desc.contentData.size());
     return desc;
 }
@@ -392,13 +386,13 @@ CtImageLatex::CtImageLatex(CtPageContext* pContext, const CtWidgetDesc& desc, QW
 {
     CtWidgetDesc desc = new_desc(CtAnchWidgType::ImageLatex, justification);
     desc.setProperty("filename", LatexSpecialFilename);
-    set_content(desc, latexText);
+    desc.contentData = latexText.raw();
     return desc;
 }
 
 void CtImageLatex::set_latex_text(const CtString& latexText)
 {
-    if (latexText != get_latex_text()) set_content(_desc, latexText);
+    if (latexText != get_latex_text()) _desc.contentData = latexText.raw();
     _rPixbuf = get_latex_image(_pContext->get_ct_config(), latexText);
     setToolTip(QString{latexText}.toHtmlEscaped().replace('\n', "<br>"));
     _picture_changed();
@@ -648,7 +642,7 @@ CtImageEmbFile::CtImageEmbFile(CtPageContext* pContext, const CtWidgetDesc& desc
     CtWidgetDesc desc = new_desc(CtAnchWidgType::ImageEmbFile, justification);
     desc.setProperty("filename", sanitize_filename(fileName).string());
     desc.setProperty("time", std::to_string(timeSeconds));
-    set_content(desc, CtBase64::encode(rawBlob));
+    desc.contentData = CtBase64::encode(rawBlob);
     return desc;
 }
 

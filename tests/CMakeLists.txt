@@ -30,6 +30,7 @@ morello_tests(run_tests_core
   tests_document_model.cpp
   tests_node_content.cpp
   tests_delta_engine.cpp
+  tests_content_edit.cpp
   tests_crypto.cpp
   tests_filesystem.cpp
   tests_timeline.cpp

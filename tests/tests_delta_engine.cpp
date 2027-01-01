@@ -827,7 +827,7 @@ namespace {
 CtWidgetDesc picture_of_one_mb()
 {
     CtWidgetDesc desc{CtAnchWidgType::ImagePng};
-    desc.contentData.assign(1360000, 'A');
+    desc.contentData = std::string(1360000, 'A');
     desc.setProperty("char_offset", "3");
     desc.setProperty("link", "webs a|b\nc");
     return desc;
@@ -882,7 +882,7 @@ TEST(DeltaEngineProps, NotWhenTheContentChanged)
 {
     const CtWidgetDesc before = picture_of_one_mb();
     CtWidgetDesc after = before;
-    after.contentData += "B";
+    after.contentData = before.contentData.str() + "B";
     EXPECT_EQ("", CtDeltaEngine::serializePropsChange("3", before, after));
     // an object that is not there, or data that is cut
     CtNodeContent content;

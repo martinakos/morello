@@ -38,7 +38,6 @@ static std::vector<CtWidgetDesc> all_objects()
         desc.setProperty("char_offset", "0");
         desc.setProperty("justification", "left");
         desc.contentData = content;
-        if (not content.empty()) desc.setProperty("_content", content);
         return desc;
     };
     std::vector<CtWidgetDesc> objects{

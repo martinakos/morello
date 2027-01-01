@@ -40,6 +40,7 @@
 #include <QComboBox>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QScrollBar>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -1382,8 +1383,8 @@ TEST_F(TimelineGuiTest, AllTests)
         bool found = false;
         for (const auto& e : entries) {
             if (e.actionType == "TED" && !e.deltaData.empty()) {
-                EXPECT_TRUE(e.deltaData.find("TED|") == 0)
-                    << "Paste deltaData should start with 'TED|'";
+                EXPECT_TRUE(e.deltaData.find("RPL|") == 0)
+                    << "Paste deltaData should start with 'RPL|'";
                 found = true;
                 break;
             }
@@ -1427,7 +1428,7 @@ TEST_F(TimelineGuiTest, AllTests)
         const auto entries = panel->get_all_entries();
         const auto itEntry = std::find_if(entries.begin(), entries.end(), [](const CtTimelineEntry& e) { return "RCel" == e.actionType; });
         ASSERT_NE(itEntry, entries.end()) << "Table cell edit should produce RCel entry";
-        EXPECT_EQ(itEntry->deltaData.rfind("RCel|", 0), 0u) << itEntry->deltaData;
+        EXPECT_EQ(itEntry->deltaData.rfind("CRpl|", 0), 0u) << itEntry->deltaData;
 
         while (pBridge->canUndo()) pActions->requested_step_back();
         panel->clear();
@@ -2741,4 +2742,160 @@ TEST_F(TimelineScrolledReplayTest, WheelOverTheStyleOfTheText)
     EXPECT_FALSE(panel()->isReplaying());
     EXPECT_EQ(_now, text());
     EXPECT_NE(std::string::npos, buildContentFromBuffer(_pWin->curr_buffer()).toXml().raw().find("scale=\"h1\"")) << "the heading is lost";
+}
+
+// ---- Pictures in the page: a step keeps what it changes, and not the pictures around it
+
+namespace {
+
+// One that has 4 bytes for each pixel also in a PNG file
+CtWidgetDesc noise_picture(const int seed, const int size = 300)
+{
+    QImage image{size, size, QImage::Format_RGB32};
+    QRandomGenerator{static_cast<quint32>(seed)}.fillRange(reinterpret_cast<quint32*>(image.bits()), size * size);
+    return CtImagePng::make_desc(CtPixbuf::create(image));
+}
+
+size_t size_of_timeline(const CtTimelinePanel* panel)
+{
+    size_t size{0};
+    for (const CtTimelineEntry& entry : panel->get_all_entries()) size += entry.deltaData.size();
+    return size;
+}
+
+// 0 where it is not known
+size_t used_memory()
+{
+#ifdef __GLIBC__
+    const struct mallinfo2 info = mallinfo2();
+    return info.uordblks + info.hblkhd;
+#else
+    return 0;
+#endif
+}
+
+} // namespace
+
+class PicturesInStepsTest : public TimelineReplayTest
+{
+protected:
+    void SetUp() override {
+        TimelineReplayTest::SetUp();
+        _pWin = open_window();
+        select(_pWin, 1);
+        panel()->clear();
+    }
+    void TearDown() override {
+        close(_pWin);
+        TimelineReplayTest::TearDown();
+    }
+    CtTimelinePanel* panel() { return _pWin->get_timeline_panel(); }
+    CtTextBufferPtr buffer() { return _pWin->curr_buffer(); }
+    // All that is in the page but the times of the last change, in little space
+    size_t page() {
+        static const QRegularExpression times{" ts_lastsave=\"[0-9]*\""};
+        return qHash(QString{buildContentFromBuffer(buffer()).toXml()}.remove(times));
+    }
+    void change(const std::function<void()>& f_change) {
+        _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Paste, "Paste clipboard", f_change);
+        _pages.push_back(page());
+    }
+    // Each step undone, done again, and shown in the timeline
+    void expect_steps() {
+        ASSERT_EQ(_pages.back(), page());
+        for (size_t i = _pages.size() - 1u; i > 0u; --i) {
+            _pWin->get_ct_actions()->requested_step_back();
+            ASSERT_EQ(_pages[i - 1u], page()) << i;
+        }
+        for (size_t i = 1u; i < _pages.size(); ++i) {
+            _pWin->get_ct_actions()->requested_step_ahead();
+            ASSERT_EQ(_pages[i], page()) << i;
+        }
+    }
+    void expect_little(const char* what, const size_t memoryBefore, const size_t picture, const size_t pictures, const size_t steps) {
+        // the data is base64 in the page, and once more in the timeline
+        EXPECT_LT(size_of_timeline(panel()), pictures * picture * 3u / 2u + steps * 2000u) << what;
+#if defined(__GLIBC__) && !defined(__SANITIZE_ADDRESS__)
+        // the picture, the one in the timeline and some room for how it is shown
+        EXPECT_LT(used_memory() - memoryBefore, pictures * picture * 4u + steps * 50000u) << what;
+#else
+        (void)memoryBefore;
+#endif
+    }
+    CtMainWin*          _pWin{nullptr};
+    std::vector<size_t> _pages;
+};
+
+TEST_F(PicturesInStepsTest, PastedOneAfterTheOther)
+{
+    constexpr int NUM{12};
+    _pages.push_back(page());
+    const size_t picture = noise_picture(0).getContent().size();
+    const size_t before = used_memory();
+    for (int i = 0; i < NUM; ++i) change([&]() { (void)insertObject(buffer(), buffer()->end(), noise_picture(i)); });
+    expect_little("pasted", before, picture, NUM, NUM);
+    expect_steps();
+}
+
+TEST_F(PicturesInStepsTest, WordsInACell)
+{
+    constexpr int NUM{20};
+    CtCellContent cell;
+    cell.embeddedWidgets.push_back(noise_picture(1));
+    cell.embeddedWidgets.back().setProperty("char_offset", "0");
+    change([&]() { (void)insertObject(buffer(), buffer()->begin(), CtTableOps::make_table({{cell, CtCellContent{}}}, 100)); });
+    panel()->clear();
+    auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(buffer()->begin()));
+    ASSERT_TRUE(pTable);
+    pTable->set_current_row_column(0, 0);
+    pTable->grab_focus();
+    drainEvents();
+    _pages.back() = page();
+    const size_t before = used_memory();
+    for (int i = 0; i < NUM; ++i) {
+        CtTextView& view = pTable->curr_cell_text_view();
+        _pWin->text_change(view, CtMainWin::TextChange::Other, "Word", [&]() { (void)view.get_buffer()->insert(view.get_buffer()->end(), "word "); });
+    }
+    expect_little("cell", before, cell.embeddedWidgets[0].getContent().size(), 0, NUM);
+    _pages.push_back(page());
+    for (int i = 0; i < NUM; ++i) _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(_pages[0], page());
+    for (int i = 0; i < NUM; ++i) _pWin->get_ct_actions()->requested_step_ahead();
+    EXPECT_EQ(_pages[1], page());
+}
+
+// A row more in a table with a picture, text over a selection with pictures, and a picture that moves
+TEST_F(PicturesInStepsTest, OtherChanges)
+{
+    CtCellContent cell;
+    cell.embeddedWidgets.push_back(noise_picture(1));
+    change([&]() {
+        (void)buffer()->insert(buffer()->begin(), "one two three");
+        (void)insertObject(buffer(), buffer()->begin(), CtTableOps::make_table({{cell, CtCellContent{}}}, 100));
+        (void)insertObject(buffer(), buffer()->get_iter_at_offset(5), noise_picture(2));
+    });
+    panel()->clear();
+    const size_t picture = noise_picture(1).getContent().size(), before = used_memory();
+    change([&]() {
+        buffer()->erase(buffer()->get_iter_at_offset(1), buffer()->get_iter_at_offset(3));
+        (void)buffer()->insert(buffer()->get_iter_at_offset(8), "more");
+    });
+    auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(buffer()->begin()));
+    ASSERT_TRUE(pTable);
+    const CtChildAnchorPtr pAnchor = buffer()->begin().get_child_anchor();
+    const CtWidgetDesc oldDesc = pAnchor->widget_desc(0);
+    CtWidgetDesc newDesc = oldDesc;
+    newDesc.richTableData.emplace_back(2u);
+    change_object(pAnchor, newDesc);
+    _pWin->get_command_bridge()->commitWidgetModification(1, 0, oldDesc, pAnchor->widget_desc(0), "Add row");
+    _pages.push_back(page());
+    EXPECT_EQ(2u, panel()->get_all_entries().size());
+    expect_little("others", before, picture, 1, 2);
+    // the timeline shows each one
+    for (const size_t i : {0u, 1u}) {
+        std::set<size_t> shown;
+        ASSERT_TRUE(replay_action(panel(), i, [&]() { shown.insert(page()); }));
+        EXPECT_TRUE(shown == (std::set<size_t>{_pages[_pages.size() - 1u - i], _pages[_pages.size() - 2u - i]})) << i;
+    }
+    expect_steps();
 }

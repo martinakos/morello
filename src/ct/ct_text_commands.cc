@@ -38,119 +38,48 @@ TextEditCommand::TextEditCommand(
     const std::string& description)
     : _docModel(docModel)
     , _nodeId(nodeId)
-    , _oldContent(std::move(oldContent))
-    , _newContent(std::move(newContent))
-    , _change(CtDeltaEngine::changedRange(_oldContent, _newContent))
+    , _newContent(CtContentEdit::as_in_page(newContent))
+    , _edit(CtContentEdit::as_in_page(oldContent), *_newContent)
     , _oldCursorPos(oldCursorPos)
     , _newCursorPos(newCursorPos)
-    , _description(description)
+    , _description(not description.empty() ? description : CtContentEdit::describe(oldContent.getText(), newContent.getText()))
 {
 }
 
 void TextEditCommand::execute()
 {
-    if (!_docModel) {
-        ctlog::error("TextEditCommand: null document model");
-        return;
-    }
-
-    auto node = _docModel->getNodeById(_nodeId);
+    auto node = _docModel ? _docModel->getNodeById(_nodeId) : nullptr;
     if (!node) {
         ctlog::error("TextEditCommand: node {} not found", _nodeId);
         return;
     }
-
-    ctlog::debug("TextEditCommand: executing for node {} (current model: elements={}, length={}, "
-                  "newContent: elements={}, length={})",
-                  _nodeId,
-                  node->getContent().getElements().size(), node->getContent().length(),
-                  _newContent.getElements().size(), _newContent.length());
-    node->setContent(_newContent);
+    // The first time the model may not have yet what the user wrote in the page
+    node->setContent(_newContent ? *_newContent : _edit.done(node->getContent()));
+    _newContent.reset();
     _docModel->notifyNodeChanged(_nodeId);
 }
 
 void TextEditCommand::undo()
 {
-    if (!_docModel) {
-        ctlog::error("TextEditCommand: null document model");
-        return;
-    }
-
-    auto node = _docModel->getNodeById(_nodeId);
+    auto node = _docModel ? _docModel->getNodeById(_nodeId) : nullptr;
     if (!node) {
         ctlog::error("TextEditCommand: node {} not found", _nodeId);
         return;
     }
-
-    ctlog::debug("TextEditCommand: undoing for node {} (current model: elements={}, length={}, "
-                  "oldContent: elements={}, length={})",
-                  _nodeId,
-                  node->getContent().getElements().size(), node->getContent().length(),
-                  _oldContent.getElements().size(), _oldContent.length());
-    checkSameText(_newContent.getText(), node->getContent().getText());
-    node->setContent(_oldContent);
+    node->setContent(_edit.undone(node->getContent()));
+    _newContent.reset();
     _docModel->notifyNodeChanged(_nodeId);
 }
 
 void TextEditCommand::redo()
 {
-    if (const auto node = _docModel ? _docModel->getNodeById(_nodeId) : nullptr) {
-        checkSameText(_oldContent.getText(), node->getContent().getText());
-    }
+    _newContent.reset();
     execute();
 }
 
 std::string TextEditCommand::getDescription() const
 {
-    if (!_description.empty()) {
-        return "[" + std::to_string(_nodeId) + "] " + _description;
-    }
-
-    std::string description = "[" + std::to_string(_nodeId) + "] ";
-
-    CtString oldText = _oldContent.getText();
-    CtString newText = _newContent.getText();
-
-    if (newText.length() > oldText.length()) {
-        // Text was added
-        size_t addedLen = newText.length() - oldText.length();
-
-        // Find where text was added by comparing from start
-        size_t diffPos = 0;
-        while (diffPos < oldText.length() && diffPos < newText.length() &&
-               oldText[diffPos] == newText[diffPos]) {
-            diffPos++;
-        }
-
-        CtString addedText = newText.substr(diffPos, addedLen);
-
-        if (addedText == "\n") {
-            description += "Type newline";
-        } else if (addedText.find('\n') != CtString::npos) {
-            description += "Type text with newlines";
-        } else {
-            CtString displayText = addedText;
-            if (displayText.length() > 1 && displayText[displayText.length() - 1] == ' ') {
-                if (displayText.length() < 2 || displayText[displayText.length() - 2] != ' ') {
-                    displayText = displayText.substr(0, displayText.length() - 1);
-                }
-            }
-            if (displayText.length() > 30) {
-                description += "Type \"" + displayText.substr(0, 30).raw() + "...\"";
-            } else {
-                description += "Type \"" + displayText.raw() + "\"";
-            }
-        }
-    }
-    else if (oldText.length() > newText.length()) {
-        size_t deletedLen = oldText.length() - newText.length();
-        description += "Delete " + std::to_string(deletedLen) + " chars";
-    }
-    else {
-        description += "Edit text";
-    }
-
-    return description;
+    return "[" + std::to_string(_nodeId) + "] " + _description;
 }
 
 // InsertTextCommand implementation
@@ -562,22 +491,20 @@ std::string RemoveFormatCommand::getDescription() const
 
 CtCommand::FileRegion TextEditCommand::getFileRegion() const
 {
-    if (_change.start < 0) return {};
-    const CtFileOffset start = _newContent.toFileOffset(_change.start);
-    return {start, _newContent.toFileOffset(_change.endAfter).value - start.value};
+    const CtContentChange& change = _edit.change_in_file();
+    if (change.start < 0) return {};
+    return {CtFileOffset{change.start}, change.endAfter - change.start};
 }
 
 // --- appendShifts() implementations ---
 
 void TextEditCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const
 {
-    if (_change.start < 0) return;
+    const CtContentChange& change = _edit.change_in_file();
     // What is after the changed text moves. An offset inside it stays inside
-    const int endBefore = _oldContent.toFileOffset(_change.endBefore).value;
-    const int endAfter = _newContent.toFileOffset(_change.endAfter).value;
-    if (endBefore == endAfter) return;
-    const int delta = endAfter - endBefore;
-    log.push_back({std::min(endBefore, endAfter), isUndo ? -delta : delta});
+    if (change.start < 0 || change.endBefore == change.endAfter) return;
+    const int delta = change.endAfter - change.endBefore;
+    log.push_back({std::min(change.endBefore, change.endAfter), isUndo ? -delta : delta});
 }
 
 void InsertTextCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const
@@ -664,8 +591,6 @@ std::string RemoveFormatCommand::serializeDelta() const
 
 std::string TextEditCommand::serializeDelta() const
 {
-    std::string oldXml = _oldContent.toXml().raw();
-    std::string newXml = _newContent.toXml().raw();
-    return "TED|" + CtBase64::encode(oldXml) + "|" + CtBase64::encode(newXml);
+    return "RPL|" + _edit.serialize();
 }
 

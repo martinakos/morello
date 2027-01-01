@@ -1530,7 +1530,8 @@ TEST_F(AgentServerGUI, WrongNumbersInAnObjectDoNotStopTheSave)
     for (const char* value : {"auto", "", "99999999999999999999"}) {
         CtWidgetDesc table = CtTableOps::make_table(2, 2, 60);
         for (const char* name : {"col_min", "col_max", "ts_creation", "ts_lastsave"}) table.setProperty(name, value);
-        CtWidgetDesc file{CtAnchWidgType::ImageEmbFile, {{"filename", "a.txt"}, {"time", value}, {"ts_creation", value}, {"_content", "YQ=="}}};
+        CtWidgetDesc file{CtAnchWidgType::ImageEmbFile, {{"filename", "a.txt"}, {"time", value}, {"ts_creation", value}}};
+        file.contentData = "YQ==";
         for (const CtWidgetDesc& desc : {table, file}) (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->end(), desc);
     }
     QApplication::processEvents();

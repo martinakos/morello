@@ -937,6 +937,7 @@ void CtCommandBridge::_pushRichCellCommand(const CtCellContent& newContent, std:
         std::move(description));
     cmd->setOldScrollPos(_widgetEditOldScrollPos);
     cmd->setNewScrollPos(_scrollPos());
+    cmd->setDone();
     if (!isInUndoRedo()) createTimelineEntry(cmd.get(), _widgetEditNodeId);
     _commandManager.addCommandToStack(std::move(cmd));
 
@@ -1229,9 +1230,11 @@ void CtCommandBridge::_endCaptureSnapshot(const std::string& description)
     if (buffer && !_pMainWin->get_protected_areas().is_locked(_captureNodeId)) {
         const CtNodeContent finalContent = buildContentFromBuffer(buffer);
         if (!(_captureInitialContent == finalContent)) {
-            addCommandToStack(std::make_unique<TextEditCommand>(
+            auto pCommand = std::make_unique<TextEditCommand>(
                 _docModel, _captureNodeId, _captureInitialContent, finalContent,
-                _captureOldCursorPos, buffer->property_cursor_position(), description));
+                _captureOldCursorPos, buffer->property_cursor_position(), description);
+            pCommand->setDone();
+            addCommandToStack(std::move(pCommand));
             if (const auto node = _docModel->getNodeById(_captureNodeId)) node->setContent(finalContent);
         }
     }

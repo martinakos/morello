@@ -541,7 +541,7 @@ TEST_F(ReadWrite, CodeBoxInAPageIsSavedAsATable)
 {
     CtMainWin* pWin = open_document(UT::testCtbDocPath);
     pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_name("e"));
-    CtWidgetDesc box{CtAnchWidgType::CodeBox, {{"frame_width", "300"}, {"frame_height", "50"}, {"width_in_pixels", "1"}, {"_content", "echo"}}};
+    CtWidgetDesc box{CtAnchWidgType::CodeBox, {{"frame_width", "300"}, {"frame_height", "50"}, {"width_in_pixels", "1"}}};
     box.contentData = "echo";
     CtNodeContent content;
     content.insertWidget(0, box);

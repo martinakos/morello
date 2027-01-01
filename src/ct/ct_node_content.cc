@@ -128,7 +128,6 @@ CtWidgetDesc object_from_element(const CtXmlElement* pElement)
     const CtXmlTextNode* pText = pElement->get_child_text();
     if (pText and not pText->get_content().empty()) {
         object.contentData = pText->get_content().raw();
-        object.setProperty("_content", object.contentData);
     }
     return object;
 }
@@ -1210,8 +1209,6 @@ CtNodeContent CtNodeContent::fromXmlElement(CtXmlElement* root)
                         CtString textContent = textNode->get_content();
                         if (!textContent.empty()) {
                             widget.contentData = textContent.raw();
-                            // Keep in properties for backward compatibility during transition
-                            widget.setProperty("_content", textContent.raw());
                         }
                     }
                 }
@@ -1336,7 +1333,7 @@ CtString CtWidgetDesc::toXml(int charOffset) const
         type == CtAnchWidgType::HorizLine) {
         xml += "<encoded_png";
         for (const auto& prop : properties) {
-            if (prop.first != "_content") emitProp(prop);
+            emitProp(prop);
         }
         const std::string content = getContent();
         if (!content.empty()) {
@@ -1350,7 +1347,7 @@ CtString CtWidgetDesc::toXml(int charOffset) const
     else if (type == CtAnchWidgType::CodeBox) {
         xml += "<codebox";
         for (const auto& prop : properties) {
-            if (prop.first != "_content") emitProp(prop);
+            emitProp(prop);
         }
         const std::string content = getContent();
         if (!content.empty()) {
@@ -1366,7 +1363,7 @@ CtString CtWidgetDesc::toXml(int charOffset) const
              type == CtAnchWidgType::TableRich) {
         xml += "<table";
         for (const auto& prop : properties) {
-            if (prop.first != "_content" && prop.first != "is_rich") emitProp(prop);
+            if (prop.first != "is_rich") emitProp(prop);
         }
 
         if (type == CtAnchWidgType::TableRich && hasRichTableData()) {

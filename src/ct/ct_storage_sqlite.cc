@@ -791,12 +791,6 @@ static CtWidgetDesc _new_object(const Sqlite3StmtAuto& stmt, const int64_t ts_cr
     return desc;
 }
 
-static void _set_content(CtWidgetDesc& desc, const std::string& content)
-{
-    desc.contentData = content;
-    desc.setProperty("_content", content);
-}
-
 void CtStorageSqlite::_images_from_db(const int64_t node_id, std::vector<CtWidgetDesc>& objects) const
 {
     // the last columns are not in files of older versions
@@ -821,18 +815,18 @@ void CtStorageSqlite::_images_from_db(const int64_t node_id, std::vector<CtWidge
         else if (CtImageLatex::LatexSpecialFilename == fileName) {
             desc.type = CtAnchWidgType::ImageLatex;
             desc.setProperty("filename", fileName);
-            _set_content(desc, stmt.blob(4));
+            desc.contentData = stmt.blob(4);
         }
         else if (not fileName.empty()) {
             desc.type = CtAnchWidgType::ImageEmbFile;
             desc.setProperty("filename", CtImageEmbFile::sanitize_filename(fileName).string());
             desc.setProperty("time", std::to_string(stmt.integer(7)));
-            _set_content(desc, CtBase64::encode(stmt.blob(4)));
+            desc.contentData = CtBase64::encode(stmt.blob(4));
         }
         else {
             desc.type = CtAnchWidgType::ImagePng;
             desc.setProperty("link", link);
-            _set_content(desc, CtBase64::encode(stmt.blob(4)));
+            desc.contentData = CtBase64::encode(stmt.blob(4));
             if (stmt.integer(8) > 0 and stmt.integer(9) > 0) {
                 desc.setProperty("display_width", std::to_string(stmt.integer(8)));
                 desc.setProperty("display_height", std::to_string(stmt.integer(9)));
@@ -853,7 +847,7 @@ void CtStorageSqlite::_codeboxes_from_db(const int64_t node_id, std::vector<CtWi
     while (stmt.row()) {
         CtWidgetDesc desc = _new_object(stmt, stmt.integer(10), stmt.integer(11));
         desc.type = CtAnchWidgType::CodeBox;
-        _set_content(desc, stmt.text(3));
+        desc.contentData = stmt.text(3);
         desc.setProperty("frame_width", std::to_string(stmt.integer(5)));
         desc.setProperty("width_in_pixels", stmt.integer(7) ? "1" : "0");
         objects.push_back(std::move(desc));

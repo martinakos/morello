@@ -97,10 +97,10 @@ bool is_only_space(const std::string& insertLine)
     if (lines.size() > 1u) return "";
     if ("INS" == type) return is_only_space(lines.front()) ? type + base : "";
     if ("DEL" == type or "WMod" == type or "WPrp" == type) return type + base;
-    // what is typed in a cell has the whole cell: only the description says what it was
+    // what is typed in a cell can have the whole cell: only the description says what it was
     static const std::string newline{"newline"};
     const bool isNewline = description.text.size() >= newline.size() and 0 == description.text.compare(description.text.size() - newline.size(), newline.size(), newline);
-    if ("RCel" == type and (description.isDelete or isNewline)) return type + base;
+    if (("RCel" == type or "CRpl" == type) and (description.isDelete or isNewline)) return type + base;
     return "";
 }
 
