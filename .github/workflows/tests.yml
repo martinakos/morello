@@ -100,7 +100,7 @@ jobs:
       - name: Checkout the submodules
         run: git submodule update --init --depth 1 tests/googletest src/syntax-highlighting
       - name: Install the dependencies
-        run: brew install ninja qt uchardet pango cairo hunspell pkgconf
+        run: brew install ninja qt uchardet pango cairo hunspell sqlite pkgconf
       - name: Build
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="$(brew --prefix)"

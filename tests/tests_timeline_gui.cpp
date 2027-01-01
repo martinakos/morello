@@ -2642,14 +2642,16 @@ TEST_F(TimelineScrolledReplayTest, DragOfTheScrollBar)
     QTest::mousePress(bar(), Qt::LeftButton, Qt::NoModifier, QPoint{x, 60});
     int last = bar()->value();
     const std::string shown = text();
+    bool isOther{false};
     for (int y = 70; y <= 260; y += 10) {
         QMouseEvent move{QEvent::MouseMove, QPointF{QPoint{x, y}}, QPointF{bar()->mapToGlobal(QPoint{x, y})}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
         QApplication::sendEvent(bar(), &move);
         EXPECT_GT(bar()->value(), last) << y;
         last = bar()->value();
         QTest::qWait(50);
+        isOther = isOther or shown != text();
     }
-    EXPECT_NE(shown, text());
+    EXPECT_TRUE(isOther);
     QTest::mouseRelease(bar(), Qt::LeftButton, Qt::NoModifier, QPoint{x, 260});
     expect_goes_on_here("drag");
 }

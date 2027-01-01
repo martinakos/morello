@@ -26,10 +26,12 @@
 #include "ct_single_instance.h"
 #include "tests_common.h"
 #include <QCoreApplication>
+#include <QEventLoop>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalSocket>
 #include <QTest>
+#include <QTimer>
 
 // A program that sends too much without the end of a line is disconnected, and the others still get their answers
 TEST(SingleInstanceGroup, RequestThatIsTooLong)
@@ -49,7 +51,12 @@ TEST(SingleInstanceGroup, RequestThatIsTooLong)
     tooLong.connectToServer(path);
     ASSERT_TRUE(tooLong.waitForConnected(1000));
     tooLong.write(QByteArray(17 * 1024 * 1024, 'a'));
-    EXPECT_TRUE(QTest::qWaitFor([&]() { return QLocalSocket::UnconnectedState == tooLong.state(); }, 20000));
+    // Without the pauses of qWaitFor(): macOS sends 8 KB at a time
+    QEventLoop loop;
+    QObject::connect(&tooLong, &QLocalSocket::disconnected, &loop, &QEventLoop::quit);
+    QTimer::singleShot(60000, &loop, &QEventLoop::quit);
+    (void)loop.exec();
+    EXPECT_EQ(QLocalSocket::UnconnectedState, tooLong.state());
     EXPECT_EQ(0, numRequests);
 
     QLocalSocket normal;

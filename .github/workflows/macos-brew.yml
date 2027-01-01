@@ -25,7 +25,7 @@ jobs:
           if brew tap | grep -qx "aws/tap"; then
             brew untap aws/tap
           fi
-          brew install ninja qt uchardet cairo pango hunspell pkgconf opencv libomp librsvg
+          brew install ninja qt uchardet cairo pango hunspell sqlite pkgconf opencv libomp librsvg
       - name: CI-Build
         run: |
           BREW_PREFIX="$(brew --prefix)"

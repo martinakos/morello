@@ -64,6 +64,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPrintDialog>
 #include <QProgressBar>
 #include <QPushButton>
@@ -2084,7 +2085,11 @@ TEST_F(ProtectedAreaExport, QuestionForFilesWithoutEncryption)
     CtString error;
     ASSERT_TRUE(areas().unlock(rootId, "swordfish", error)) << error.raw();
     const std::vector<std::pair<const char*, std::function<void()>>> exports{
-        {"pdf", [=]() { pActions->export_to_pdf(); }}, {"print", [=]() { pActions->export_print(); }},
+        {"pdf", [=]() { pActions->export_to_pdf(); }},
+#ifndef __APPLE__
+        // the system draws the window of the printer there, and it waits for the user
+        {"print", [=]() { pActions->export_print(); }},
+#endif // !__APPLE__
         {"html", [=]() { pActions->export_to_html(); }}, {"txt", [=]() { pActions->export_to_txt(); }}};
     for (const auto& [name, f_action] : exports) {
         SCOPED_TRACE(name);
@@ -4132,9 +4137,11 @@ protected:
         std::string texts;
         numQuestions = 0;
         QTimer timer;
+        QPointer<QMessageBox> pAnswered; // macOS takes a moment to close it
         QObject::connect(&timer, &QTimer::timeout, [&]() {
             auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (not pBox) return;
+            if (not pBox or pBox == pAnswered) return;
+            pAnswered = pBox;
             texts += pBox->text().toStdString() + "\n";
             if (not pBox->button(QMessageBox::Yes)) return pBox->accept();
             ++numQuestions;

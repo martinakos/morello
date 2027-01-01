@@ -346,7 +346,7 @@ TEST_F(ToolStripTest, OptionsOfTheFindField)
     QLineEdit* const pFind = strip().get_find_field();
     QAction* const pOptions = pFind->findChild<QAction*>("strip_find_options");
     ASSERT_TRUE(pOptions);
-    EXPECT_TRUE(pOptions->toolTip().contains("Ctrl+Shift+F")) << pOptions->toolTip().toStdString();
+    EXPECT_TRUE(pOptions->toolTip().contains(QKeySequence{"Ctrl+Shift+F"}.toString(QKeySequence::NativeText))) << pOptions->toolTip().toStdString();
     QToolButton* pButton{nullptr};
     for (QToolButton* pChild : pFind->findChildren<QToolButton*>()) if (pChild->defaultAction() == pOptions) pButton = pChild;
     ASSERT_TRUE(pButton);

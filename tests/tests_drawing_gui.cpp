@@ -95,7 +95,9 @@ protected:
     }
     // A shortcut of the menus
     void shortcut(const Qt::Key key, const Qt::KeyboardModifiers modifiers) {
-        QTest::keyClick(QApplication::focusWidget(), key, modifiers);
+        // macOS does not give the focus back after a menu, without a screen
+        QWidget* const pFocus = QApplication::focusWidget();
+        QTest::keyClick(pFocus ? pFocus : pWin->focusWidget(), key, modifiers);
         QApplication::processEvents();
     }
     // An ellipse with a quarter of a turn: its box on the screen is (220, 180) to (260, 260)
