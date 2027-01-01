@@ -26,6 +26,7 @@
 #include "ct_image.h"
 #include "ct_node_commands.h"
 #include "tests_gui_common.h"
+#include <QClipboard>
 #include <QMimeData>
 #include <QTemporaryDir>
 #include <QUrl>
@@ -266,4 +267,53 @@ TEST_F(ClipboardTest, RowsAndCase)
     f_check([&]() { actions.text_selection_upper_case(); }, "one two é😀 ß", "one TWO É😀 SS");
     set_text("One TWO");
     select(0, 7);
+}
+
+// Shift+Down selects lines up to the start of the next one, which is not selected
+TEST_F(ClipboardTest, RowsUpToTheStartOfTheNextOne)
+{
+    CtActions& actions = *pWin->get_ct_actions();
+    const std::string before = "one\ntwo\nthree\nfour";
+    const auto f_check = [&](const int start, const int end, const std::function<void()>& func, const std::string& after) {
+        SCOPED_TRACE(after);
+        set_text(before);
+        select(start, end);
+        func();
+        EXPECT_EQ(after, text());
+        actions.requested_step_back();
+        EXPECT_EQ(before, text());
+        actions.requested_step_ahead();
+        EXPECT_EQ(after, text());
+    };
+    f_check(0, 8, [&]() { actions.text_row_delete(); }, "three\nfour");
+    f_check(0, 7, [&]() { actions.text_row_delete(); }, "three\nfour");
+    f_check(0, 9, [&]() { actions.text_row_delete(); }, "four");
+    f_check(0, 4, [&]() { actions.text_row_delete(); }, "two\nthree\nfour");
+    f_check(3, 4, [&]() { actions.text_row_delete(); }, "two\nthree\nfour"); // only the line end
+    f_check(1, 1, [&]() { actions.text_row_delete(); }, "two\nthree\nfour");
+    f_check(0, 8, [&]() { actions.text_row_cut(); }, "three\nfour");
+    EXPECT_EQ("one\ntwo\n", QGuiApplication::clipboard()->text().toStdString());
+    f_check(0, 8, [&]() { actions.text_row_down(); }, "three\none\ntwo\nfour");
+    f_check(4, 14, [&]() { actions.text_row_up(); }, "two\nthree\none\nfour");
+    select(0, 8);
+    actions.text_row_copy();
+    EXPECT_EQ("two\nthree\n", QGuiApplication::clipboard()->text().toStdString());
+
+    // an empty row
+    set_text("one\n\nthree");
+    select(4, 5);
+    actions.text_row_delete();
+    EXPECT_EQ("one\nthree", text());
+
+    // the formats of a line
+    for (const auto& [name, func] : std::vector<std::pair<std::string, std::function<void()>>>{
+        {"scale", [&]() { actions.set_text_scale("h1"); }}, {"justification", [&]() { actions.apply_tag_justify_center(); }}, {"indent", [&]() { actions.apply_tag_indent(); }}})
+    {
+        set_text(before);
+        select(0, 8);
+        func();
+        EXPECT_EQ(1u, buffer()->get_iter_at_offset(0).get_attributes().count(name)) << name;
+        EXPECT_EQ(1u, buffer()->get_iter_at_offset(4).get_attributes().count(name)) << name;
+        EXPECT_EQ(0u, buffer()->get_iter_at_offset(8).get_attributes().count(name)) << name;
+    }
 }

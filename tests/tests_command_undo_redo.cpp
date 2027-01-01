@@ -31,6 +31,7 @@
 #include "ct_protected_area.h"
 #include <gtest/gtest.h>
 #include <fstream>
+#include <QInputMethodEvent>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QTimer>
@@ -861,5 +862,67 @@ TEST_F(TypingTest, TickOfAToDoItem)
     step_back();
     step_back();
     EXPECT_EQ(std::string::npos, text().find("last"));
+    expect_page_is_the_model();
+}
+
+// Lines of lists with an alignment, an indent and a heading, that are changed by a click, by Enter and by Tab
+TEST_F(TypingTest, FormatOfListLines)
+{
+    const std::string box = _pWin->get_ct_config()->charsTodo[0].raw();
+    const std::map<std::string, std::string> format{{"scale", "h2"}, {"justification", "center"}, {"indent", "2"}};
+    struct Case { const char* name; std::string before; int cursor; int key; Qt::KeyboardModifiers modifiers; };
+    for (const Case& test : std::vector<Case>{{"tick", box + " item", 3, Qt::Key_Space, Qt::ControlModifier},
+                                              {"tab", "1. a\n2. b\n3. c", 9, Qt::Key_Tab, Qt::NoModifier},
+                                              {"shift tab", "   1. a\n      more\n4. b", 5, Qt::Key_Backtab, Qt::ShiftModifier}}) {
+        SCOPED_TRACE(test.name);
+        buffer()->set_text("");
+        buffer()->insert_with_attributes(buffer()->begin(), test.before, format);
+        _pWin->text_undo_point(_pWin->get_text_view());
+        const CtNodeContent before = buildContentFromBuffer(buffer());
+        const size_t stepsBefore = steps();
+        place(test.cursor);
+        GuiEventSimulator::simulate_key_press(&_pWin->get_text_view(), test.key, test.modifiers);
+        _pWin->text_undo_point(_pWin->get_text_view());
+        EXPECT_NE(test.before, text());
+        for (int line = 0; line < 3; ++line) {
+            const CtTextIter iter = buffer()->get_iter_at_line(line);
+            if (iter.get_line() != line or iter.ends_line()) continue;
+            EXPECT_EQ(format, iter.get_attributes()) << line;
+        }
+        const CtNodeContent after = buildContentFromBuffer(buffer());
+        expect_page_is_the_model();
+        while (steps() > stepsBefore) step_back();
+        EXPECT_EQ(before.toXml(), buildContentFromBuffer(buffer()).toXml());
+        expect_page_is_the_model();
+        while (bridge().canRedo()) step_ahead();
+        EXPECT_EQ(after.toXml(), buildContentFromBuffer(buffer()).toXml());
+        expect_page_is_the_model();
+    }
+}
+
+// An accent waits for its letter, and the whole page is selected
+TEST_F(TypingTest, SelectAllDuringAComposition)
+{
+    const auto f_send = [this](const char* composed, const char* final) {
+        QInputMethodEvent event{QString::fromUtf8(composed), {}};
+        event.setCommitString(QString::fromUtf8(final));
+        QApplication::sendEvent(&_pWin->get_text_view(), &event);
+    };
+    const std::string before = text();
+    place(3);
+    f_send("´", "");
+    GuiEventSimulator::simulate_shortcut(&_pWin->get_text_view(), Qt::Key_A, Qt::ControlModifier);
+    f_send("", "");
+    EXPECT_EQ(before, text());
+    EXPECT_EQ(_stepsBefore, steps());
+    // the letter replaces the page, as a step
+    place(3);
+    f_send("´", "");
+    GuiEventSimulator::simulate_shortcut(&_pWin->get_text_view(), Qt::Key_A, Qt::ControlModifier);
+    f_send("", "á");
+    EXPECT_EQ("á", text());
+    expect_page_is_the_model();
+    step_back();
+    EXPECT_EQ(before, text());
     expect_page_is_the_model();
 }

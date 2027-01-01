@@ -270,19 +270,19 @@ void CtClipboard::paste(CtTextView& view, const bool plain_text/*= false*/)
     paste_mime(view, QGuiApplication::clipboard()->mimeData(), plain_text);
 }
 
-void CtClipboard::paste_mime(CtTextView& view, const QMimeData* pMime, const bool plain_text/*= false*/)
+bool CtClipboard::paste_mime(CtTextView& view, const QMimeData* pMime, const bool plain_text/*= false*/)
 {
     const CtTextBufferPtr pBuffer = view.get_buffer();
-    if (not pBuffer or not pMime or not _pCtMainWin->page_can_change()) return;
+    if (not pBuffer or not pMime or not _pCtMainWin->page_can_change()) return false;
     std::optional<CtNodeContent> pasted = _content_from_mime(pMime, view, plain_text);
     if (not pasted) {
         ctlog::debug("nothing to paste, formats: {}", CtString{pMime->formats().join(", ")});
-        return;
+        return false;
     }
     // The objects take the alignment of the cell. In a page they start on the left, and there are no tables in cells
     CtNodeContent content;
     bool plain{true};
-    bool table_left_out{false};
+    CtAnchWidgType leftOut{CtAnchWidgType::None};
     for (const CtContentElement& element : pasted->getElements()) {
         if (element.isTextSpan()) {
             if (not element.textSpan.attributes.empty()) plain = false;
@@ -293,7 +293,7 @@ void CtClipboard::paste_mime(CtTextView& view, const QMimeData* pMime, const boo
         CtWidgetDesc desc = element.widget;
         if (view.is_table_cell()) {
             if (CtAnchWidgType::TableRich == desc.type or CtAnchWidgType::HorizLine == desc.type) {
-                table_left_out = true;
+                if (CtAnchWidgType::TableRich != leftOut) leftOut = desc.type;
                 continue;
             }
             desc.properties.erase(CtConst::TAG_JUSTIFICATION);
@@ -303,16 +303,23 @@ void CtClipboard::paste_mime(CtTextView& view, const QMimeData* pMime, const boo
         }
         content.append(desc);
     }
-    if (0u == content.length()) {
-        if (table_left_out) CtDialogs::info_dialog(_("Inserting a Table inside a Rich Table Cell is not supported."), *_pCtMainWin);
-        return;
+    const bool isAll = CtAnchWidgType::None == leftOut;
+    if (not isAll) {
+        // Afterwards: a drop is in the middle of a step, and another program may wait for its end
+        const bool isTable = CtAnchWidgType::TableRich == leftOut;
+        QMetaObject::invokeMethod(_pCtMainWin, [pCtMainWin = _pCtMainWin, isTable]() {
+            CtDialogs::info_dialog(isTable ? _("Inserting a Table inside a Rich Table Cell is not supported.")
+                                           : _("Inserting a Horizontal Line inside a Table Cell is not supported."), *pCtMainWin);
+        }, Qt::QueuedConnection);
     }
+    if (0u == content.length()) return false;
     _pCtMainWin->text_change(view, plain ? CtMainWin::TextChange::PastePlain : CtMainWin::TextChange::Paste, "Paste clipboard", [&]() {
         (void)pBuffer->erase_selection();
         const int end = insertContent(pBuffer, pBuffer->get_insert()->get_iter().get_offset(), content);
         pBuffer->place_cursor(pBuffer->get_iter_at_offset(end));
     });
     view.scroll_to(pBuffer->get_insert()->get_iter());
+    return isAll;
 }
 
 std::optional<CtNodeContent> CtClipboard::_content_from_mime(const QMimeData* pMime, const CtTextView& view, const bool plain_text)

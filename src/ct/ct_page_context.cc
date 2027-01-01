@@ -121,7 +121,9 @@ QMimeData* CtPageContext::selection_to_mime(CtTextView& view)
     return pMime;
 }
 
-void CtPageContext::mime_dropped(CtTextView& view, const QMimeData* pData)
+bool CtPageContext::mime_dropped(CtTextView& view, const QMimeData* pData)
 {
-    if (pData->hasText()) view.get_buffer()->insert_at_cursor(pData->text());
+    if (not pData->hasText()) return false;
+    view.get_buffer()->insert_at_cursor(pData->text());
+    return true;
 }

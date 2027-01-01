@@ -266,7 +266,7 @@ TEST(ListsGroup, RenumberFollowingNumberedItems)
 
     // iter_from is on line 2 (the empty line)
     CtTextIter iter_from = pTextBuffer->get_iter_at_line(2);
-    ct_list.renumber_following_numbered_items(iter_from, 3/*start_num*/, 0/*level*/);
+    ct_list.renumber_following_numbered_items(iter_from, 3/*start_num*/, 4/*old_num*/, 0/*level*/);
 
     const CtString expected_text{
         "1) first" _NL
@@ -300,7 +300,7 @@ TEST(ListsGroup, InsertMiddleNumberedItem)
     pTextBuffer->insert(iter_insert, "3) ");
     CtTextIter iter_start = pTextBuffer->get_iter_at_line(2);
     ct_list.char_iter_forward_to_newline(iter_start);
-    ct_list.renumber_following_numbered_items(iter_start, 4/*start_num*/, 0/*level*/);
+    ct_list.renumber_following_numbered_items(iter_start, 4/*start_num*/, 3/*old_num*/, 0/*level*/);
 
     const CtString expected_text{
         "1) first" _NL

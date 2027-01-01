@@ -198,7 +198,8 @@ public:
     void clipboard_cut(CtTextView& view) override;
     void clipboard_paste(CtTextView& view) override;
     QMimeData* selection_to_mime(CtTextView& view) override;
-    void mime_dropped(CtTextView& view, const QMimeData* pData) override;
+    bool mime_dropped(CtTextView& view, const QMimeData* pData) override;
+    void text_move(CtTextView& from, CtTextView& to, const std::function<void()>& f_move) override;
     void object_clicked(CtAnchoredWidget* pWidget, Qt::MouseButton button, bool double_click, const QPoint& globalPos) override;
     void object_changed(CtAnchoredWidget* pWidget) override;
 

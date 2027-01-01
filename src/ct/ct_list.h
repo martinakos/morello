@@ -52,11 +52,16 @@ public:
     void        todo_list_rotate_status(CtTextIter todo_char_iter);
     bool        char_iter_forward_to_newline(CtTextIter& char_iter);
     bool        char_iter_backward_to_newline(CtTextIter& char_iter);
-    void        renumber_following_numbered_items(CtTextIter iter_from, int start_num, int level);
+    // The next items become start_num, start_num + 1... as long as they are old_num, old_num + 1... now.
+    // Other numbers are not of this list, but dates or years
+    void        renumber_following_numbered_items(CtTextIter iter_from, int start_num, int old_num, int level);
     void        list_change_level(CtTextIter iter_insert, const CtListInfo& list_info, bool level_increase);
     bool        selection_indent(CtTextIter iter_sel_start, CtTextIter iter_sel_end, bool level_increase);
 
 private:
+    // The new text has the format of the old one, which is not empty
+    void        _replace_text(int start_offset, int length, const CtString& text);
+
     const CtConfig* const _pCtConfig;
     CtTextBufferPtr _curr_buffer;
 };

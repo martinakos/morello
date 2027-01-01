@@ -60,9 +60,9 @@ morello_tests(run_tests_shared
 )
 target_link_libraries(run_tests_shared PRIVATE morello_shared Qt6::Test)
 
-# With the window of the program. The paste with the middle button needs a screen: see below
+# With the window of the program. The paste with the middle button and the drag of text need a screen: see below
 morello_tests(run_tests_gui
-  FILTER "-CommandGuiSimulationTests.primary_paste_self_select"
+  FILTER "-CommandGuiSimulationTests.primary_paste_self_select:DragOfTextTest.*"
   tests_gui_main.cpp
   tests_read_write.cpp
   tests_protected_area.cpp
@@ -94,6 +94,13 @@ if(XVFB_RUN)
                    --gtest_filter=CommandGuiSimulationTests.primary_paste_self_select
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(primary_paste_self_select_x11 PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=xcb"
+    FAIL_REGULAR_EXPRESSION "SKIPPED;Running 0 tests")
+  # The offscreen platform of Qt has no drag and drop
+  add_test(NAME drag_of_text_x11
+           COMMAND ${XVFB_RUN} -a $<TARGET_FILE:run_tests_gui> --gtest_filter=DragOfTextTest.*
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(drag_of_text_x11 PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=xcb"
     FAIL_REGULAR_EXPRESSION "SKIPPED;Running 0 tests")
 endif()

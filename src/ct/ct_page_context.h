@@ -86,8 +86,10 @@ public:
     virtual void clipboard_paste(CtTextView&) {}
     // For a drag of the selected text
     virtual QMimeData* selection_to_mime(CtTextView& view);
-    // Data dropped at the cursor
-    virtual void mime_dropped(CtTextView& view, const QMimeData* pData);
+    // Data dropped at the cursor. False when a part of it could not be put there
+    virtual bool mime_dropped(CtTextView& view, const QMimeData* pData);
+    // Runs a move of text from one place of the page to another as one step for the undo. The places can be in cells
+    virtual void text_move(CtTextView& /*from*/, CtTextView& /*to*/, const std::function<void()>& f_move) { f_move(); }
 
     // An object was clicked. It is already selected
     virtual void object_clicked(CtAnchoredWidget*, Qt::MouseButton, bool /*double_click*/, const QPoint& /*globalPos*/) {}

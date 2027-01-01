@@ -53,6 +53,7 @@
 #include <QScrollBar>
 #include <QThread>
 #include <cmath>
+#include <ctime>
 
 // Shared by the selection in the tree and by the opening of a document, so both behave the same
 bool CtMainWin::prompt_unlock_if_locked(const CtTreeIter& treeIter)
@@ -557,10 +558,29 @@ QMimeData* CtMainWin::selection_to_mime(CtTextView& view)
     return CtClipboard{this}.selection_to_mime(view.get_buffer(), start, end);
 }
 
-void CtMainWin::mime_dropped(CtTextView& view, const QMimeData* pData)
+bool CtMainWin::mime_dropped(CtTextView& view, const QMimeData* pData)
 {
     view.get_buffer()->place_cursor(view.get_buffer()->get_insert()->get_iter());
-    CtClipboard{this}.paste_mime(view, pData);
+    return CtClipboard{this}.paste_mime(view, pData);
+}
+
+void CtMainWin::text_move(CtTextView& from, CtTextView& to, const std::function<void()>& f_move)
+{
+    const CtTreeIter treeIter = curr_tree_iter();
+    if (not _uCommandBridge->isActive() or not treeIter or _uCommandBridge->isSuppressingTextEdits()) {
+        f_move();
+        return;
+    }
+    const int64_t nodeId = treeIter.get_node_id();
+    // The page with its cells before and after. This ends the edit of a cell too
+    _uCommandBridge->beginPaste(nodeId, true/*useSnapshotPath*/);
+    f_move();
+    for (const CtTextView* pView : {&from, &to}) {
+        if (auto pTable = dynamic_cast<CtTableRich*>(pView->parentWidget())) pTable->setTsLastSave(std::time(nullptr));
+    }
+    _uCommandBridge->endPaste("Move text");
+    _uCommandBridge->beginTextEditSession(nodeId);
+    _uCommandBridge->resumeCellEdit();
 }
 
 void CtMainWin::object_clicked(CtAnchoredWidget* pWidget, const Qt::MouseButton button, const bool double_click, const QPoint& globalPos)

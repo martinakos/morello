@@ -416,6 +416,16 @@ void CtActions::apply_tag(const CtString& tag_property,
                 }
             }
         }
+        else if (CtConst::TAG_LINK == property and property_value.empty()) {
+            // The selected text may be a link
+            CtTextIter start, end;
+            text_buffer->get_selection_bounds(start, end);
+            const std::optional<CtString> link = CtTextIterUtil::iter_get_tag_startingwith(start, CtConst::TAG_LINK);
+            if (link and all_text_has(text_buffer, start.get_offset(), end.get_offset(), *link)) {
+                isNewLink = false;
+                _link_entry = CtMiscUtil::get_link_entry_from_property(link->substr(5));
+            }
+        }
         CtTextIter start, end;
         text_buffer->get_selection_bounds(start, end);
         iter_sel_start = start;
@@ -426,7 +436,7 @@ void CtActions::apply_tag(const CtString& tag_property,
 
     if (property_value.empty()) {
         if (CtConst::TAG_LINK == property) {
-            if (CtTextIterUtil::startswith_any(*iter_sel_start, CtConst::WEB_LINK_STARTERS)) {
+            if (isNewLink and CtTextIterUtil::startswith_any(*iter_sel_start, CtConst::WEB_LINK_STARTERS)) {
                 _link_entry.type = CtLinkType::Webs;
                 _link_entry.webs = text_buffer->get_text(*iter_sel_start, *iter_sel_end);
             }

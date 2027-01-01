@@ -135,6 +135,7 @@ private:
     void _on_view_cursor_moved();
     bool _handle_tab(bool backwards);
     void _handle_return(bool shift);
+    void _clear_composition();
     void _handle_navigation(QKeyEvent* pEvent);
     bool _smart_home_end(QKeyEvent* pEvent);
     void _after_quote(char32_t quote);
@@ -145,6 +146,7 @@ private:
     void _special_char_replace(char32_t special_char, const CtTextIter& iter_start, const CtTextIter& iter_insert);
     void _update_pointer(const QPoint& pos);
     void _start_drag();
+    void _erase_dragged();
     void _share_selection();
 
     CtPageContext* const _pContext;
@@ -157,13 +159,15 @@ private:
     CtSignal<void()> _signalScrolled;
     QTimer _primaryTimer;
     bool _syncingCursor{false};
+    QTextCursor _composition;                // where an input method is composing. Null when it is not
     QSize _minimumExtent{0, 0};
     int  _hoveringLinkOffset{-1};
     CtString _toolTip;
 
     std::optional<QPoint> _pressInSelection; // a drag of the selected text may start
     bool _dragging{false};
-    bool _dropDone{false};
+    bool _dropDone{false};                   // the view where it was dropped has moved the text
+    CtTextMarkPtr _pDragStart, _pDragEnd;
     int  _dropPos{-1};
     CtString _pressedLink;
     QPoint _pressPos;

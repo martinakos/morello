@@ -47,6 +47,16 @@
 #include <QTextLayout>
 #include <QToolTip>
 
+namespace {
+
+// The link of a text that is a web address
+CtString web_link(const CtString& text)
+{
+    return CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + (str::startswith_url(text.c_str()) ? text : "http://" + text);
+}
+
+} // namespace
+
 CtTextView::CtTextView(CtPageContext* pContext, QWidget* pParent/*= nullptr*/, const Kind kind/*= Kind::Page*/)
  : QTextEdit{pParent}
  , _pContext{pContext}
@@ -110,6 +120,7 @@ void CtTextView::set_buffer(const CtTextBufferPtr& pBuffer)
     _pHost->set_buffer(nullptr);
     _hoveringLinkOffset = -1;
     _pressInSelection.reset();
+    _composition = QTextCursor{};
     const CtTextBufferPtr pOld = _pBuffer; // must live until QTextEdit has the new document
     _pBuffer = pBuffer;
     _syncingCursor = true;
@@ -542,8 +553,7 @@ void CtTextView::inputMethodEvent(QInputMethodEvent* pEvent)
     }
     if (not pEvent->commitString().isEmpty() or pEvent->replacementLength() > 0) {
         // The text that is being composed is not in the document. It goes away before the final one comes in
-        QInputMethodEvent clear;
-        QTextEdit::inputMethodEvent(&clear);
+        _clear_composition();
         if (pEvent->replacementLength() > 0) {
             _pContext->text_will_change(*this);
             const int start = std::max(0, _pBuffer->property_cursor_position() + pEvent->replacementStart());
@@ -553,19 +563,50 @@ void CtTextView::inputMethodEvent(QInputMethodEvent* pEvent)
         insert_typed_text(CtString{pEvent->commitString()});
     }
     else if (not pEvent->preeditString().isEmpty() and _pBuffer->get_has_selection()) {
+        _clear_composition();
         delete_text(true/*forward*/, false/*whole_word*/);
     }
+    if (pEvent->preeditString().isEmpty() or textCursor().block() != _composition.block()) _clear_composition();
+    if (pEvent->preeditString().isEmpty() and _pBuffer->get_has_selection()) return;
     QInputMethodEvent composing{pEvent->preeditString(), pEvent->attributes()};
     QTextEdit::inputMethodEvent(&composing);
+    _composition = pEvent->preeditString().isEmpty() ? QTextCursor{} : textCursor();
+}
+
+// Qt deletes the selected text together with what is being composed, and looks for it only in the line of the cursor.
+// The user may have selected everything meanwhile
+void CtTextView::_clear_composition()
+{
+    if (_composition.isNull()) return;
+    const QTextCursor cursor = textCursor();
+    const bool isMoved = cursor.hasSelection() or cursor.block() != _composition.block();
+    const int v = verticalScrollBar()->value();
+    const int h = horizontalScrollBar()->value();
+    const bool wasSyncing = _syncingCursor;
+    _syncingCursor = true;
+    if (isMoved) {
+        _composition.clearSelection();
+        setTextCursor(_composition);
+    }
+    QInputMethodEvent clear;
+    QTextEdit::inputMethodEvent(&clear);
+    if (isMoved) {
+        setTextCursor(cursor);
+        verticalScrollBar()->setValue(v);
+        horizontalScrollBar()->setValue(h);
+    }
+    _syncingCursor = wasSyncing;
+    _composition = QTextCursor{};
 }
 
 void CtTextView::commit_composition()
 {
     const auto f_composed = [this]() {
-        const QTextLayout* const pLayout = textCursor().block().layout();
-        return pLayout ? pLayout->preeditAreaText() : QString{};
+        return _composition.isNull() ? QString{} : _composition.block().layout()->preeditAreaText();
     };
     if (f_composed().isEmpty()) return;
+    // The user may have selected text meanwhile, which stays
+    _pBuffer->place_cursor(_pBuffer->get_iter_at_offset(_composition.position()));
     QGuiApplication::inputMethod()->commit();
     if (const QString composed = f_composed(); not composed.isEmpty()) {
         QInputMethodEvent event;
@@ -611,8 +652,9 @@ void CtTextView::list_change_level(const CtTextIter& iter_insert, const CtListIn
 
 void CtTextView::replace_text(const CtString& text, const int start_offset, const int end_offset)
 {
+    // Behind the old text and before what follows: the new one takes the format that both have
+    _pBuffer->insert(_pBuffer->get_iter_at_offset(end_offset), text);
     _pBuffer->erase(_pBuffer->get_iter_at_offset(start_offset), _pBuffer->get_iter_at_offset(end_offset));
-    _pBuffer->insert(_pBuffer->get_iter_at_offset(start_offset), text);
 }
 
 void CtTextView::_handle_return(const bool shift)
@@ -695,7 +737,7 @@ void CtTextView::_after_return(const bool shift)
             const int quit_offset = iter_list_quit.get_offset();
             _pBuffer->erase(iter_list_quit, iter_insert);
             if (CtListType::Number == list_info.type and 0 == list_info.level) {
-                list.renumber_following_numbered_items(_pBuffer->get_iter_at_offset(quit_offset), list_info.num_seq, list_info.level);
+                list.renumber_following_numbered_items(_pBuffer->get_iter_at_offset(quit_offset), list_info.num_seq, list_info.num_seq + 1, list_info.level);
             }
             return;
         }
@@ -720,7 +762,7 @@ void CtTextView::_after_return(const bool shift)
         _pBuffer->insert(iter_insert, pre_spaces + std::to_string(new_num) + CtString(1u, CtConst::CHARS_LISTNUM[static_cast<size_t>(list_info.aux)]) + CtConst::CHAR_SPACE);
         iter_start = _pBuffer->get_iter_at_offset(insert_offset);
         list.char_iter_forward_to_newline(iter_start);
-        list.renumber_following_numbered_items(iter_start, new_num + 1, curr_level);
+        list.renumber_following_numbered_items(iter_start, new_num + 1, new_num, curr_level);
     }
 }
 
@@ -820,6 +862,20 @@ bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
         });
     };
 
+    // A link that goes to something else than its text says keeps its address
+    const auto f_is_other_link = [this](CtTextIter iter, const CtTextIter& end) {
+        while (iter < end) {
+            const std::optional<CtString> link = CtTextIterUtil::iter_get_tag_startingwith(iter, CtConst::TAG_LINK);
+            const CtTextIter start = iter;
+            while (iter < end and link == CtTextIterUtil::iter_get_tag_startingwith(iter, CtConst::TAG_LINK)) {
+                if (not iter.forward_char()) break;
+            }
+            if (link and link->substr(5) != web_link(_pBuffer->get_text(start, iter))) return true;
+            if (iter.is_end()) break;
+        }
+        return false;
+    };
+
     bool tag_applied = false;
     CtTextIter iter_start = iter_end;
     if (iter_start.backward_char() and iter_start.get_char() == ']' and
@@ -850,7 +906,7 @@ bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
             const int end_offset = iter_end.get_offset()-2;
             const CtString node_name = _pBuffer->get_text(_pBuffer->get_iter_at_offset(start_offset), _pBuffer->get_iter_at_offset(end_offset));
             const int64_t node_id = node_name.empty() ? 0 : _pContext->get_node_id_from_name(node_name);
-            if (node_id > 0) {
+            if (node_id > 0 and not f_is_other_link(iter_start, iter_end)) {
                 tag_applied = true;
                 _pBuffer->erase(_pBuffer->get_iter_at_offset(end_offset), _pBuffer->get_iter_at_offset(end_offset+2));
                 _pBuffer->erase(_pBuffer->get_iter_at_offset(start_offset-2), _pBuffer->get_iter_at_offset(start_offset));
@@ -903,11 +959,8 @@ bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
                 }
                 if (restoreClose) iter_end.forward_char(); // last char was not to be dropped
             }
-            CtString link_url = _pBuffer->get_text(iter_start, iter_end);
-            if (not str::startswith_url(link_url.c_str())) {
-                link_url = "http://" + link_url;
-            }
-            f_link(iter_start.get_offset(), iter_end.get_offset(), CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + link_url);
+            if (f_is_other_link(iter_start, iter_end)) return false;
+            f_link(iter_start.get_offset(), iter_end.get_offset(), web_link(_pBuffer->get_text(iter_start, iter_end)));
             tag_applied = true;
         }
     }
@@ -1113,8 +1166,8 @@ void CtTextView::_start_drag()
     CtTextIter start, end;
     if (not _pBuffer->get_selection_bounds(start, end)) return;
     const CtTextBufferPtr pBuffer = _pBuffer;
-    const CtTextMarkPtr pMarkStart = pBuffer->create_mark(start, false/*left_gravity*/);
-    const CtTextMarkPtr pMarkEnd = pBuffer->create_mark(end, true/*left_gravity*/);
+    _pDragStart = pBuffer->create_mark(start, false/*left_gravity*/);
+    _pDragEnd = pBuffer->create_mark(end, true/*left_gravity*/);
     auto pDrag = new QDrag{this};
     pDrag->setMimeData(_pContext->selection_to_mime(*this));
     _dragging = true;
@@ -1122,7 +1175,19 @@ void CtTextView::_start_drag()
     const bool can_move = _can_change();
     const Qt::DropAction action = pDrag->exec(can_move ? Qt::CopyAction | Qt::MoveAction : Qt::CopyAction, can_move ? Qt::MoveAction : Qt::CopyAction);
     _dragging = false;
-    if (Qt::MoveAction == action and not _dropDone) pBuffer->erase(pMarkStart->get_iter(), pMarkEnd->get_iter());
+    if (Qt::MoveAction == action and not _dropDone and pBuffer == _pBuffer) {
+        // It is in another window now
+        _pContext->text_undo_point(*this);
+        _erase_dragged();
+        _pContext->text_undo_point(*this);
+    }
+    _pDragStart.reset();
+    _pDragEnd.reset();
+}
+
+void CtTextView::_erase_dragged()
+{
+    _pBuffer->erase(_pDragStart->get_iter(), _pDragEnd->get_iter());
 }
 
 void CtTextView::dragEnterEvent(QDragEnterEvent* pEvent)
@@ -1157,30 +1222,39 @@ void CtTextView::dropEvent(QDropEvent* pEvent)
         return;
     }
     const CtTextIter iter = get_iter_at(pEvent->position().toPoint());
-    const bool own = _dragging and pEvent->source() == this;
-    const bool move = Qt::MoveAction == pEvent->dropAction();
-    if (own) {
+    // The page or a cell where the text comes from. None when it is of another window
+    auto pSource = dynamic_cast<CtTextView*>(pEvent->source());
+    if (pSource and (not pSource->_dragging or pSource->_pContext != _pContext)) pSource = nullptr;
+    if (this == pSource and iter >= _pDragStart->get_iter() and iter <= _pDragEnd->get_iter()) {
         _dropDone = true;
-        CtTextIter start, end;
-        if (_pBuffer->get_selection_bounds(start, end)) {
-            if (iter >= start and iter <= end) {
-                pEvent->ignore();
-                return;
-            }
-            const CtTextMarkPtr pMark = _pBuffer->create_mark(iter, true/*left_gravity*/);
-            _pContext->text_undo_point(*this);
-            if (move) _pBuffer->erase(start, end);
-            _pBuffer->place_cursor(pMark->get_iter());
-        }
+        pEvent->ignore();
+        return;
+    }
+    const bool move = Qt::MoveAction == pEvent->dropAction();
+    pEvent->acceptProposedAction();
+    setFocus(Qt::MouseFocusReason);
+    bool isAll{false};
+    const auto f_drop = [&]() {
+        _pBuffer->place_cursor(iter);
+        isAll = _pContext->mime_dropped(*this, pEvent->mimeData());
+    };
+    if (pSource and move) {
+        pSource->_dropDone = true;
+        _pContext->text_move(*pSource, *this, [&]() {
+            f_drop();
+            if (isAll) pSource->_erase_dragged();
+        });
     }
     else {
         _pContext->text_undo_point(*this);
-        _pBuffer->place_cursor(iter);
+        f_drop();
+        _pContext->text_undo_point(*this);
     }
-    pEvent->acceptProposedAction();
-    setFocus(Qt::MouseFocusReason);
-    _pContext->mime_dropped(*this, pEvent->mimeData());
-    _pContext->text_undo_point(*this);
+    // What did not arrive stays where it was
+    if (not isAll) {
+        pEvent->setDropAction(Qt::CopyAction);
+        pEvent->accept();
+    }
 }
 
 // Qt calls these three for the text that a middle click pastes

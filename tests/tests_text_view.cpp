@@ -25,6 +25,7 @@
 #include "ct_object_host.h"
 #include "ct_text_iter_util.h"
 #include "ct_headings.h"
+#include "ct_list.h"
 #include "ct_text_view.h"
 #include "tests_common.h"
 #include <QElapsedTimer>
@@ -219,6 +220,64 @@ TEST_F(TextViewTest, InputMethod)
     EXPECT_EQ("éb", text());
 }
 
+// Select all, or another selection, while an accent waits for its letter
+TEST_F(TextViewTest, SelectionDuringAComposition)
+{
+    const auto f_compose = [this](const char* composed) {
+        QInputMethodEvent event{composed, {}};
+        QCoreApplication::sendEvent(&view, &event);
+    };
+    const auto f_composed = [this]() {
+        std::string all;
+        for (QTextBlock block = view.document()->begin(); block.isValid(); block = block.next()) all += block.layout()->preeditAreaText().toStdString();
+        return all;
+    };
+    int numErased{0}, numWillChange{0};
+    CtConnection connErase = buffer->signal_erase().connect([&](const CtTextIter&, const CtTextIter&) { ++numErased; }, false);
+    CtConnection connWill = buffer->signal_will_change().connect([&]() { ++numWillChange; });
+    const std::string before = "first line\nsecond line";
+    for (const int place : {3, 14}) { // the cursor is in another line after "select all", or in the same one
+        for (const bool reverse : {false, true}) {
+            SCOPED_TRACE(std::to_string(place) + (reverse ? " reverse" : ""));
+            buffer->set_text(before);
+            const auto f_select_all = [&]() {
+                if (reverse) buffer->select_range(buffer->end(), buffer->begin());
+                else key(Qt::Key_A, Qt::ControlModifier);
+            };
+            // a key that is not a letter ends the accent
+            cursor(place);
+            f_compose("´");
+            EXPECT_EQ("´", f_composed());
+            f_select_all();
+            f_compose("");
+            EXPECT_EQ(before, text());
+            EXPECT_EQ("", f_composed());
+            EXPECT_EQ(before, CtTextIterUtil::get_selected_text(buffer).raw());
+            EXPECT_EQ(before, CtString{view.textCursor().selectedText().replace(QChar::ParagraphSeparator, '\n')}.raw());
+            // the letter replaces the selection, and the buffer tells it
+            cursor(place);
+            f_compose("´");
+            f_select_all();
+            numErased = numWillChange = 0;
+            QInputMethodEvent commit;
+            commit.setCommitString(QString::fromUtf8("á"));
+            QCoreApplication::sendEvent(&view, &commit);
+            EXPECT_EQ("á", text());
+            EXPECT_EQ("", f_composed());
+            EXPECT_EQ(1, numErased);
+            EXPECT_EQ(2, numWillChange);
+            // the program ends the composition, for example before a lock
+            buffer->set_text(before);
+            cursor(place);
+            f_compose("´");
+            f_select_all();
+            view.commit_composition();
+            EXPECT_EQ(before.substr(0, static_cast<size_t>(place)) + "´" + before.substr(static_cast<size_t>(place)), text());
+            EXPECT_EQ("", f_composed());
+        }
+    }
+}
+
 TEST_F(TextViewTest, ReplacementsWhileTyping)
 {
     for (const auto& [typed, expected] : std::vector<std::pair<const char*, const char*>>{
@@ -266,6 +325,108 @@ TEST_F(TextViewTest, Lists)
     EXPECT_EQ("text\t", text());
 }
 
+// Numbers that do not follow each other are no list: dates, years, the numbers of some questions
+TEST_F(TextViewTest, NumbersThatAreNoList)
+{
+    struct Case { const char* before; int cursor; Qt::Key key; Qt::KeyboardModifiers modifiers; const char* after; };
+    for (const Case& test : std::vector<Case>{
+        {"3. Mai a\n7. Mai b\n12. Mai c", 8, Qt::Key_Return, Qt::NoModifier, "3. Mai a\n4. \n7. Mai b\n12. Mai c"},
+        {"1969. a\n1989. b\n2001. c", 7, Qt::Key_Return, Qt::NoModifier, "1969. a\n1970. \n1989. b\n2001. c"},
+        {"3. a\n7. b\n12. c", 4, Qt::Key_Tab, Qt::NoModifier, "   1) a\n7. b\n12. c"},
+        {"3. a\n4. \n7. b\n12. c", 8, Qt::Key_Return, Qt::NoModifier, "3. a\n\n7. b\n12. c"},
+        // the list goes on until a number does not follow
+        {"1. a\n2. b\n3. c\n1969. d", 4, Qt::Key_Return, Qt::NoModifier, "1. a\n2. \n3. b\n4. c\n1969. d"},
+        {"1. a\n2. b\n   more\n   1) c\n3. d\n1. e", 4, Qt::Key_Return, Qt::NoModifier, "1. a\n2. \n3. b\n   more\n   1) c\n4. d\n1. e"},
+        {"1. a\n2. b\n3. c\n4. d", 5, Qt::Key_Tab, Qt::NoModifier, "1. a\n   1) b\n2. c\n3. d"},
+        {"1. a\n   1) b\n2. c\n3. d", 9, Qt::Key_Tab, Qt::ShiftModifier, "1. a\n2. b\n3. c\n4. d"},
+        {"1. a\n2. b\n   1) c\n   2) d", 5, Qt::Key_Tab, Qt::NoModifier, "1. a\n   1) b\n   2) c\n   3) d"},
+        {"1. a\n   1) x\n2. b\n   1) c\n   2) d", 13, Qt::Key_Tab, Qt::NoModifier, "1. a\n   1) x\n   2) b\n   3) c\n   4) d"}})
+    {
+        SCOPED_TRACE(test.before);
+        buffer->set_text(test.before);
+        cursor(test.cursor);
+        key(test.key, test.modifiers);
+        EXPECT_EQ(test.after, text());
+    }
+}
+
+// The alignment, the indent and the heading of a line are those of its first character
+TEST_F(TextViewTest, ListLinesKeepTheirFormat)
+{
+    const std::map<std::string, std::string> format{{"scale", "h2"}, {"justification", "center"}, {"indent", "2"}};
+    const auto f_check = [&](const char* before, const char* after, const std::function<void()>& f_change) {
+        SCOPED_TRACE(before);
+        buffer->set_text("");
+        add(before, format);
+        f_change();
+        EXPECT_EQ(after, text());
+        for (int line = 0; line < 3; ++line) {
+            const CtTextIter iter = buffer->get_iter_at_line(line);
+            if (iter.get_line() != line or iter.ends_line()) continue;
+            EXPECT_EQ(format, iter.get_attributes()) << "line " << line;
+            EXPECT_EQ(Qt::AlignHCenter, view.document()->findBlockByNumber(line).blockFormat().alignment()) << "line " << line;
+        }
+    };
+    const auto f_key = [&](const int offset, const Qt::Key k, const Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        return [=]() { cursor(offset); key(k, modifiers); };
+    };
+    for (const auto& [before, after] : {std::pair{"☐ a", "☑ a"}, std::pair{"☑ a", "☒ a"}, std::pair{"☒ a", "☐ a"}}) {
+        f_check(before, after, f_key(3, Qt::Key_Space, Qt::ControlModifier));
+        f_check(before, after, [this]() {
+            QTest::qWait(QApplication::doubleClickInterval() + 50);
+            QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, view.get_iter_rect(buffer->begin()).center());
+        });
+    }
+    f_check("• a\n   more", "   ◇ a\n      more", f_key(3, Qt::Key_Tab));
+    f_check("   ◇ a\n      more", "• a\n   more", f_key(6, Qt::Key_Tab, Qt::ShiftModifier));
+    f_check("☐ a", "   ☐ a", f_key(3, Qt::Key_Tab));
+    f_check("   ☐ a", "☐ a", f_key(6, Qt::Key_Tab, Qt::ShiftModifier));
+    f_check("1. a\n2. b\n3. c", "   1) a\n1. b\n2. c", f_key(4, Qt::Key_Tab));
+    f_check("   1) a\n1. b\n2. c", "1. a\n2. b\n3. c", f_key(7, Qt::Key_Tab, Qt::ShiftModifier));
+    f_check("\"a", "“a”", [this]() { cursor(2); type("\""); });
+    // the numbers below a new item
+    buffer->set_text("1. a\n");
+    add("2. b", format);
+    cursor(4);
+    key(Qt::Key_Return);
+    EXPECT_EQ("1. a\n2. \n3. b", text());
+    EXPECT_EQ(format, buffer->get_iter_at_line(2).get_attributes());
+}
+
+TEST_F(TextViewTest, LongNumbersAreNoList)
+{
+    for (const std::string number : {"2147483647", "2147483648", "9781234567897", "99999999999999999999999"}) {
+        for (const std::string sign : {". ", ") ", "- ", "> "}) {
+            const std::string line = number + sign + "Title";
+            SCOPED_TRACE(line);
+            buffer->set_text(line + "\nend");
+            CtList list{&config, buffer};
+            EXPECT_FALSE(list.get_paragraph_list_info(buffer->begin()));
+            cursor(static_cast<int>(line.size()));
+            key(Qt::Key_Return);
+            EXPECT_EQ(line + "\n\nend", text());
+            cursor(2);
+            key(Qt::Key_Space, Qt::ControlModifier);
+        }
+    }
+    buffer->set_text("999999999. a\n1000000000. b");
+    cursor(12);
+    key(Qt::Key_Return);
+    EXPECT_EQ("999999999. a\n1000000000. \n1000000000. b", text());
+}
+
+TEST_F(TextViewTest, TabOnLinesThatEndAtTheStartOfTheNextOne)
+{
+    for (const auto& [start, end, after] : std::vector<std::tuple<int, int, const char*>>{
+        {0, 4, "\ta b\nc d\n• e\n• f"}, {0, 8, "\ta b\n\tc d\n• e\n• f"}, {4, 12, "a b\n\tc d\n   ◇ e\n• f"}, {0, 5, "\ta b\n\tc d\n• e\n• f"}})
+    {
+        buffer->set_text("a b\nc d\n• e\n• f");
+        buffer->select_range(buffer->get_iter_at_offset(start), buffer->get_iter_at_offset(end));
+        key(Qt::Key_Tab);
+        EXPECT_EQ(after, text()) << start << " " << end;
+    }
+}
+
 TEST_F(TextViewTest, ToDoBox)
 {
     add("☐ task\n☐ other");
@@ -302,6 +463,54 @@ TEST_F(TextViewTest, Links)
     QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, link);
     QCoreApplication::processEvents();
     EXPECT_EQ("webs http://www.example.com", context.clicked);
+}
+
+// The text looks like an address, and the link goes to another one
+TEST_F(TextViewTest, LinksKeepTheirAddress)
+{
+    const auto f_links = [this]() {
+        std::string all;
+        for (int offset = 0; offset < buffer->get_char_count(); ++offset) {
+            const std::string names = tag_names(offset);
+            all += names.empty() ? "-" : names + "|";
+        }
+        return all;
+    };
+    for (const char* link : {"webs https://www.example.com/en/page?id=7", "file L3RtcC9h", "fold L3RtcA==", "node 7", "node 7 anchor"}) {
+        for (const char* shown : {"https://example.com/very/lo…", "www.example.com"}) {
+            for (const char* typed : {" ", "\n", ", ", ") "}) {
+                SCOPED_TRACE(std::string{link} + " " + shown + typed);
+                buffer->set_text("see ");
+                add(shown, {{"link", link}});
+                const std::string before = f_links();
+                cursor(buffer->get_char_count());
+                type(typed);
+                EXPECT_EQ(before, f_links().substr(0, before.size()));
+            }
+        }
+    }
+    // a part of the word has the link
+    buffer->set_text("");
+    add("www.");
+    add("example", {{"link", "node 7"}});
+    cursor(buffer->get_char_count());
+    type(".com ");
+    EXPECT_EQ("", tag_names(1));
+    EXPECT_EQ("link_node 7 ", tag_names(6));
+    // the name of a page that has a link already
+    buffer->set_text("");
+    add("[[a page]]", {{"link", "webs https://a.com"}});
+    cursor(buffer->get_char_count());
+    type(" ");
+    EXPECT_EQ("[[a page]] ", text());
+    EXPECT_EQ("link_webs https://a.com ", tag_names(3));
+    // a link that is its own text grows with it
+    buffer->set_text("");
+    type("www.example.com ");
+    key(Qt::Key_Backspace);
+    type("/page ");
+    EXPECT_EQ("link_webs http://www.example.com/page ", tag_names(3));
+    EXPECT_EQ("link_webs http://www.example.com/page ", tag_names(18));
 }
 
 TEST_F(TextViewTest, HomeAndEnd)

@@ -31,6 +31,11 @@
 // - Pasting into formatted text whose format the copied text has too, with another value: there
 //   cherrytree-docmodel keeps both values.
 // - Pasting over a selection: in cherrytree-docmodel it is two undo steps.
+// - Lists, formats of lines and deleting lines, when the selection begins with an empty line or ends
+//   at the start of a line: cherrytree-docmodel leaves out the empty one, and takes the line after
+//   the selection.
+// - Tab in a list item whose line begins with a format: cherrytree-docmodel takes away the heading,
+//   the alignment and the indent of the line.
 // The tests of Morello for them are its own.
 
 #pragma once
@@ -40,6 +45,7 @@
 #include <cstdlib>
 #include <ostream>
 #include <string>
+#include <vector>
 
 enum class ScenarioKey { Enter, Tab, Backspace, Delete };
 
@@ -123,6 +129,69 @@ inline bool object_inside_format(const std::string& page)
     return false;
 }
 
+// The characters of a page with their formats. An object is one character
+struct ScenarioChar { std::string text, format; };
+inline std::vector<ScenarioChar> scenario_chars(const std::string& page)
+{
+    static const std::string kOpen{"<rich_text"}, kClose{"</rich_text>"};
+    std::vector<ScenarioChar> ret;
+    // from one element of the page to the next
+    for (size_t i = 0; i < page.size();) {
+        const size_t open_end = page.find('>', i);
+        if ('<' != page[i] or open_end == std::string::npos) { ++i; continue; }
+        if (0 != page.compare(i, kOpen.size(), kOpen)) {
+            const std::string name = page.substr(i + 1, page.find_first_of(" />", i + 1) - i - 1);
+            const size_t close = page.find("</" + name + ">", i);
+            ret.push_back(ScenarioChar{"", ""});
+            i = close == std::string::npos ? open_end + 1 : close + name.size() + 3;
+            continue;
+        }
+        const std::string format = page.substr(i, open_end - i);
+        const size_t close = page.find(kClose, open_end);
+        for (i = open_end + 1; i < close;) {
+            size_t length{1};
+            if ('&' == page[i]) length = page.find(';', i) + 1 - i;
+            else while (0x80 == (static_cast<uint8_t>(page[i + length]) & 0xC0)) ++length;
+            ret.push_back(ScenarioChar{page.substr(i, length), format});
+            i += length;
+        }
+        i = close + kClose.size();
+    }
+    return ret;
+}
+inline bool starts_line(const std::vector<ScenarioChar>& chars, const int offset)
+{
+    return 0 == offset or "\n" == chars.at(static_cast<size_t>(offset - 1)).text;
+}
+
+// A selection without an empty line at its start, and that does not end at the start of a line
+inline void whole_lines_selection(const std::vector<ScenarioChar>& chars, int& a, int& b)
+{
+    while (a < b and starts_line(chars, a) and starts_line(chars, a + 1)) ++a;
+    while (a < b and starts_line(chars, b)) --b;
+}
+
+// Whether a line from a to b is a list item that begins with a format, or b is at the start of a line
+inline bool tab_is_different(const std::vector<ScenarioChar>& chars, int a, const int b)
+{
+    if (a < b and starts_line(chars, b)) return true;
+    const int count = static_cast<int>(chars.size());
+    while (not starts_line(chars, a)) --a;
+    for (; a <= b; ++a) {
+        if (not starts_line(chars, a)) continue;
+        int bullet{a};
+        while (bullet < count and " " == chars[static_cast<size_t>(bullet)].text) ++bullet;
+        if (bullet == count) return false;
+        const std::string& text = chars[static_cast<size_t>(bullet)].text;
+        const bool isList = text.size() > 2 or (not text.empty() and text[0] >= '0' and text[0] <= '9');
+        // up to the space after the bullet or the number
+        for (int i = std::max(1, a); isList and i < count and i < bullet + 4; ++i) {
+            if (chars[static_cast<size_t>(i)].format != chars[static_cast<size_t>(i - 1)].format) return true;
+        }
+    }
+    return false;
+}
+
 template<class E> void run_program_scenario(std::ostream& os, E& e, const uint32_t seed, const int steps)
 {
     static const char* const words[] = {"one", " ", "two words", "A", "x -> y ", "1.5", "(c) ", "\xC3\xA9", " end. ", "abc def"};
@@ -133,10 +202,14 @@ template<class E> void run_program_scenario(std::ostream& os, E& e, const uint32
         return static_cast<int>((state >> 8) % static_cast<uint32_t>(limit));
     };
     os << "seed " << seed << "\n";
+    std::string page = e.page();
     for (int step = 0; step < steps; ++step) {
         const int count = e.count();
         const int a = rnd(count + 1);
         const int b = std::min(count, a + rnd(16));
+        const std::vector<ScenarioChar> chars = scenario_chars(page);
+        int lines_a{a}, lines_b{b};
+        whole_lines_selection(chars, lines_a, lines_b);
         std::string what;
         switch (rnd(20)) {
             case 0: case 1: e.select(a, a); [[fallthrough]];
@@ -145,9 +218,17 @@ template<class E> void run_program_scenario(std::ostream& os, E& e, const uint32
             case 6: what = "Backspace"; e.key(ScenarioKey::Backspace); break;
             case 7: what = "Delete"; e.key(ScenarioKey::Delete); break;
             case 8: what = "Enter"; e.key(ScenarioKey::Enter); break;
-            case 9: what = "Tab"; e.key(ScenarioKey::Tab); break;
-            case 10: case 11: case 12: case 13: { const int action = rnd(14); what = "format " + std::to_string(action); e.select(a, b); scenario_format(e.actions(), action); } break;
-            case 14: case 15: { const int action = rnd(4); what = "lines " + std::to_string(action); e.select(a, b); scenario_lines(e.actions(), action); } break;
+            case 9: {
+                const std::string selection = e.selection();
+                const int insert = std::stoi(selection), bound = std::stoi(selection.substr(selection.find(' ')));
+                if (tab_is_different(chars, std::min(insert, bound), std::max(insert, bound))) what = "no Tab";
+                else { what = "Tab"; e.key(ScenarioKey::Tab); }
+            } break;
+            case 10: case 11: case 12: case 13: { const int action = rnd(14); what = "format " + std::to_string(action);
+                const bool ofLines = 4 == action or 5 == action or (action >= 10 and action <= 12);
+                e.select(ofLines ? lines_a : a, ofLines ? lines_b : b);
+                scenario_format(e.actions(), action); } break;
+            case 14: case 15: { const int action = rnd(4); what = "lines " + std::to_string(action); e.select(lines_a, lines_b); scenario_lines(e.actions(), action); } break;
             case 16: { what = "undo"; for (int times = 1 + rnd(4); times > 0; --times) e.actions()->requested_step_back(); } break;
             case 17: { what = "redo"; for (int times = 1 + rnd(3); times > 0; --times) e.actions()->requested_step_ahead(); } break;
             default: {
@@ -160,11 +241,12 @@ template<class E> void run_program_scenario(std::ostream& os, E& e, const uint32
             } break;
         }
         e.settle();
-        const std::string page = in_one_line(e.page());
+        page = e.page();
+        const std::string line = in_one_line(page);
         uint32_t checksum{2166136261u};
-        for (const char c : page) checksum = (checksum ^ static_cast<uint8_t>(c)) * 16777619u;
+        for (const char c : line) checksum = (checksum ^ static_cast<uint8_t>(c)) * 16777619u;
         os << step << " " << what << " | " << e.selection() << " | " << checksum;
-        if (isFull or 24 == step % 25) os << " | " << page;
+        if (isFull or 24 == step % 25) os << " | " << line;
         os << "\n";
     }
     // all the steps backwards, and forwards again

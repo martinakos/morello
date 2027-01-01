@@ -24,6 +24,7 @@
 #include "ct_menu.h"
 #include "tests_gui_common.h"
 #include <QAction>
+#include <QClipboard>
 #include <QContextMenuEvent>
 #include <QFileDialog>
 #include <QLineEdit>
@@ -430,4 +431,227 @@ TEST_F(TableInUseTest, UndoShowsTheCell)
             }
         }
     }
+}
+
+// The selected text is dragged with the mouse between the page and the cells
+class DragOfTextTest : public TableInUseTest
+{
+protected:
+    CtTextView& page() { return _pWin->get_text_view(); }
+    CtTextView& cell(const int offset, const size_t row, const size_t col) { return *table(offset)->get_cell_view(row, col); }
+    static std::string text_of(const CtTextView& view) { return view.get_buffer()->get_text().raw(); }
+    void drag(CtTextView& from, const int start, const int end, CtTextView& to, const int offset, const Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        const QRect rect = to.get_iter_rect(to.get_buffer()->get_iter_at_offset(offset));
+        drag(from, start, end, to.viewport(), QPoint{rect.left() + 1, rect.center().y()}, modifiers);
+    }
+    void drag(CtTextView& from, const int start, const int end, QWidget* const pTarget, const QPoint& target, const Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        from.setFocus();
+        from.get_buffer()->select_range(from.get_buffer()->get_iter_at_offset(start), from.get_buffer()->get_iter_at_offset(end));
+        QApplication::processEvents();
+        const QPoint source = from.get_iter_rect(from.get_buffer()->get_iter_at_offset(start)).center();
+        bool isDropped{false};
+        QTimer::singleShot(0, [&]() {
+            const auto f_send = [&](const QEvent::Type type, const Qt::MouseButton button, const Qt::MouseButtons buttons, const QPoint& pos) {
+                QMouseEvent event{type, QPointF{pos}, QPointF{pTarget->mapToGlobal(pos)}, button, buttons, modifiers};
+                QApplication::sendEvent(pTarget, &event);
+            };
+            f_send(QEvent::MouseMove, Qt::NoButton, Qt::LeftButton, target + QPoint{1, 0});
+            f_send(QEvent::MouseMove, Qt::NoButton, Qt::LeftButton, target);
+            isDropped = true;
+            f_send(QEvent::MouseButtonRelease, Qt::LeftButton, Qt::NoButton, target);
+        });
+        QTest::mousePress(from.viewport(), Qt::LeftButton, Qt::NoModifier, source);
+        const QPoint away = source + QPoint{QApplication::startDragDistance() + 5, 0};
+        QMouseEvent move{QEvent::MouseMove, QPointF{away}, QPointF{from.viewport()->mapToGlobal(away)}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(from.viewport(), &move);
+        QApplication::processEvents();
+        ASSERT_TRUE(isDropped);
+    }
+    // What the page and its cells show, one line for each view
+    std::string all() {
+        std::string ret;
+        const CtNodeContent content = buildContentFromBuffer(buffer());
+        for (const CtContentElement& element : content.getElements()) {
+            if (element.isTextSpan()) {
+                ret += element.textSpan.text.raw();
+                continue;
+            }
+            ret += CtAnchWidgType::TableRich == element.widget.type ? "<" : "<object";
+            for (const auto& row : element.widget.richTableData) {
+                for (const CtCellContent& one : row) {
+                    for (const CtTextSpan& span : one.textSpans) ret += span.text.raw();
+                    ret += "|";
+                }
+            }
+            ret += ">";
+        }
+        return ret;
+    }
+    // One step brings everything back
+    void expect_one_step(const std::string& before, const std::string& after) {
+        ASSERT_EQ(after, all());
+        EXPECT_EQ(1u, steps());
+        expect_page_is_the_model();
+        for (int i = 0; i < 2; ++i) {
+            step_back();
+            EXPECT_EQ(before, all());
+            expect_page_is_the_model();
+            step_ahead();
+            EXPECT_EQ(after, all());
+            expect_page_is_the_model();
+        }
+        step_back();
+    }
+};
+
+TEST_F(DragOfTextTest, FromThePageToACell)
+{
+    set_page("alpha beta gamma\n\nend", {17});
+    const std::string before = "alpha beta gamma\n<word|word|word|word|>\nend";
+    ASSERT_EQ(before, all());
+    drag(page(), 0, 6, cell(17, 0, 1), 0);
+    expect_one_step(before, "beta gamma\n<word|alpha word|word|word|>\nend");
+    // text after the table
+    drag(page(), 19, 22, cell(17, 1, 0), 4);
+    expect_one_step(before, "alpha beta gamma\n<word|word|wordend|word|>\n");
+}
+
+// What was typed before and after the drag
+TEST_F(DragOfTextTest, StepsAroundTheDrag)
+{
+    set_page("\nend", {1});
+    const std::string before = all();
+    page().get_buffer()->place_cursor(buffer()->begin());
+    GuiEventSimulator::simulate_text_typed(&page(), "alpha beta gamma");
+    drag(page(), 0, 6, cell(17, 0, 1), 0);
+    const std::string after = "beta gamma\n<word|alpha word|word|word|>end";
+    ASSERT_EQ(after, all());
+    CtTextView& target = cell(11, 0, 1);
+    EXPECT_TRUE(target.hasFocus());
+    GuiEventSimulator::simulate_text_typed(&target, "new");
+    EXPECT_EQ("beta gamma\n<word|alpha newword|word|word|>end", all());
+    step_back();
+    EXPECT_EQ(after, all());
+    step_back();
+    EXPECT_EQ("alpha beta gamma\n<word|word|word|word|>end", all());
+    while (steps() > 0) step_back();
+    EXPECT_EQ(before, all());
+    while (bridge().canRedo()) step_ahead();
+    EXPECT_EQ("beta gamma\n<word|alpha newword|word|word|>end", all());
+    expect_page_is_the_model();
+}
+
+TEST_F(DragOfTextTest, FromACellToThePageAndToAnotherCell)
+{
+    set_page("one two\n\nend", {8});
+    const std::string before = "one two\n<word|word|word|word|>\nend";
+    ASSERT_EQ(before, all());
+    drag(cell(8, 0, 0), 0, 3, page(), 4);
+    expect_one_step(before, "one wortwo\n<d|word|word|word|>\nend");
+    drag(cell(8, 0, 0), 0, 3, cell(8, 1, 1), 4);
+    expect_one_step(before, "one two\n<d|word|word|wordwor|>\nend");
+}
+
+TEST_F(DragOfTextTest, InsideOfOneView)
+{
+    set_page("one two three\n\nend", {14});
+    const std::string before = "one two three\n<word|word|word|word|>\nend";
+    ASSERT_EQ(before, all());
+    drag(page(), 0, 4, page(), 8);
+    expect_one_step(before, "two one three\n<word|word|word|word|>\nend");
+    drag(page(), 8, 13, page(), 0);
+    expect_one_step(before, "threeone two \n<word|word|word|word|>\nend");
+    drag(cell(14, 0, 0), 0, 2, cell(14, 0, 0), 3);
+    expect_one_step(before, "one two three\n<rwod|word|word|word|>\nend");
+}
+
+// The text goes to a field of the window
+TEST_F(DragOfTextTest, OutOfThePage)
+{
+    set_page("one two three\n\nend", {14});
+    const std::string before = "one two three\n<word|word|word|word|>\nend";
+    ASSERT_EQ(before, all());
+    QLineEdit field{_pWin};
+    field.setGeometry(_pWin->width() - 210, _pWin->height() - 60, 200, 40);
+    field.setDragEnabled(true);
+    field.show();
+    field.raise();
+    drag(page(), 0, 4, &field, QPoint{5, 20});
+    EXPECT_EQ("one ", field.text().toStdString());
+    expect_one_step(before, "two three\n<word|word|word|word|>\nend");
+    field.clear();
+    CtTextView& source = cell(14, 0, 0);
+    source.setFocus();
+    GuiEventSimulator::simulate_text_typed(&source, "new");
+    _pWin->text_undo_point(source);
+    ASSERT_EQ("one two three\n<wordnew|word|word|word|>\nend", all());
+    drag(source, 1, 5, &field, QPoint{5, 20});
+    EXPECT_EQ("ordn", field.text().toStdString());
+    EXPECT_EQ("one two three\n<wew|word|word|word|>\nend", all());
+    EXPECT_EQ(2u, steps());
+    expect_page_is_the_model();
+    step_back();
+    EXPECT_EQ("one two three\n<wordnew|word|word|word|>\nend", all());
+    step_back();
+    EXPECT_EQ(before, all());
+    expect_page_is_the_model();
+}
+
+TEST_F(DragOfTextTest, Copy)
+{
+    set_page("one two three\n\nend", {14});
+    const std::string before = all();
+    drag(page(), 0, 4, cell(14, 0, 0), 0, Qt::ControlModifier);
+    expect_one_step(before, "one two three\n<one word|word|word|word|>\nend");
+}
+
+// A cell cannot have a table or a horizontal line
+TEST_F(DragOfTextTest, WhatACellCannotHaveStays)
+{
+    CtDialogs::set_no_gui(false);
+    auto on_scope_exit = scope_guard([](void*) { CtDialogs::set_no_gui(true); });
+    std::vector<std::string> messages;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() {
+        if (auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+            messages.push_back(pBox->text().toStdString());
+            pBox->accept();
+        }
+    });
+    timer.start(20);
+    const auto f_wait = [&]() { (void)QTest::qWaitFor([&]() { return not messages.empty(); }, 1000); };
+
+    set_page("first\n\nsecond\n\nend", {6, 15});
+    const std::string before = "first\n<word|word|word|word|>\nsecond\n<word|word|word|word|>\nend";
+    ASSERT_EQ(before, all());
+    for (const int target : {15, 6}) { // another table, and the selected one itself
+        SCOPED_TRACE(target);
+        drag(page(), 0, 14, cell(target, 0, 0), 0);
+        f_wait();
+        EXPECT_EQ(std::vector<std::string>{"Inserting a Table inside a Rich Table Cell is not supported."}, messages);
+        messages.clear();
+        const std::string cellText = "first\n\nsecondword";
+        expect_one_step(before, 15 == target ? "first\n<word|word|word|word|>\nsecond\n<" + cellText + "|word|word|word|>\nend"
+                                             : "first\n<" + cellText + "|word|word|word|>\nsecond\n<word|word|word|word|>\nend");
+    }
+    // the same with the clipboard
+    page().setFocus();
+    buffer()->select_range(buffer()->begin(), buffer()->get_iter_at_offset(14));
+    _pWin->clipboard_copy(page());
+    enter(15);
+    _pWin->clipboard_paste(cell(15, 1, 1));
+    f_wait();
+    EXPECT_EQ(std::vector<std::string>{"Inserting a Table inside a Rich Table Cell is not supported."}, messages);
+    messages.clear();
+
+    buffer()->set_text("");
+    set_page("first\n\nsecond\n", {14});
+    (void)insertObject(buffer(), buffer()->get_iter_at_offset(6), CtHorizLine::make_desc());
+    _pWin->text_undo_point(page());
+    _numStepsBefore = bridge().getUndoStackDescriptions().size();
+    ASSERT_EQ("first\n<object>\nsecond\n<word|word|word|word|>", all());
+    drag(page(), 0, 14, cell(15, 0, 0), 0);
+    f_wait();
+    EXPECT_EQ(std::vector<std::string>{"Inserting a Horizontal Line inside a Table Cell is not supported."}, messages);
+    EXPECT_EQ("first\n<object>\nsecond\n<first\n\nsecondword|word|word|word|>", all());
 }

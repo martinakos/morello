@@ -24,8 +24,11 @@
 #include "ct_node_commands.h"
 #include "tests_gui_common.h"
 #include <QContextMenuEvent>
+#include <QDialog>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
+#include <QTimer>
 #include <memory>
 
 namespace {
@@ -276,6 +279,52 @@ TEST_F(LinksGuiTest, MenuOfALinkInACell)
     EXPECT_EQ(stepsBefore + 1, steps());
     undo();
     EXPECT_EQ(before, page());
+}
+
+// The window shows the address of the link, also when its text looks like another one
+TEST_F(LinksGuiTest, WindowOfALinkWithAnotherAddress)
+{
+    const std::string shown = "www.example.com", address = "https://www.example.com/en/page?id=7";
+    CtDialogs::set_no_gui(false);
+    std::string typeAndAddress;
+    const auto f_edit = [&]() {
+        typeAndAddress = "no window";
+        QTimer::singleShot(100, [&]() {
+            auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            if (not pDialog) return;
+            QLineEdit* const pWebsite = pDialog->findChild<QLineEdit*>("link_website");
+            typeAndAddress = pWebsite->isVisible() ? "website " + pWebsite->text().toStdString() : "other";
+            pDialog->accept();
+        });
+        _pActions->apply_tag_link();
+        QApplication::processEvents();
+    };
+    const auto f_set_page = [&](const std::string& link) {
+        _pWin->curr_buffer()->set_text("");
+        _pWin->curr_buffer()->insert_with_attributes(_pWin->curr_buffer()->begin(), shown, {{"link", link}});
+        new_step();
+    };
+    const auto f_select = [&](const int start, const int end) {
+        _pWin->curr_buffer()->select_range(_pWin->curr_buffer()->get_iter_at_offset(start), _pWin->curr_buffer()->get_iter_at_offset(end));
+    };
+    for (const std::string& link : {"webs " + address, std::string{"node 2"}}) {
+        for (const bool isSelected : {false, true}) {
+            SCOPED_TRACE(link + (isSelected ? " selected" : ""));
+            f_set_page(link);
+            f_select(isSelected ? 0 : 3, isSelected ? 15 : 3);
+            f_edit();
+            EXPECT_EQ("node 2" == link ? "other" : "website " + address, typeAndAddress);
+            EXPECT_EQ("<" + link + ":" + shown + ">", page());
+        }
+    }
+    // a new link still takes the text as its address
+    _pWin->curr_buffer()->set_text("");
+    _pWin->curr_buffer()->insert(_pWin->curr_buffer()->begin(), "https://a.com");
+    new_step();
+    f_select(0, 13);
+    f_edit();
+    EXPECT_EQ("website https://a.com", typeAndAddress);
+    EXPECT_EQ("<webs https://a.com:https://a.com>", page());
 }
 
 // A table of contents, with links to headings that have no anchor

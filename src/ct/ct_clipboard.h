@@ -48,7 +48,8 @@ public:
     void cut(CtTextView& view, const bool plain_text = false);
     // It replaces the selected text
     void paste(CtTextView& view, const bool plain_text = false);
-    void paste_mime(CtTextView& view, const QMimeData* pMime, const bool plain_text = false);
+    // False when a part of it could not be put there. The user is told what a cell cannot have
+    bool paste_mime(CtTextView& view, const QMimeData* pMime, const bool plain_text = false);
     // The caller owns it
     QMimeData* selection_to_mime(const CtTextBufferPtr& pBuffer, const CtTextIter& start, const CtTextIter& end, const bool plain_text = false);
 
