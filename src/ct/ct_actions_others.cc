@@ -294,7 +294,7 @@ void CtActions::embfile_save()
     if (not curr_file_anchor) return;
     CtDialogs::CtFileSelectArgs args{};
     args.curr_folder = _pCtConfig->pickDirFile;
-    args.curr_file_name = curr_file_anchor->get_file_name();
+    args.curr_file_name = fs::allowed_filename(curr_file_anchor->get_file_name().string());
     const std::string blob = curr_file_anchor->get_raw_blob();
     const std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
@@ -318,7 +318,7 @@ void CtActions::embfile_open()
     if (not pOpened) {
         // each opened file has a name of its own, also when two attached files have the same one
         const std::string tmp_name = std::to_string(node_id) + "-" + std::to_string(++_embfiles_opened) + "-" +
-            std::to_string(QCoreApplication::applicationPid()) + "-" + file_name;
+            std::to_string(QCoreApplication::applicationPid()) + "-" + fs::allowed_filename(file_name);
         _embfiles_open.push_back(CtEmbFileOpened{_pCtMainWin->get_ct_storage()->get_file_path(), _pCtMainWin->get_ct_tmp()->getHiddenFilePath(tmp_name), {}, node_id, file_name, ts_creation, blob, {std::hash<std::string>{}(blob)}});
         pOpened = &_embfiles_open.back();
     }

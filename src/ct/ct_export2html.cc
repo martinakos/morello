@@ -325,9 +325,10 @@ CtString CtExport2Html::_get_embfile_html(const CtWidgetDesc& desc, const CtTree
 {
     const std::string file_name = CtImageEmbFile::sanitize_filename(desc.getFileName()).string();
     const std::string node_id = std::to_string(tree_iter.get_node_id()) + "-";
-    std::string name = node_id + file_name;
+    const std::string allowed_name = fs::allowed_filename(file_name);
+    std::string name = node_id + allowed_name;
     // Another file with this name stays. Some file systems take "A" and "a" for the same
-    for (int num = 2; not _embfile_names.insert(CtString{name}.lowercase().raw()).second; ++num) name = node_id + std::to_string(num) + "-" + file_name;
+    for (int num = 2; not _embfile_names.insert(CtString{name}.lowercase().raw()).second; ++num) name = node_id + std::to_string(num) + "-" + allowed_name;
     if (not fs::file_set_contents((_embed_dir / name).string(), CtBase64::decode(desc.getContent()))) {
         throw std::runtime_error(str::format(_("Write to %s Failed"), (_embed_dir / name).string()));
     }

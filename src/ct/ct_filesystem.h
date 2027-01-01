@@ -74,6 +74,9 @@ void make_private(const path& filepath);
 // the path as people write it on this system, for menus, titles and messages
 std::string to_show(const path& p);
 
+// The name without what this system does not allow in the name of a file. Other systems allow more than Windows
+std::string allowed_filename(std::string name);
+
 bool exists(const path& filepath);
 
 bool is_regular_file(const path& file);

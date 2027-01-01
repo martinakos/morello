@@ -2088,18 +2088,24 @@ TEST_F(ProtectedAreaExport, QuestionForFilesWithoutEncryption)
         {"html", [=]() { pActions->export_to_html(); }}, {"txt", [=]() { pActions->export_to_txt(); }}};
     for (const auto& [name, f_action] : exports) {
         SCOPED_TRACE(name);
+#ifdef _WIN32
+        // the system draws the window of the printer, and Qt does not see it
+        const std::string file{std::string{"print"} == name ? "" : "file "};
+#else // !_WIN32
+        const std::string file{"file "};
+#endif // !_WIN32
         pWin->get_tree_view().set_cursor_safe(node("d"));
-        for (const int radio : {NODE, NODE_AND_SUBNODES}) EXPECT_EQ("file ", f_export(f_action, radio, false)) << "a node outside of the area, " << radio;
+        for (const int radio : {NODE, NODE_AND_SUBNODES}) EXPECT_EQ(file, f_export(f_action, radio, false)) << "a node outside of the area, " << radio;
         EXPECT_EQ("question ", f_export(f_action, ALL_TREE, false));
         EXPECT_TRUE(question.contains("\t• b")) << question.toStdString();
-        EXPECT_EQ("question file ", f_export(f_action, ALL_TREE, true));
+        EXPECT_EQ("question " + file, f_export(f_action, ALL_TREE, true));
         for (const char* node_name : {"b", INSIDE}) {
             pWin->get_tree_view().set_cursor_safe(node(node_name));
             pWin->curr_buffer()->select_range(pWin->curr_buffer()->begin(), pWin->curr_buffer()->end());
             for (const int radio : {SELECTED_TEXT, NODE, NODE_AND_SUBNODES}) {
                 EXPECT_EQ("question ", f_export(f_action, radio, false)) << node_name << radio;
                 EXPECT_TRUE(question.contains("\t• b")) << question.toStdString();
-                EXPECT_EQ("question file ", f_export(f_action, radio, true)) << node_name << radio;
+                EXPECT_EQ("question " + file, f_export(f_action, radio, true)) << node_name << radio;
             }
         }
     }
@@ -4308,9 +4314,17 @@ TEST_F(ProtectedAreaBackups, TheUserIsToldWhatIsLeft)
     { std::ofstream damaged{first + "~", std::ios::binary}; damaged << "puma, no document any more"; }
     const std::filesystem::path inCustom{fs::path{first}.parent_path().string()};
     protect();
+#ifdef _WIN32
+    // files that another program has open cannot be deleted
+    std::ifstream firstOpen{first, std::ios::binary}, secondOpen{first + "~", std::ios::binary};
+    ASSERT_TRUE(firstOpen and secondOpen);
+#else // !_WIN32
     std::filesystem::permissions(inCustom, std::filesystem::perms::owner_read | std::filesystem::perms::owner_exec);
+#endif // !_WIN32
     const std::string texts = save_with(Answer::Yes);
+#ifndef _WIN32
     std::filesystem::permissions(inCustom, std::filesystem::perms::owner_all);
+#endif // !_WIN32
     EXPECT_EQ(1, numQuestions);
     EXPECT_NE(std::string::npos, texts.find(fs::to_show(first) + "\n")) << texts;
     EXPECT_NE(std::string::npos, texts.find(fs::to_show(first + "~") + "\n")) << texts;
@@ -4324,7 +4338,7 @@ TEST_F(ProtectedAreaBackups, NotWithoutTheAreaInTheFile)
     ASSERT_TRUE(fs::copy_file(tmpDoc, folder / "old"));
     protect();
     ASSERT_TRUE(pWin->file_save(false));
-    ASSERT_TRUE(fs::copy_file(folder / "old", tmpDoc));
+    ASSERT_TRUE(write_over(tmpDoc, fs::file_get_contents((folder / "old").string())));
     fs::remove(folder / "old");
     std::set<std::string> plain = plain_files(folder);
     EXPECT_EQ("", save_with(Answer::Yes));

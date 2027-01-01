@@ -41,6 +41,7 @@
 #include <QKeyEvent>
 #include <QRandomGenerator>
 #include <QTest>
+#include <filesystem>
 #include <fstream>
 #ifdef __linux__
 #include <malloc.h>
@@ -76,6 +77,18 @@ protected:
     }
     CtApp _app{CtConfig::GetCtConfig()};
 };
+
+// Another program changes the whole file, also one that is open here: Windows does not let it replace such a file
+inline bool write_over(const fs::path& filepath, const std::string& content)
+{
+#ifdef _WIN32
+    std::ofstream file{std::filesystem::u8path(filepath.string()), std::ios::binary | std::ios::trunc};
+    file << content << std::flush;
+    return file.good();
+#else // !_WIN32
+    return fs::file_set_contents(filepath.string(), content);
+#endif // !_WIN32
+}
 
 // A picture with few bytes that needs more than the 256 MB of Qt, and less than the limit of the program
 inline QImage large_image(const QSize& size = QSize{9000, 8000})

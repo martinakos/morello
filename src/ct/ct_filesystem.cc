@@ -292,6 +292,18 @@ void make_private(const path& filepath) { (void)QFile::setPermissions(qpath(file
 
 std::string to_show(const path& p) { return QDir::toNativeSeparators(qpath(p)).toStdString(); }
 
+std::string allowed_filename(std::string name)
+{
+#if defined(_WIN32)
+    for (char& c : name) {
+        if (static_cast<unsigned char>(c) < 0x20 or std::string::npos != std::string{"<>:\"/\\|?*"}.find(c)) c = '_';
+    }
+    // Windows removes these from the end, and the file would have another name
+    for (size_t i = name.size(); i > 0 and ('.' == name[i - 1] or ' ' == name[i - 1]); --i) name[i - 1] = '_';
+#endif // _WIN32
+    return name;
+}
+
 path absolute(const path& p) { return QDir::cleanPath(QFileInfo{qpath(p)}.absoluteFilePath()).toStdString(); }
 
 time_t getmtime(const path& p)

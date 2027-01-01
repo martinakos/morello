@@ -671,14 +671,15 @@ protected:
     }
     // Written some time ago
     void damage(const std::string& content) {
-        ASSERT_TRUE(fs::file_set_contents(_timeline.string(), content));
+        ASSERT_TRUE(write_over(_timeline, content));
         std::filesystem::last_write_time(_timeline.string(), std::filesystem::file_time_type::clock::now() - std::chrono::hours{1});
     }
     // The names of the damaged files that were kept
     std::vector<std::string> kept() {
         std::vector<std::string> ret;
         for (const auto& entry : std::filesystem::directory_iterator{_folder.string()}) {
-            if (0u == entry.path().string().find(_timeline.string() + ".damaged")) ret.push_back(entry.path().string());
+            const std::string filepath = entry.path().generic_string();
+            if (0u == filepath.find(_timeline.string() + ".damaged")) ret.push_back(filepath);
         }
         return ret;
     }
@@ -716,7 +717,7 @@ TEST_P(DamagedTimelineTest, IsKeptAndTold)
     ASSERT_EQ(1u, kept().size());
     EXPECT_EQ(content, fs::file_get_contents(kept()[0]));
     ASSERT_EQ(1u, told.size());
-    EXPECT_NE(std::string::npos, told[0].find(kept()[0])) << told[0];
+    EXPECT_NE(std::string::npos, told[0].find(fs::to_show(kept()[0]))) << told[0];
 
     // the history goes on in a new file, without other messages
     EXPECT_TRUE(messages([this]() {
@@ -739,7 +740,7 @@ TEST_P(DamagedTimelineTest, WhileTheDocumentIsOpen)
     const std::vector<std::string> told = messages([this]() { save_typed("d", "heron"); });
     ASSERT_EQ(1u, kept().size());
     ASSERT_EQ(1u, told.size());
-    EXPECT_NE(std::string::npos, told[0].find(kept()[0])) << told[0];
+    EXPECT_NE(std::string::npos, told[0].find(fs::to_show(kept()[0]))) << told[0];
     EXPECT_NE(std::string::npos, text_in_file("d").find("heron"));
     EXPECT_NE(std::string::npos, timeline_in_file().find("heron"));
     EXPECT_NE(std::string::npos, timeline_in_file().find("ocelot"));
@@ -796,10 +797,10 @@ TEST_F(TimelineFileTest, HalfWrittenByAnotherProgram)
 {
     const std::string whole = fs::file_get_contents(_timeline.string());
     close_document();
-    ASSERT_TRUE(fs::file_set_contents(_timeline.string(), whole.substr(0, whole.size() / 2)));
+    ASSERT_TRUE(write_over(_timeline, whole.substr(0, whole.size() / 2)));
     ASSERT_TRUE(_pWin->file_open(_path, "", ""));
     EXPECT_TRUE(kept().empty());
-    ASSERT_TRUE(fs::file_set_contents(_timeline.string(), whole));
+    ASSERT_TRUE(write_over(_timeline, whole));
     save_typed("d", "heron");
     EXPECT_TRUE(kept().empty());
     EXPECT_NE(std::string::npos, timeline_in_file().find("heron"));
@@ -817,7 +818,7 @@ TEST_F(TimelineFileTest, LockedIsToldOnceAndNeverMoved)
         told = messages([this]() { save_typed("d", "heron"); save_typed("d", "stork"); });
         EXPECT_EQ("BEGIN IMMEDIATE" == std::string{begin} ? 1u : 0u, told.size()) << "once for each document";
         if (not told.empty()) {
-            EXPECT_NE(std::string::npos, told[0].find(_timeline.string())) << told[0];
+            EXPECT_NE(std::string::npos, told[0].find(fs::to_show(_timeline))) << told[0];
         }
         EXPECT_NE(std::string::npos, text_in_file("d").find("stork"));
         EXPECT_EQ(content, fs::file_get_contents(_timeline.string()));
@@ -835,7 +836,7 @@ TEST_F(TimelineFileTest, NotWritable)
     reopen(_path);
     const std::vector<std::string> told = messages([this]() { save_typed("d", "heron"); save_typed("d", "stork"); });
     ASSERT_EQ(1u, told.size());
-    EXPECT_NE(std::string::npos, told[0].find(_timeline.string())) << told[0];
+    EXPECT_NE(std::string::npos, told[0].find(fs::to_show(_timeline))) << told[0];
     EXPECT_EQ(std::string::npos, told[0].find("without encryption")) << told[0];
     EXPECT_NE(std::string::npos, text_in_file("d").find("stork"));
     EXPECT_FALSE(_pWin->get_file_save_needed());
@@ -905,7 +906,7 @@ TEST_P(ProtectedTimelineTest, TheUserIsToldThatTheTextIsStillThere)
                 save_typed("d", "stork");
             });
             ASSERT_EQ(1u, told.size());
-            EXPECT_NE(std::string::npos, told[0].find(_timeline.string())) << told[0];
+            EXPECT_NE(std::string::npos, told[0].find(fs::to_show(_timeline))) << told[0];
             EXPECT_NE(std::string::npos, told[0].find("without encryption")) << told[0];
         }
     }
@@ -1656,6 +1657,7 @@ TEST_F(EmptyDocumentTest, Backups)
     ASSERT_TRUE(_pWin->file_save(false));
     reopen(_path);
     EXPECT_TRUE(is_empty_document(backup)) << "the copy of the empty document";
+    reopen(UT::testCtbDocPath); // Windows does not move a file that is open in another window
     std::ofstream{_path.string(), std::ios::binary | std::ios::trunc} << "damaged document";
     EXPECT_TRUE(open_from_backup(_path));
     EXPECT_TRUE(is_empty_document(_path));
@@ -1804,7 +1806,7 @@ TEST_F(EmptyDocumentTest, PagesWithoutAPlaceAreShown)
                                       "UPDATE children SET father_id=node_id WHERE node_id=" + last,
                                       "UPDATE children SET father_id=" + last + " WHERE node_id=" + d}) {
         SCOPED_TRACE(damage);
-        ASSERT_TRUE(fs::copy_file(good, _path));
+        ASSERT_TRUE(write_over(_path, fs::file_get_contents(good.string())));
         (void)query(_path, damage.c_str());
         const fs::path damaged = _folder / "damaged.ctbx";
         ASSERT_TRUE(fs::copy_file(_path, damaged));
@@ -1885,7 +1887,7 @@ TEST_F(EmptyDocumentTest, SizesOutOfRange)
     ASSERT_TRUE(fs::copy_file(_path, good));
     for (const char* number : {"2147483647", "-2147483648", "1999999999", "999999999999"}) {
         SCOPED_TRACE(number);
-        ASSERT_TRUE(fs::copy_file(good, _path));
+        ASSERT_TRUE(write_over(_path, fs::file_get_contents(good.string())));
         const std::string n{number};
         (void)query(_path, ("UPDATE grid SET col_min=" + n + ", col_max=" + n + ", txt=replace(txt, '<table ', '<table border_width=\"" + n + "\" row_height_default=\"" + n +
                             "\" cell_border_widths=\"0,0:" + n + "\" row_heights=\"0:" + n + "\" ')").c_str());
@@ -1988,6 +1990,9 @@ protected:
         reopen(_path);
     }
     void TearDown() override {
+        // Windows does not delete files that are open
+        while (not _app.get_windows().empty()) close_window(_app.get_windows().back());
+        _pWin = _app.create_window();
         for (const fs::path& filepath : rescued()) {
             fs::remove(filepath);
             fs::remove(CtTimelineStorage::get_timeline_file_path(filepath));
@@ -2003,7 +2008,7 @@ protected:
         std::vector<fs::path> ret;
         for (const auto& entry : std::filesystem::directory_iterator{fs::get_cherrytree_configdir().string()}) {
             const std::string name = entry.path().filename().string();
-            if (std::string::npos != name.find("_rescued_") and str::endswith(name, ".ctbx")) ret.push_back(entry.path().string());
+            if (std::string::npos != name.find("_rescued_") and str::endswith(name, ".ctbx")) ret.push_back(entry.path().generic_string());
         }
         return ret;
     }
@@ -2050,7 +2055,7 @@ protected:
         EXPECT_TRUE(_pWin and hasDocument == not _pWin->get_ct_storage()->get_file_path().empty());
         return text.toStdString();
     }
-    static bool names(const std::string& text, const fs::path& filepath) { return std::string::npos != (text + "\n").find(filepath.string() + "\n"); }
+    static bool names(const std::string& text, const fs::path& filepath) { return std::string::npos != (text + "\n").find(fs::to_show(filepath) + "\n"); }
     // A window with a document that has no file
     CtMainWin* new_document(const std::string& text) {
         CtMainWin* const pWin = _app.create_window();
@@ -2203,8 +2208,8 @@ TEST_F(EndOfTheSessionTest, TheNextStartTellsOfTheRescuedCopy)
         SCOPED_TRACE(start);
         const std::string text = next_start();
         EXPECT_TRUE(copy == _pWin->get_ct_storage()->get_file_path());
-        EXPECT_NE(std::string::npos, text.find(copy.string())) << text;
-        EXPECT_NE(std::string::npos, text.find(_path.string())) << text;
+        EXPECT_NE(std::string::npos, text.find(fs::to_show(copy))) << text;
+        EXPECT_NE(std::string::npos, text.find(fs::to_show(_path))) << text;
         if (HasFailure()) return;
     }
     // A copy of the copy: the original is still the document of the user
@@ -2213,9 +2218,9 @@ TEST_F(EndOfTheSessionTest, TheNextStartTellsOfTheRescuedCopy)
     const fs::path second = _pConfig->recentDocsFilepaths.front();
     const std::string text = next_start();
     EXPECT_TRUE(second == _pWin->get_ct_storage()->get_file_path());
-    EXPECT_NE(std::string::npos, text.find(second.string())) << text;
-    EXPECT_NE(std::string::npos, text.find(_path.string() + "\n")) << text;
-    EXPECT_EQ(std::string::npos, text.find(copy.string() + "\n")) << text;
+    EXPECT_NE(std::string::npos, text.find(fs::to_show(second))) << text;
+    EXPECT_NE(std::string::npos, text.find(fs::to_show(_path) + "\n")) << text;
+    EXPECT_EQ(std::string::npos, text.find(fs::to_show(copy) + "\n")) << text;
     // The user gives it a name
     ASSERT_TRUE(_pWin->file_save_as(_folder / "named.ctbx"));
     EXPECT_EQ("", next_start());

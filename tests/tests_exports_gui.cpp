@@ -625,7 +625,7 @@ TEST_F(ExportsGuiTest, HtmlOfAttachedFiles)
             const QString href = it.next().captured(1).replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&");
             const QUrl url = QUrl::fromLocalFile(QString::fromStdString((folder / "index.html").string())).resolved(QUrl{href});
             EXPECT_FALSE(url.hasFragment() or url.hasQuery()) << href.toStdString();
-            QFile file{url.path(QUrl::FullyDecoded)};
+            QFile file{url.toLocalFile()};
             EXPECT_TRUE(file.open(QIODevice::ReadOnly)) << href.toStdString();
             found.push_back(file.readAll().toStdString());
         }

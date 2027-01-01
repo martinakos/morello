@@ -239,10 +239,16 @@ TEST_F(ChangedOutsideTest, OlderFile)
 // A drive that keeps the time in steps of 2 seconds shows another one later
 TEST_F(ChangedOutsideTest, RoundedTime)
 {
-    const auto written = std::filesystem::last_write_time(_path.string());
-    std::filesystem::last_write_time(_path.string(), written - std::chrono::milliseconds{1500});
+    // std::filesystem gives only whole seconds on Windows
+    const QDateTime written = QFileInfo{QString::fromStdString(_path.string())}.lastModified();
+    const auto f_set = [&](const int msecs) {
+        QFile file{QString::fromStdString(_path.string())};
+        ASSERT_TRUE(file.open(QIODevice::ReadWrite | QIODevice::ExistingOnly));
+        ASSERT_TRUE(file.setFileTime(written.addMSecs(msecs), QFileDevice::FileModificationTime));
+    };
+    f_set(-1500);
     EXPECT_FALSE(_pWin->get_ct_storage()->is_changed_outside());
-    std::filesystem::last_write_time(_path.string(), written + std::chrono::seconds{10});
+    f_set(10000);
     EXPECT_TRUE(_pWin->get_ct_storage()->is_changed_outside());
 }
 
@@ -370,7 +376,7 @@ TEST_F(AttachedFileTest, TakenWhenItIsComplete)
 {
     std::string whole;
     {
-        std::ofstream file{_copy};
+        std::ofstream file{_copy, std::ios::binary};
         for (int i = 0; i < 20; ++i) {
             const std::string part = "part " + std::to_string(i) + "\n";
             whole += part;
@@ -477,11 +483,11 @@ TEST_F(AttachedFileTest, Deleted)
     actions()->embfile_delete();
     ASSERT_FALSE(attached());
     EXPECT_EQ(1, with_answer(QMessageBox::Ok, [this]() { change_file("second"); QTest::qWait(CHECK); }));
-    EXPECT_NE(std::string::npos, _lastMessage.find(_copy)) << _lastMessage;
+    EXPECT_NE(std::string::npos, _lastMessage.find(fs::to_show(_copy))) << _lastMessage;
     EXPECT_EQ("second", fs::file_get_contents(_copy));
     // the question at the close
     EXPECT_FALSE(with_question(QMessageBox::No));
-    EXPECT_NE(std::string::npos, _lastMessage.find(_copy)) << _lastMessage;
+    EXPECT_NE(std::string::npos, _lastMessage.find(fs::to_show(_copy))) << _lastMessage;
     EXPECT_TRUE(with_question(QMessageBox::Yes));
     actions()->requested_step_back();
     QTest::qWait(CHECK);

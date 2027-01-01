@@ -58,6 +58,17 @@ TEST(FileSystemGroup, path_extension)
     ASSERT_STREQ("", fs::path("/home/foo/.config").extension().c_str());
 }
 
+TEST(FileSystemGroup, allowed_filename)
+{
+    for (const char* name : {"report.pdf", "a b's #3 50% ü.pdf", ".hidden"}) EXPECT_EQ(name, fs::allowed_filename(name));
+#ifdef _WIN32
+    EXPECT_EQ("a_b_c_d_.txt", fs::allowed_filename("a?b:c|d*.txt"));
+    EXPECT_EQ("end__", fs::allowed_filename("end. "));
+#else // !_WIN32
+    EXPECT_EQ("a?b:c|d*.txt", fs::allowed_filename("a?b:c|d*.txt"));
+#endif // !_WIN32
+}
+
 TEST(FileSystemGroup, get_cherrytree_datadir)
 {
     // we expect the unit test to be run from the built sources
