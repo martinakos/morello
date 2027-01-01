@@ -23,7 +23,7 @@ Press the small arrow beside the undo or redo button to see the list of steps. T
 
 The number in brackets is the ID of the node that was changed. The status bar shows the ID of the current node.
 
-The list keeps the last 100 steps, and it is empty when you open a document.
+The list keeps the last 100 steps, and it is empty when you open a document. Locking a [password-protected area](password-protection.md#undo-and-redo) removes the steps made in it.
 
 ## Timeline
 

@@ -33,6 +33,8 @@ You can also drop files on a page. An image file becomes an image, another file 
 
 Paste an image, drop it on the page, or press **Image**. An image that is wider than the page is shown as wide as the page, and keeps all its pixels.
 
+A screenshot that you paste is as big on the page as it was on the screen. If your screen is scaled, its size in the **Image** tab is then less than 100%. For example, it is 75% on a screen scaled to 133%.
+
 Click an image to select it, and open the **Image** tab. If the image has a link, a click opens the link: right-click the image to select it.
 
 ![The Image tab](images/picture-tab.png)

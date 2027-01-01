@@ -40,7 +40,7 @@ When an area is locked, its subnodes disappear from the tree and its page is emp
 
 ![A locked node, and the question for its password](images/locked-area.png)
 
-Locking an area removes its steps from the undo list, and the steps that need them. If you deleted the area, or a node that contains it, undo still brings it back. It comes back locked, and Morello asks for the password when you click the node.
+A lock also changes what you can undo: see [Undo and redo](#undo-and-redo).
 
 ## Change or remove the password
 
@@ -56,12 +56,6 @@ Use **Change Subtree Password** or **Remove Password Protection** in the same su
 - **AI agents** cannot read or change it.
 
 An area cannot contain another protected area. If you move or copy a node out of an area, you are asked to confirm, because outside the area it is not encrypted.
-
-## Protected areas in the timeline
-
-If the [timeline](undo-and-timeline.md#timeline) is on, it lists what you do in an area under the name of the protected node, as **Protected** for changes and **Visited** for pages you opened. It does not store the text or the names of the subnodes, and there is nothing to replay.
-
-When you protect a node, the entries it already has in the timeline are replaced in the same way. If the timeline file cannot be changed at that moment, or is damaged, Morello tells you that it can still have the old text, and where it is.
 
 ## What is not protected
 
@@ -85,3 +79,20 @@ Deleting a file does not wipe the disk. Special programs can sometimes bring bac
 ## How the content is encrypted
 
 The content is encrypted with AES-256. The key is made from your password with PBKDF2 (600,000 rounds), and a check value (HMAC-SHA256) detects a wrong password or a changed file.
+
+## Undo and redo
+
+While an area is unlocked, undo and redo work in it as in the rest of the document. These things are different:
+
+- **A lock removes the steps of the area**, because they contain its text. They do not come back when you unlock it. Your steps in other nodes stay, except the ones that need a removed step.
+- **A deleted area can be brought back**, also after a lock. It comes back locked, and Morello asks for the password when you click the node.
+- **Undo asks before it takes a node out of an area**, for example when you moved the node in before. Outside the area it is not encrypted.
+- **Protecting a node, changing the password and removing the protection** are not steps. To reverse them, use the commands under the arrow of **Protect**.
+
+## Protected areas in the timeline
+
+The [timeline](undo-and-timeline.md#timeline) is not encrypted, so it does not say what you did in an area. It lists only the name of the protected node, with **Protected** for changes and **Visited** for pages you opened. There is no text, no name of a subnode and nothing to replay.
+
+A click on such an entry opens the protected node, and asks for the password if the area is locked.
+
+When you protect a node, or move a node into an area, the entries it already has are replaced in the same way. Removing the protection does not bring them back. If the timeline file cannot be changed at that moment, or is damaged, Morello tells you that it can still have the old text, and where it is.
