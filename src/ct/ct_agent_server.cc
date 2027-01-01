@@ -206,7 +206,7 @@ void check_idle(CtAgentCtx& ctx)
         throw CtAgentError{"Morello is busy (undo, redo or a timeline replay): try again in a moment"};
     }
     // a menu or a window that is open works with the page as it was, and a stroke would be lost
-    if (ctx.pWin->is_user_busy()) {
+    if (ctx.pWin->is_user_busy_for_agents()) {
         throw CtAgentError{"The user is in the middle of something in Morello (a window, a menu, a drag, a stroke or a search). "
                            "Nothing was changed: try again in a moment, and tell the user when this goes on"};
     }
@@ -2121,7 +2121,7 @@ std::string png_base64_from_file(const std::string& path)
 {
     const CtPixbufPtr pixbuf = CtPixbuf::create_from_file(path);
     if (not pixbuf) throw CtAgentError{ct_format("{} is not an image Morello can read", path)};
-    return CtBase64::encode(pixbuf->to_png());
+    return CtImagePng::make_desc(pixbuf).getContent();
 }
 
 void image_apply(CtAgentCtx& ctx, CtWidgetDesc& desc, const json& props)

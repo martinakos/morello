@@ -26,6 +26,12 @@
 #include <QImageReader>
 #include <QTransform>
 
+// For everything in the program that reads a picture. Qt itself stops at 256 MB, about 67 megapixels
+[[maybe_unused]] static const bool s_isLimitSet = []() {
+    QImageReader::setAllocationLimit(CtPixbuf::MAX_MEGABYTES);
+    return true;
+}();
+
 /*static*/CtPixbufPtr CtPixbuf::create(const QImage& image)
 {
     return image.isNull() ? CtPixbufPtr{} : std::make_shared<CtPixbuf>(image);

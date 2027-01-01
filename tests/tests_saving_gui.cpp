@@ -1780,6 +1780,7 @@ protected:
         EmptyDocumentTest::SetUp();
         (void)fs::mkdir_with_parents(fs::get_cherrytree_configdir().string());
         ASSERT_TRUE(rescued().empty());
+        _pConfig->reloadDocLast = true;
         // a window as the user has it
         close_window(_pWin);
         _pWin = _app.create_window();
@@ -1791,7 +1792,10 @@ protected:
             fs::remove(CtTimelineStorage::get_timeline_file_path(filepath));
         }
         _pConfig->autosaveOn = true;
+        _pConfig->reloadDocLast = _reloadDocLast;
+        _pConfig->rememberRecentDocs = _rememberRecentDocs;
         _pConfig->rescuedDocs.clear();
+        _pConfig->rescuedUntold.clear();
         EmptyDocumentTest::TearDown();
     }
     std::vector<fs::path> rescued() {
@@ -1813,12 +1817,66 @@ protected:
         EXPECT_NE(std::string::npos, text_of(last).find(text)) << text_of(last);
         EXPECT_TRUE(opens(last));
     }
+    // The next start of the program, with what the config file says. Returns the text of its message
+    std::string next_start(const std::vector<std::string>& filepaths = {}, const bool hasDocument = true) {
+        while (not _app.get_windows().empty()) close_window(_app.get_windows().back());
+        (void)_pConfig->write_to_file(_folder.string() + "/start.cfg");
+        const CtConfig config{_folder.string() + "/start.cfg"};
+        _pConfig->recentDocsFilepaths.clear();
+        for (const fs::path& filepath : config.recentDocsFilepaths) _pConfig->recentDocsFilepaths.push_back(filepath);
+        _pConfig->rescuedDocs = config.rescuedDocs;
+        _pConfig->rescuedUntold = config.rescuedUntold;
+        QString text;
+        int numMessages{0};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (not pBox) return;
+            EXPECT_TRUE(_app.active_window() and hasDocument == not _app.active_window()->get_ct_storage()->get_file_path().empty()) << "the start is not stopped";
+            text += pBox->text();
+            ++numMessages;
+            pBox->buttons().at(0)->click();
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        _app.open(filepaths);
+        EXPECT_TRUE(text.isEmpty()) << "the program starts first";
+        QTest::qWait(100);
+        CtDialogs::set_no_gui(true);
+        timer.stop();
+        EXPECT_LE(numMessages, 1);
+        _pWin = _app.active_window();
+        EXPECT_TRUE(_pWin and hasDocument == not _pWin->get_ct_storage()->get_file_path().empty());
+        return text.toStdString();
+    }
+    static bool names(const std::string& text, const fs::path& filepath) { return std::string::npos != (text + "\n").find(filepath.string() + "\n"); }
+    // A window with a document that has no file
+    CtMainWin* new_document(const std::string& text) {
+        CtMainWin* const pWin = _app.create_window();
+        (void)pWin->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, "d");
+        (void)pWin->curr_buffer()->insert(pWin->curr_buffer()->begin(), text);
+        return pWin;
+    }
+    // The user works with two documents, and the session ends. Returns the copies, first the one of the document without a file
+    std::pair<fs::path, fs::path> two_rescued() {
+        _pConfig->autosaveOn = false;
+        type("d", "typed ");
+        (void)new_document("never saved");
+        EXPECT_EQ("", with_answers([this]() { _app.save_unsaved(); }));
+        const std::vector<fs::path> files = rescued();
+        if (2u != files.size()) {
+            ADD_FAILURE() << files.size();
+            return {};
+        }
+        return std::string::npos != text_of(files[0]).find("never saved") ? std::pair{files[0], files[1]} : std::pair{files[1], files[0]};
+    }
     // The program goes on, because the user has stopped the end of the session
     void expect_that_it_goes_on(const std::string& text) {
         type("d", text);
         EXPECT_TRUE(_pWin->file_save(false));
         EXPECT_NE(std::string::npos, text_of(_path).find(text)) << text_of(_path);
     }
+    const bool _reloadDocLast{_pConfig->reloadDocLast}, _rememberRecentDocs{_pConfig->rememberRecentDocs};
 };
 
 TEST_F(EndOfTheSessionTest, DocumentWithAFile)
@@ -1914,82 +1972,128 @@ TEST_F(EndOfTheSessionTest, NothingToSave)
 // Each start that opens the new file tells what it is, with the paths of both files
 TEST_F(EndOfTheSessionTest, TheNextStartTellsOfTheRescuedCopy)
 {
-    const auto f_start = [this](const std::vector<std::string>& filepaths) {
-        // with what the config file says
-        (void)_pConfig->write_to_file(_folder.string() + "/start.cfg");
-        const CtConfig config{_folder.string() + "/start.cfg"};
-        _pConfig->recentDocsFilepaths.clear();
-        for (const fs::path& filepath : config.recentDocsFilepaths) _pConfig->recentDocsFilepaths.push_back(filepath);
-        _pConfig->rescuedDocs = config.rescuedDocs;
-        QString texts;
-        QTimer timer;
-        QObject::connect(&timer, &QTimer::timeout, [&]() {
-            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (not pBox) return;
-            EXPECT_TRUE(_app.active_window() and _app.active_window()->has_document()) << "the start is not stopped";
-            texts += pBox->text();
-            pBox->buttons().at(0)->click();
-        });
-        timer.start(10);
-        CtDialogs::set_no_gui(false);
-        _app.open(filepaths);
-        EXPECT_TRUE(texts.isEmpty()) << "the program starts first";
-        QTest::qWait(100);
-        CtDialogs::set_no_gui(true);
-        timer.stop();
-        _pWin = _app.active_window();
-        EXPECT_TRUE(_pWin and _pWin->has_document());
-        return texts.toStdString();
-    };
-    const bool reloadDocLast = _pConfig->reloadDocLast;
-    const auto guard = scope_guard([&](void*) { _pConfig->reloadDocLast = reloadDocLast; });
-    _pConfig->reloadDocLast = true;
-    close_window(_pWin);
-    EXPECT_EQ("", f_start({})) << "the document itself";
+    EXPECT_EQ("", next_start()) << "the document itself";
     ASSERT_TRUE(_path == _pWin->get_ct_storage()->get_file_path());
 
     _pConfig->autosaveOn = false;
     type("d", "typed ");
     expect_rescued("typed ");
     const fs::path copy = rescued().at(0);
-    close_window(_pWin);
     for (const char* const start : {"first", "second"}) {
         SCOPED_TRACE(start);
-        const std::string text = f_start({});
+        const std::string text = next_start();
         EXPECT_TRUE(copy == _pWin->get_ct_storage()->get_file_path());
         EXPECT_NE(std::string::npos, text.find(copy.string())) << text;
         EXPECT_NE(std::string::npos, text.find(_path.string())) << text;
         if (HasFailure()) return;
-        if (std::string{"first"} == start) close_window(_pWin);
     }
     // A copy of the copy: the original is still the document of the user
     type("d", "more ");
     expect_rescued("more ", 2u);
     const fs::path second = _pConfig->recentDocsFilepaths.front();
-    close_window(_pWin);
-    const std::string text = f_start({});
+    const std::string text = next_start();
     EXPECT_TRUE(second == _pWin->get_ct_storage()->get_file_path());
     EXPECT_NE(std::string::npos, text.find(second.string())) << text;
     EXPECT_NE(std::string::npos, text.find(_path.string() + "\n")) << text;
     EXPECT_EQ(std::string::npos, text.find(copy.string() + "\n")) << text;
     // The user gives it a name
     ASSERT_TRUE(_pWin->file_save_as(_folder / "named.ctbx"));
-    close_window(_pWin);
-    EXPECT_EQ("", f_start({}));
-    close_window(_pWin);
+    EXPECT_EQ("", next_start());
     // The user chooses the file
-    EXPECT_EQ("", f_start({second.string()}));
+    EXPECT_EQ("", next_start({second.string()}));
 }
 
-// There is no original
-TEST_F(EndOfTheSessionTest, NothingIsToldOfADocumentThatHadNoFile)
+// A document that had no file has no original. What the user has to do is in the message
+TEST_F(EndOfTheSessionTest, TheNextStartTellsOfADocumentThatHadNoFile)
 {
     close_window(_pWin);
-    _pWin = _app.create_window();
-    (void)_pWin->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, "d");
-    (void)_pWin->curr_buffer()->insert(_pWin->curr_buffer()->begin(), "never saved");
+    _pWin = new_document("never saved");
     expect_rescued("never saved");
-    EXPECT_TRUE(_pConfig->rescuedDocs.empty());
+    const fs::path copy = rescued().at(0);
+    for (const char* const start : {"first", "second"}) {
+        SCOPED_TRACE(start);
+        const std::string text = next_start();
+        EXPECT_TRUE(copy == _pWin->get_ct_storage()->get_file_path());
+        EXPECT_TRUE(names(text, copy)) << text;
+        EXPECT_NE(std::string::npos, text.find("never been saved")) << text;
+        EXPECT_NE(std::string::npos, text.find("Save As")) << text;
+        EXPECT_EQ(std::string::npos, text.find("original")) << text;
+        if (HasFailure()) return;
+    }
+    // A copy of the copy: it is still a document that was never saved
+    _pConfig->autosaveOn = false;
+    type("d", "more ");
+    expect_rescued("more ", 2u);
+    const fs::path second = _pConfig->recentDocsFilepaths.front();
+    const std::string text = next_start();
+    EXPECT_TRUE(names(text, second)) << text;
+    EXPECT_FALSE(names(text, copy)) << text;
+    EXPECT_NE(std::string::npos, text.find("never been saved")) << text;
+    ASSERT_TRUE(_pWin->file_save_as(_folder / "named.ctbx"));
+    EXPECT_EQ("", next_start());
+}
+
+// Only one of the documents opens: the message names also the copies of the others, one time
+TEST_F(EndOfTheSessionTest, TheNextStartNamesTheOtherCopies)
+{
+    const auto [neverSaved, copy] = two_rescued();
+    ASSERT_FALSE(copy.empty());
+    const bool isNeverSavedOpened = neverSaved == _pConfig->recentDocsFilepaths.front();
+    const fs::path opened = isNeverSavedOpened ? neverSaved : copy, other = isNeverSavedOpened ? copy : neverSaved;
+    std::string text = next_start();
+    EXPECT_TRUE(opened == _pWin->get_ct_storage()->get_file_path());
+    EXPECT_TRUE(names(text, opened)) << text;
+    EXPECT_TRUE(names(text, other)) << text;
+    EXPECT_EQ(not isNeverSavedOpened, names(text, _path)) << text;
+    text = next_start();
+    EXPECT_TRUE(names(text, opened)) << text;
+    EXPECT_FALSE(names(text, other)) << text;
+    // The user opens the other one: from now on it is the last document
+    EXPECT_EQ("", next_start({other.string()}));
+    text = next_start();
+    EXPECT_TRUE(names(text, other)) << text;
+    EXPECT_FALSE(names(text, opened)) << text;
+}
+
+TEST_F(EndOfTheSessionTest, TheCopiesAreNamedWhenNoDocumentOpens)
+{
+    for (const bool remember : {true, false}) {
+        SCOPED_TRACE(remember);
+        _pConfig->reloadDocLast = false;
+        _pConfig->rememberRecentDocs = remember;
+        const auto [neverSaved, copy] = two_rescued();
+        ASSERT_FALSE(copy.empty());
+        const std::string text = next_start({}, false/*hasDocument*/);
+        EXPECT_TRUE(names(text, neverSaved)) << text;
+        EXPECT_TRUE(names(text, copy)) << text;
+        EXPECT_EQ("", next_start({}, false/*hasDocument*/));
+        fs::remove(neverSaved);
+        fs::remove(copy);
+        reopen(_path);
+    }
+}
+
+// The user starts the program with another document
+TEST_F(EndOfTheSessionTest, TheCopiesAreNamedWhenTheUserChoosesAnotherDocument)
+{
+    const auto [neverSaved, copy] = two_rescued();
+    ASSERT_FALSE(copy.empty());
+    const std::string text = next_start({_path.string()});
+    EXPECT_TRUE(_path == _pWin->get_ct_storage()->get_file_path());
+    EXPECT_TRUE(names(text, neverSaved)) << text;
+    EXPECT_TRUE(names(text, copy)) << text;
+    EXPECT_EQ("", next_start({_path.string()}));
+}
+
+// The user has deleted a copy, or he has stopped the end of the session and saved his document
+TEST_F(EndOfTheSessionTest, CopiesThatAreNotNeededAreNotNamed)
+{
+    const auto [neverSaved, copy] = two_rescued();
+    ASSERT_FALSE(copy.empty());
+    _pWin->user_activity();
+    EXPECT_TRUE(_pWin->file_save(false));
+    fs::remove(neverSaved);
+    EXPECT_EQ("", next_start({_path.string()}));
 }
 
 // ---- One file with several paths

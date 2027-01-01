@@ -172,7 +172,8 @@ void tags_window(CtMainWin* pCtMainWin);
 // ---- ct_dialogs_about.cc
 
 void dialog_about(QWidget& parent);
-// The Info dialog with lines of text to copy between the message and the message after
+// The Info dialog with lines of text to copy between the message and the message after. Its window has the name INFO_WITH_COPY
+inline constexpr const char* INFO_WITH_COPY{"info_with_copy"};
 void info_dialog_with_copy(const CtString& message,
                            const std::vector<std::pair<CtString, CtString>>& entries,
                            const CtString& messageAfter,

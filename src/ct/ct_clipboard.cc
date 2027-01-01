@@ -48,6 +48,7 @@
 #include <QMimeData>
 #include <QUrl>
 #include <cmath>
+#include <new>
 
 namespace {
 
@@ -274,7 +275,15 @@ bool CtClipboard::paste_mime(CtTextView& view, const QMimeData* pMime, const boo
 {
     const CtTextBufferPtr pBuffer = view.get_buffer();
     if (not pBuffer or not pMime or not _pCtMainWin->page_can_change()) return false;
-    std::optional<CtNodeContent> pasted = _content_from_mime(pMime, view, plain_text);
+    std::optional<CtNodeContent> pasted;
+    try { pasted = _content_from_mime(pMime, view, plain_text); }
+    catch (const std::bad_alloc&) {
+        // Afterwards, as below
+        QMetaObject::invokeMethod(_pCtMainWin, [pCtMainWin = _pCtMainWin]() {
+            CtDialogs::error_dialog(_("There is not enough memory for this image"), *pCtMainWin);
+        }, Qt::QueuedConnection);
+        return false;
+    }
     if (not pasted) {
         ctlog::debug("nothing to paste, formats: {}", CtString{pMime->formats().join(", ")});
         return false;

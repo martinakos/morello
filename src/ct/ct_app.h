@@ -84,6 +84,7 @@ private:
     void       _show_window(CtMainWin* pWin);
     void       _remove_closed_window(CtMainWin* pWin);
     void       _write_config();
+    void       _tell_of_rescued(CtMainWin* pWin, const std::string& opened = "");
 
     CtConfig* const                _pCtConfig;
     std::unique_ptr<CtTmp>         _uCtTmp;

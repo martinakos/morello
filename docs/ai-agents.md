@@ -49,7 +49,7 @@ It cannot run code, export, save, change your preferences or unlock protected ar
 
 **One document.** An agent stays with the document that it used first, also when you go to the window of another one. To let it work on the other document, ask it to switch.
 
-**While you work.** You can read and write while an agent works: your page, your cursor and your selection stay where they are. While a menu or a window of Morello is open, or you are drawing a line, an agent can read but not change anything.
+**While you work.** You can read and write while an agent works: your page, your cursor and your selection stay where they are. While a menu or a window of Morello is open, or you are drawing a line, an agent can read but not change anything. The window with the commands to connect an agent is the exception: you can leave it open while you try the connection.
 
 **Undo.** Each change is one undo step with a name that starts with "Agent:". Press `Ctrl+Z` to undo it. If the [timeline](undo-and-timeline.md#timeline) is on, the changes are listed there too.
 

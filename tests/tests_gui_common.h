@@ -39,7 +39,14 @@
 #include "tests_common.h"
 #include <QApplication>
 #include <QKeyEvent>
+#include <QRandomGenerator>
 #include <QTest>
+#include <fstream>
+#ifdef __linux__
+#include <malloc.h>
+#include <sys/resource.h>
+#include <unistd.h>
+#endif
 
 // Tests with the window of the program. Its dialogs are not shown and count as cancelled
 class GuiTest : public ::testing::Test
@@ -69,6 +76,46 @@ protected:
     }
     CtApp _app{CtConfig::GetCtConfig()};
 };
+
+// A picture with few bytes that needs more than the 256 MB of Qt, and less than the limit of the program
+inline QImage large_image(const QSize& size = QSize{9000, 8000})
+{
+    QImage image{size, QImage::Format_Mono};
+    image.fill(1);
+    return image;
+}
+
+#if defined(__linux__) && !defined(__SANITIZE_ADDRESS__)
+#define HAS_LITTLE_MEMORY
+// While it exists, the program gets only this much more memory from the system
+class LittleMemory
+{
+public:
+    explicit LittleMemory(const size_t megabytes)
+    {
+        mallopt(M_MMAP_THRESHOLD, 256 * 1024); // what is freed goes back to the system
+        malloc_trim(0);
+        getrlimit(RLIMIT_AS, &_before);
+        size_t pages{0};
+        std::ifstream{"/proc/self/statm"} >> pages;
+        const rlimit limit{pages * static_cast<size_t>(sysconf(_SC_PAGESIZE)) + megabytes * 1024 * 1024, _before.rlim_max};
+        setrlimit(RLIMIT_AS, &limit);
+    }
+    ~LittleMemory() { setrlimit(RLIMIT_AS, &_before); }
+    LittleMemory(const LittleMemory&) = delete;
+    LittleMemory& operator=(const LittleMemory&) = delete;
+private:
+    rlimit _before{};
+};
+
+// One that stays as large in a PNG file as in the memory
+inline QImage noise_image(const int width, const int height)
+{
+    QImage image{width, height, QImage::Format_RGB32};
+    QRandomGenerator{1}.fillRange(reinterpret_cast<quint32*>(image.bits()), width * height);
+    return image;
+}
+#endif
 
 struct PlacedObject { int offset; CtWidgetDesc desc; };
 

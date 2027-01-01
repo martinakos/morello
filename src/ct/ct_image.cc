@@ -38,6 +38,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <map>
+#include <new>
 #include <regex>
 #include <sstream>
 
@@ -94,11 +95,13 @@ void CtImage::paintEvent(QPaintEvent*)
     const qreal ratio = devicePixelRatioF();
     const QSize pixels = QSizeF{target.width() * ratio, target.height() * ratio}.toSize();
     if (_scaled.size() != pixels) {
+        _scaled = QPixmap{};
         if (const CtPixbufPtr pixbuf = get_orig_pixbuf()) {
             const QImage image = _shown_image(pixbuf->image());
             _scaled = QPixmap::fromImage(image.size() == pixels ? image : image.scaled(pixels, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
         }
-        else {
+        // It cannot be read, or there is no memory to make it smaller
+        if (_scaled.isNull()) {
             _scaled = CtIcons::pixmap("ct_warning", std::max(16, std::min(pixels.width(), pixels.height()))).scaled(pixels, Qt::KeepAspectRatio);
         }
         _scaled.setDevicePixelRatio(ratio);
@@ -149,11 +152,25 @@ CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidge
     _link_changed();
 }
 
+/*static*/void CtImagePng::check_memory_for(const size_t dataSize)
+{
+    constexpr size_t NUM_COPIES{20};
+    QByteArray room;
+    room.reserve(static_cast<qsizetype>(NUM_COPIES * dataSize));
+}
+
 /*static*/CtWidgetDesc CtImagePng::make_desc(const CtPixbufPtr& pixbuf, const CtString& link/*= ""*/, const std::string& justification/*= left*/)
 {
     CtWidgetDesc desc = new_desc(CtAnchWidgType::ImagePng, justification);
     desc.setProperty("link", link);
-    set_content(desc, CtBase64::encode(pixbuf ? pixbuf->to_png() : std::string{}));
+    if (not pixbuf) {
+        set_content(desc, "");
+        return desc;
+    }
+    const std::string png = pixbuf->to_png();
+    if (png.empty()) throw std::bad_alloc{};
+    set_content(desc, CtBase64::encode(png));
+    check_memory_for(desc.contentData.size());
     return desc;
 }
 
@@ -177,7 +194,8 @@ CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidge
 
 /*static*/CtPixbufPtr CtImagePng::pixbuf_of(const CtWidgetDesc& desc)
 {
-    return CtPixbuf::create_from_data(CtBase64::decode(desc.getContent()));
+    try { return CtPixbuf::create_from_data(CtBase64::decode(desc.getContent())); }
+    catch (const std::bad_alloc&) { return CtPixbufPtr{}; }
 }
 
 /*static*/QSize CtImagePng::display_size_of(const CtWidgetDesc& desc)

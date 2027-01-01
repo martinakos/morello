@@ -70,7 +70,11 @@ class CtImagePng : public CtImage
 public:
     CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent);
 
+    // Throws std::bad_alloc when there is no memory for the picture or for the work with its data
     static CtWidgetDesc make_desc(const CtPixbufPtr& pixbuf, const CtString& link = "", const std::string& justification = CtConst::TAG_PROP_VAL_LEFT);
+    // The page, the steps to undo and the timeline make copies of the data of a picture. Without room for them the
+    // program would end in the middle of the change: this throws std::bad_alloc before it
+    static void check_memory_for(size_t dataSize);
     // The size of the picture of a description, without reading all of it
     static QSize size_of(const CtWidgetDesc& desc);
     static CtPixbufPtr pixbuf_of(const CtWidgetDesc& desc);          // as it is saved

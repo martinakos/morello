@@ -44,6 +44,7 @@
 #include "ct_tree_view.h"
 #include <ctime>
 #include <iterator>
+#include <new>
 #include <set>
 
 namespace {
@@ -163,7 +164,12 @@ void CtActions::image_insert()
         CtDialogs::error_dialog(_("Image Format Not Recognized"), *_pCtMainWin);
         return;
     }
-    CtWidgetDesc desc = CtImagePng::make_desc(pixbuf);
+    CtWidgetDesc desc;
+    try { desc = CtImagePng::make_desc(pixbuf); }
+    catch (const std::bad_alloc&) {
+        CtDialogs::error_dialog(_("There is not enough memory for this image"), *_pCtMainWin);
+        return;
+    }
     // One that is wider than the page is shown as wide as it, with all its pixels
     const CtTextView& view = _active_view();
     const int maxWidth = static_cast<int>(view.get_text_width() / _pCtMainWin->get_rt_zoom_scale_factor());

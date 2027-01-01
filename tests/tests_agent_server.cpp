@@ -25,6 +25,7 @@
  * edits of the agent, and round trips through the socket.
  */
 
+#include "ct_dialogs.h"
 #include "tests_gui_common.h"
 #include "ct_agent_server.h"
 #include "ct_drawing.h"
@@ -35,6 +36,7 @@
 #include <QDialog>
 #include <QLocalSocket>
 #include <QMenu>
+#include <QTimer>
 #include <QTemporaryDir>
 
 using json = CtJson;
@@ -594,6 +596,14 @@ TEST_F(AgentServerGUI, Objects)
         const int imageIdx = inserted["object_index"].get<int>();
         EXPECT_EQ(4, inserted["objects"][imageIdx]["width"]);
         EXPECT_EQ(3, inserted["objects"][imageIdx]["height"]);
+        // more than Qt reads without the limit of the program
+        const std::string largePath = fs::build_filename(filesDir, "large.png");
+        ASSERT_TRUE(large_image().save(QString::fromStdString(largePath)));
+        const json large = call_ok("insert_object", {{"id", toolsId}, {"kind", "image"}, {"properties", {{"path", largePath}, {"width", 90}}}});
+        EXPECT_EQ(9000, large["objects"][large["object_index"].get<int>()]["width"]);
+        EXPECT_EQ(80, large["objects"][large["object_index"].get<int>()]["display_height"]);
+        call_ok("read_node", {{"id", toolsId}, {"format", "xml"}});
+        bridge().undo();
         // the temporary folder is outside the home folder (unless TMPDIR says otherwise)
         if (0 != filesDir.rfind(fs::get_home_dir(), 0)) {
             ASSERT_GT(_asked.size(), numAsked);
@@ -1651,6 +1661,46 @@ TEST_F(AgentServerGUI, NoChangeWhileTheUserIsInTheMiddleOfSomething)
     call_ok("edit_canvas", {{"id", id}, {"canvas_index", 0}, {"operations", json::array({stroke})}});
     EXPECT_EQ(numBefore + 2u, f_strokes().size());
     pOverlay->setDrawingMode(false);
+}
+
+// The user has this window open while he tries the connection
+TEST_F(AgentServerGUI, ChangesWhileTheWindowWithTheCommandsIsOpen)
+{
+    const int64_t id = call_ok("add_node", {{"name", "Page"}, {"content", "the text"}, {"markdown", false}})["id"].get<int64_t>();
+    _pWin->set_agent_server(&_server);
+    const auto guard = scope_guard([this](void*) {
+        CtDialogs::set_no_gui(true);
+        _server.stop();
+        _config().agentAccessEnabled = false;
+        _pWin->set_agent_server(nullptr);
+    });
+    CtDialogs::set_no_gui(false);
+    bool isOpen{false};
+    QTimer::singleShot(50, [&]() {
+        QWidget* const pWindow = QApplication::activeModalWidget();
+        if (not pWindow) return;
+        isOpen = true;
+        const json insert{{"id", id}, {"text", " more"}};
+        call_ok("insert_text", insert);
+        EXPECT_TRUE(_pWin->is_user_busy()) << "the protected areas stay open and the file is not loaded again";
+        {
+            QMenu menu{pWindow};
+            menu.addAction("one");
+            menu.popup(QPoint{10, 10});
+            EXPECT_NE(std::string::npos, call_err("insert_text", insert).find("try again")) << "a menu of it";
+        }
+        {
+            QDialog dialog{pWindow};
+            dialog.setModal(true);
+            dialog.show();
+            EXPECT_NE(std::string::npos, call_err("insert_text", insert).find("try again")) << "a window over it";
+        }
+        call_ok("insert_text", insert);
+        pWindow->close();
+    });
+    _pWin->get_ct_actions()->toggle_agent_access();
+    EXPECT_TRUE(isOpen);
+    EXPECT_NE(std::string::npos, node_text(id).find("more more"));
 }
 
 TEST_F(AgentServerGUI, AMoveLeavesThePageOfTheUser)

@@ -34,6 +34,9 @@ using CtPixbufPtr = std::shared_ptr<CtPixbuf>;
 class CtPixbuf
 {
 public:
+    // A picture that needs more memory is not read: about 268 megapixels
+    static constexpr int MAX_MEGABYTES{1024};
+
     explicit CtPixbuf(const QImage& image) : _image{image} {}
 
     // All of them return nothing when there is no picture in what they are given

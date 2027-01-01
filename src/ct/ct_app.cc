@@ -51,6 +51,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <algorithm>
+#include <set>
 
 namespace {
 
@@ -200,6 +201,7 @@ void CtApp::_show_window(CtMainWin* pWin)
 
 void CtApp::open(const std::vector<std::string>& filepaths, const std::string& node, const std::string& anchor)
 {
+    const bool isStart = _windows.empty();
     for (const std::string& filepath : filepaths) {
         const std::string fullPath = fs::exists(filepath) ? fs::canonical(filepath).string() : filepath;
         CtMainWin* pWin = get_window_by_path(fullPath);
@@ -213,7 +215,10 @@ void CtApp::open(const std::vector<std::string>& filepaths, const std::string& n
         }
         _show_window(pWin);
     }
-    if (not filepaths.empty()) return;
+    if (not filepaths.empty()) {
+        if (isStart) _tell_of_rescued(active_window());
+        return;
+    }
     if (CtMainWin* pWin = active_window()) {
         _show_window(pWin);
         queue_focus_node(pWin, node, anchor);
@@ -221,22 +226,51 @@ void CtApp::open(const std::vector<std::string>& filepaths, const std::string& n
     }
     CtMainWin* pWin = create_window();
     pWin->show();
-    if (not _pCtConfig->reloadDocLast or _pCtConfig->recentDocsFilepaths.empty()) return;
+    if (not _pCtConfig->reloadDocLast or _pCtConfig->recentDocsFilepaths.empty()) {
+        _tell_of_rescued(pWin);
+        return;
+    }
+    std::string opened;
     const fs::path lastDoc = _pCtConfig->recentDocsFilepaths.front();
     if (fs::exists(lastDoc)) {
         if (not pWin->file_open(lastDoc, node, anchor)) ctlog::warn("Couldn't open file: {}", lastDoc.string());
-        else if (const std::string original = _pCtConfig->get_original_of_rescued(lastDoc); not original.empty()) {
-            // after the start, which does not wait for the answer
-            QTimer::singleShot(0, pWin, [pWin, lastDoc, original]() {
-                CtDialogs::info_dialog(str::format(_("When you logged out or shut down the computer, your last changes were not saved in the document. Morello saved them in a copy, which is open now:\n\n%s\n\nThe original file does not have these changes:\n\n%s\n\nUse \"Save As\" to give the copy a name and a place."),
-                                                   fs::to_show(lastDoc), fs::to_show(original)), *pWin);
-            });
-        }
+        else opened = lastDoc.string();
     }
     else {
         ctlog::info("Last doc not found: {}", lastDoc.string());
         _pCtConfig->recentDocsFilepaths.move_or_push_back(lastDoc);
     }
+    _tell_of_rescued(pWin, opened);
+}
+
+// At the start, after which the user gets one message: about the copy that is open as the last document, each time, and about
+// the other copies of the last session, one time
+void CtApp::_tell_of_rescued(CtMainWin* pWin, const std::string& opened/*= ""*/)
+{
+    // the start does not wait for the answer
+    QTimer::singleShot(0, pWin, [this, pWin, opened]() {
+        CtString text;
+        if (const auto original = opened.empty() ? std::nullopt : _pCtConfig->get_original_of_rescued(opened)) {
+            if (original->empty()) {
+                text = str::format(_("When you logged out or shut down the computer, this document had never been saved. Morello saved it in a file, which is open now:\n\n%s\n\nUse \"Save As\" to give it a name and a place."), fs::to_show(opened));
+            }
+            else {
+                text = str::format(_("When you logged out or shut down the computer, your last changes were not saved in the document. Morello saved them in a copy, which is open now:\n\n%s\n\nThe original file does not have these changes:\n\n%s\n\nUse \"Save As\" to give the copy a name and a place."),
+                                   fs::to_show(opened), fs::to_show(*original));
+            }
+        }
+        const std::set<std::string> untold = _pCtConfig->rescuedUntold;
+        std::string others;
+        for (const std::string& filepath : untold) {
+            if (fs::exists(filepath) and not get_window_by_path(filepath)) others += (others.empty() ? "" : "\n") + fs::to_show(filepath);
+        }
+        if (not others.empty()) {
+            if (not text.empty()) text += "\n\n";
+            text += str::format(_("Morello saved changes in these files when you logged out or shut down the computer. They are not open now:\n\n%s\n\nOpen them to see the changes. This message names them only once."), others);
+        }
+        if (not text.empty()) CtDialogs::info_dialog(text, *pWin);
+        for (const std::string& filepath : untold) _pCtConfig->rescuedUntold.erase(filepath);
+    });
 }
 
 void CtApp::save_unsaved()

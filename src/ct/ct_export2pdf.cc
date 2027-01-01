@@ -133,11 +133,16 @@ void draw_image(CtCairo& cr, QImage image, const double x, const double y, const
     if (image.isNull() or width <= 0 or height <= 0) return;
     // More than 216 dots per inch only makes the file bigger
     const QSize limit{qCeil(width * 3.0), qCeil(height * 3.0)};
+    constexpr int MAX_SIDE{32767}; // of Cairo
     if (image.width() > limit.width() and image.height() > limit.height()) {
         image = image.scaled(limit, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     }
+    else if (std::max(image.width(), image.height()) > MAX_SIDE) {
+        image = image.scaled(image.size().boundedTo(limit), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
     const bool alpha = image.hasAlphaChannel();
     image = image.convertToFormat(alpha ? QImage::Format_ARGB32_Premultiplied : QImage::Format_RGB32);
+    if (image.isNull()) return; // no memory for it: the page stays good
     cairo_surface_t* const pSurface = cairo_image_surface_create_for_data(image.bits(), alpha ? CAIRO_FORMAT_ARGB32 : CAIRO_FORMAT_RGB24,
                                                                           image.width(), image.height(), static_cast<int>(image.bytesPerLine()));
     cr.save();

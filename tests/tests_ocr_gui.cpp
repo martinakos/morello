@@ -378,6 +378,20 @@ TEST_F(OcrReaderTest, PictureWithoutText)
     EXPECT_EQ("300,100", data.boxes);
 }
 
+// More than Qt reads without the limit of the program
+TEST_F(OcrReaderTest, VeryLargePicture)
+{
+    QImage image = large_image();
+    {
+        const QImage small{QString::fromStdString(UT::unitTestsDataDir + "/ocr_test_hello.png")};
+        QPainter painter{&image};
+        painter.drawImage(QRect{QPoint{0, 0}, small.size().scaled(image.size(), Qt::KeepAspectRatio)}, small);
+    }
+    const CtOcrData data = read(to_content(image));
+    EXPECT_NE(std::string::npos, std::string{data.text}.find("Hello")) << data.text;
+    EXPECT_EQ(0u, data.boxes.find("9000,8000;")) << data.boxes;
+}
+
 TEST_F(OcrReaderTest, BrokenPictureIsNotTriedAgain)
 {
     const CtOcrData data = read(CtBase64::encode("this is no picture"));

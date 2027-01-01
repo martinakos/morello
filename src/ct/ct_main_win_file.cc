@@ -60,7 +60,7 @@ void CtMainWin::update_window_save_not_needed()
 {
     window_title_update(false/*saveNeeded*/);
     _fileSaveNeeded = _backgroundSaveNeeded = false;
-    _rescuedAs.clear();
+    _forget_rescued();
     // Also the pages that were changed while another one was shown
     _uCtTreestore->foreach([](CtTreeIter& treeIter) {
         if (treeIter.get_node_buffer_already_loaded()) treeIter.get_node_text_buffer()->set_modified(false);
@@ -72,7 +72,7 @@ void CtMainWin::update_window_save_needed(const CtSaveNeededUpdType update_type,
                                           const bool /*new_machine_state*/,
                                           const CtTreeIter* give_tree_iter)
 {
-    _rescuedAs.clear();
+    _forget_rescued();
     CtTreeIter treeIter = give_tree_iter ? *give_tree_iter : curr_tree_iter();
     if (treeIter) {
         _nodesEditedSinceLastVisit.insert(treeIter.get_node_id());
@@ -523,6 +523,14 @@ bool CtMainWin::_file_reload()
     return true;
 }
 
+// The program goes on with the document: the copy is not needed
+void CtMainWin::_forget_rescued()
+{
+    if (_rescuedAs.empty()) return;
+    _pCtConfig->rescuedUntold.erase(_rescuedAs.string());
+    _rescuedAs.clear();
+}
+
 void CtMainWin::file_save_without_questions()
 {
     _isSessionEnding = true;
@@ -551,8 +559,8 @@ void CtMainWin::file_save_without_questions()
             const std::unique_ptr<CtStorageControl> uStorage{CtStorageControl::save_as(this, rescued, error, CtExporting::NONESAVEAS)};
             if (uStorage) {
                 _rescuedAs = rescued;
-                const std::string original = _pCtConfig->get_original_of_rescued(filePath);
-                if (not filePath.empty()) _pCtConfig->rescuedDocs[rescued.string()] = original.empty() ? filePath.string() : original;
+                _pCtConfig->rescuedDocs[rescued.string()] = _pCtConfig->get_original_of_rescued(filePath).value_or(filePath.string());
+                _pCtConfig->rescuedUntold.insert(rescued.string());
             }
             else ctlog::error("{}: {}", __FUNCTION__, CtMiscUtil::error_for_log(error));
         }

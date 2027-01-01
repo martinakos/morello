@@ -19,6 +19,7 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_clipboard.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
 #include "ct_dialog_widgets.h"
@@ -2430,6 +2431,154 @@ TEST_F(StripPictureTest, ThatCannotBeRead)
         EXPECT_EQ((QSize{90, 60}), picture()->get_display_size());
     }
 }
+
+// More than Qt reads without the limit of the program
+TEST_F(StripPictureTest, VeryLarge)
+{
+    const auto f_insert = [this](const QSize& size) {
+        _pWin->curr_buffer()->set_text("one two three");
+        QImage image = large_image(size);
+        for (int y = 0; y < image.height() / 2; ++y) std::memset(image.scanLine(y), 0, static_cast<size_t>(image.bytesPerLine() / 2)); // one black corner
+        CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
+        desc.setProperty("display_width", "90");
+        desc.setProperty("display_height", "80");
+        (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->get_iter_at_offset(OFFSET), desc);
+        QApplication::processEvents();
+    };
+    f_insert(QSize{9000, 8000});
+    ASSERT_TRUE(picture() and picture()->get_orig_pixbuf());
+    const auto f_corner = [this]() {
+        const QImage shown = picture()->grab(picture()->get_picture_rect()).toImage();
+        std::string ret;
+        for (const QPoint& pos : {QPoint{shown.width() / 4, shown.height() / 4}, QPoint{shown.width() * 3 / 4, shown.height() / 4},
+                                  QPoint{shown.width() / 4, shown.height() * 3 / 4}, QPoint{shown.width() * 3 / 4, shown.height() * 3 / 4}}) {
+            ret += qGray(shown.pixel(pos)) < 100 ? 'x' : '.';
+        }
+        return ret;
+    };
+    _pWin->get_text_view().setFocus();
+    EXPECT_EQ("x...", f_corner());
+    click_picture(picture());
+    const std::string content = picture()->to_widget_desc(0).getContent();
+    for (const auto& [button, size] : std::vector<std::pair<const char*, QSize>>{
+            {"strip_picture_right", {8000, 9000}}, {"strip_picture_across", {8000, 9000}}, {"strip_picture_down", {8000, 9000}}, {"strip_picture_left", {9000, 8000}}}) {
+        SCOPED_TRACE(button);
+        const std::string before = picture()->to_widget_desc(0).getContent();
+        click(button);
+        ASSERT_TRUE(picture());
+        EXPECT_EQ(size, picture()->get_orig_size());
+        EXPECT_NE(before, picture()->to_widget_desc(0).getContent());
+        ASSERT_TRUE(picture()->get_orig_pixbuf());
+        click_picture(picture());
+    }
+    _pWin->get_ct_actions()->curr_image_anchor = picture();
+    _pWin->get_ct_actions()->image_set_size(QSize{45, 40});
+    _pWin->get_ct_actions()->image_crop();
+    ASSERT_TRUE(CtImageCrop::of(picture()));
+    QTest::mousePress(CtImageCrop::of(picture()), Qt::LeftButton, Qt::NoModifier, QPoint{1, 20});
+    QTest::mouseMove(CtImageCrop::of(picture()), QPoint{20, 20});
+    QTest::mouseRelease(CtImageCrop::of(picture()), Qt::LeftButton, Qt::NoModifier, QPoint{20, 20});
+    _pWin->get_ct_actions()->image_crop();
+    QApplication::processEvents();
+    ASSERT_TRUE(picture());
+    EXPECT_LT(picture()->get_orig_size().width(), 9000);
+    EXPECT_EQ(8000, picture()->get_orig_size().height());
+    for (int i = 0; i < 6; ++i) _pWin->get_ct_actions()->requested_step_back();
+    ASSERT_TRUE(picture());
+    EXPECT_EQ(content, picture()->to_widget_desc(0).getContent());
+    // The program has a limit of its own
+    f_insert(QSize{17000, 17000});
+    EXPECT_EQ((QSize{17000, 17000}), picture()->get_orig_size());
+    EXPECT_FALSE(picture()->get_orig_pixbuf());
+}
+
+#ifdef HAS_LITTLE_MEMORY
+// Whatever there is no memory for, the picture is changed or it stays as it is
+TEST_F(StripPictureTest, NotEnoughMemory)
+{
+    CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(noise_image(600, 400)));
+    desc.setProperty("display_width", "90");
+    desc.setProperty("display_height", "60");
+    desc.setProperty("ocr_text", "words");
+    const std::string content = desc.getContent();
+    const auto f_insert = [&]() {
+        _pWin->curr_buffer()->set_text("one two three");
+        (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->get_iter_at_offset(OFFSET), desc);
+        QApplication::processEvents();
+        _pWin->get_command_bridge()->endTextEditSession();
+        _pWin->get_command_bridge()->beginTextEditSession(_pWin->curr_tree_iter().get_node_id());
+        _pWin->get_ct_actions()->curr_image_anchor = picture();
+    };
+    CtActions* const pActions = _pWin->get_ct_actions();
+    const std::vector<std::pair<const char*, std::function<void()>>> changes{
+        {"turn", [&]() { pActions->image_turn(true); }}, {"flip", [&]() { pActions->image_flip(true); }}, {"crop", [&]() {
+            pActions->image_crop();
+            CtImageCrop* const pCrop = CtImageCrop::of(picture());
+            if (not pCrop) return;
+            QTest::mousePress(pCrop, Qt::LeftButton, Qt::NoModifier, QPoint{1, 30});
+            QTest::mouseMove(pCrop, QPoint{70, 30});
+            QTest::mouseRelease(pCrop, Qt::LeftButton, Qt::NoModifier, QPoint{70, 30});
+            pActions->image_crop();
+            QApplication::processEvents();
+        }}};
+    f_insert();
+    for (const auto& change : changes) change.second(); // what is made once
+    int numChanged{0}, numRefused{0};
+    for (size_t megabytes = 1; megabytes <= 70; megabytes += 3) {
+        for (const auto& [name, f_change] : changes) {
+            SCOPED_TRACE(std::string{name} + " with " + std::to_string(megabytes) + " MB");
+            f_insert();
+            const size_t steps = undos();
+            {
+                const LittleMemory littleMemory{megabytes};
+                f_change();
+                _pWin->repaint();
+            }
+            ASSERT_TRUE(picture());
+            const CtWidgetDesc now = picture()->to_widget_desc(0);
+            if (now.getContent() == content) {
+                ++numRefused;
+                EXPECT_EQ("words", now.getProperty("ocr_text"));
+                EXPECT_EQ(steps, undos());
+            }
+            else {
+                ++numChanged;
+                ASSERT_TRUE(CtImagePng::pixbuf_of(now));
+                EXPECT_EQ(picture()->get_orig_size(), CtImagePng::pixbuf_of(now)->image().size());
+                pActions->requested_step_back();
+                ASSERT_TRUE(picture());
+                EXPECT_EQ(content, picture()->to_widget_desc(0).getContent());
+            }
+            EXPECT_EQ(nullptr, QApplication::overrideCursor());
+        }
+    }
+    EXPECT_GT(numRefused, 0);
+    EXPECT_GT(numChanged, 3);
+    // A new one is put in the page with all its data, or not at all
+    QMimeData mime;
+    mime.setImageData(noise_image(600, 400));
+    int numPasted{0};
+    for (size_t megabytes = 1; megabytes <= 40; megabytes += 3) {
+        SCOPED_TRACE(megabytes);
+        _pWin->curr_buffer()->set_text("text");
+        _pWin->get_command_bridge()->endTextEditSession();
+        _pWin->get_command_bridge()->beginTextEditSession(_pWin->curr_tree_iter().get_node_id());
+        bool isPasted{false};
+        {
+            const LittleMemory littleMemory{megabytes};
+            isPasted = CtClipboard{_pWin}.paste_mime(_pWin->get_text_view(), &mime);
+        }
+        QApplication::processEvents();
+        const auto objects = objects_of(_pWin->curr_tree_iter());
+        ASSERT_EQ(isPasted ? 1u : 0u, objects.size());
+        if (isPasted) {
+            EXPECT_TRUE(CtImagePng::pixbuf_of(objects[0].desc));
+        }
+        numPasted += isPasted;
+    }
+    EXPECT_GT(numPasted, 1);
+}
+#endif
 
 TEST_F(StripPictureTest, SaveAs)
 {

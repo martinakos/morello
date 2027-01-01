@@ -163,6 +163,7 @@ void CtDialogs::info_dialog_with_copy(const CtString& message,
 {
     if (get_no_gui()) return;
     QDialog dialog{&parent};
+    dialog.setObjectName(INFO_WITH_COPY);
     dialog.setWindowTitle(_("Info"));
     dialog.setMinimumWidth(620);
     auto pMainLayout = new QVBoxLayout{&dialog};

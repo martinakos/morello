@@ -6,7 +6,7 @@ These tools work on the document open in the running Morello window. Every chang
 
 - Every answer has `document`, the file of the document it is about. You stay with the document you used first, also when the user goes to the window of another one. `get_current_node` tells where the user is (`user_document`), and with `switch_document: true` you go there. Do this only when the user wants it.
 - Node ids belong to one document: another document has other nodes with the same ids. A node can be changed after an answer had its id in this document (`list_tree`, `search`, `read_node`).
-- While the user has a menu or a window open in Morello or is drawing, changes are refused with "try again in a moment". Reading still works.
+- While the user has a menu or a window open in Morello or is drawing, changes are refused with "try again in a moment". Reading still works. The window with the commands to connect an agent does not count.
 - A document is a tree of nodes. Each node has a numeric `id`; `parent_id` 0 is the top level.
 - Every node is a page of formatted text. It can hold embedded objects (tables, images, LaTeX, anchors, attached files) and floating drawing canvases.
 - Code is text in a table of one cell, with a monospace font and the colors of its language.

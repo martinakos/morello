@@ -332,16 +332,27 @@ bool CtMainWin::page_can_change()
 
 void CtMainWin::user_activity()
 {
-    _rescuedAs.clear();
+    _forget_rescued();
     _isSessionEnding = false;
     _uCtProtectedAreas->note_activity();
 }
 
-bool CtMainWin::is_user_busy() const
+bool CtMainWin::_is_user_busy(const QWidget* const pModalWindow, const int numWindows) const
 {
     // The program itself is one event loop. A window, a drag and a download have another one inside of it
-    return QThread::currentThread()->loopLevel() > 1 or QApplication::activeModalWidget() or QApplication::activePopupWidget() or
+    return QThread::currentThread()->loopLevel() > 1 + numWindows or pModalWindow or QApplication::activePopupWidget() or
            Qt::NoButton != QApplication::mouseButtons() or _pDrawingOverlay->is_in_the_middle() or _uCtActions->find_state().isRunning;
+}
+
+bool CtMainWin::is_user_busy() const
+{
+    return _is_user_busy(QApplication::activeModalWidget(), 0);
+}
+
+bool CtMainWin::is_user_busy_for_agents() const
+{
+    const QWidget* const pModalWindow = QApplication::activeModalWidget();
+    return pModalWindow and CtDialogs::INFO_WITH_COPY == pModalWindow->objectName() ? _is_user_busy(nullptr, 1) : is_user_busy();
 }
 
 void CtMainWin::text_will_change(CtTextView& view)

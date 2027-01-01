@@ -134,6 +134,8 @@ public:
     void   user_activity();
     // In the middle of something that works with the pages: a window or a menu that is open, a drag, a search
     bool   is_user_busy() const;
+    // The same for the changes of an AI agent: the window with the commands to connect it does not count
+    bool   is_user_busy_for_agents() const;
     // Tells the documents apart that this window and the others show. The same one when it is loaded again or saved as another file
     int64_t document_id() const { return _documentId; }
     // Asks for the password when the node is a locked protected area. True when the node can be shown
@@ -284,7 +286,9 @@ private:
     bool _hasOpenFailed{false};
     static int64_t _new_document_id();
     int64_t _documentId{_new_document_id()};
+    bool _is_user_busy(const QWidget* pModalWindow, int numWindows) const;
     fs::path _rescuedAs;
+    void _forget_rescued();
     bool     _isSessionEnding{false}; // until the user does something
     void _save_background_changes();
     bool _ask_attached_files_closed();

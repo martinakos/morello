@@ -51,6 +51,8 @@
 #include <QTimer>
 #include <algorithm>
 #include <ctime>
+#include <new>
+#include <optional>
 
 namespace {
 
@@ -638,22 +640,34 @@ void CtActions::_image_change(CtWidgetDesc desc, const QSize& origSize, const QS
 void CtActions::_image_pixels_change(const std::function<CtPixbufPtr(const CtPixbuf&)>& f_change, const QSize& size, const std::string& description)
 {
     if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    CtString error = _("Image Format Not Recognized");
     {
         QApplication::setOverrideCursor(Qt::WaitCursor); // a second for a picture of 12 megapixels
         const auto on_scope_exit = scope_guard([](void*) { QApplication::restoreOverrideCursor(); });
-        const CtPixbufPtr original = curr_image_anchor->get_orig_pixbuf();
-        const CtPixbufPtr picture = original ? f_change(*original) : CtPixbufPtr{};
-        CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);
-        desc.contentData = picture ? CtImagePng::make_desc(picture).contentData : std::string{};
-        if (not desc.contentData.empty()) {
-            desc.properties.erase("ocr_text");
-            desc.properties.erase("ocr_boxes");
-            _image_change(desc, QSize{picture->get_width(), picture->get_height()}, size, description);
+        std::optional<CtWidgetDesc> desc;
+        QSize origSize;
+        try {
+            if (const CtPixbufPtr original = curr_image_anchor->get_orig_pixbuf()) {
+                error = _("There is not enough memory for this image");
+                if (const CtPixbufPtr picture = f_change(*original)) {
+                    const std::string data = CtImagePng::make_desc(picture).contentData;
+                    desc = curr_image_anchor->to_widget_desc(0);
+                    CtImagePng::check_memory_for(desc->contentData.size() + data.size());
+                    desc->contentData = data;
+                    origSize = QSize{picture->get_width(), picture->get_height()};
+                }
+            }
+        }
+        catch (const std::bad_alloc&) { desc.reset(); }
+        if (desc) {
+            desc->properties.erase("ocr_text");
+            desc->properties.erase("ocr_boxes");
+            _image_change(*desc, origSize, size, description);
             return;
         }
     }
-    // It is damaged, or too large for the memory: its data stays as it is
-    CtDialogs::error_dialog(_("Image Format Not Recognized"), *_pCtMainWin);
+    // Its data stays as it is
+    CtDialogs::error_dialog(error, *_pCtMainWin);
 }
 
 void CtActions::image_set_size(const QSize& size)
@@ -701,11 +715,12 @@ void CtActions::image_crop()
     pCrop->signal_apply().connect([this, pImage](const QRect crop) {
         // The key that has arrived is of the picture that goes away
         QMetaObject::invokeMethod(_pCtMainWin, [this, pImage, crop]() {
-            const CtPixbufPtr pixbuf = pImage ? pImage->get_orig_pixbuf() : CtPixbufPtr{};
+            CtPixbufPtr pixbuf = pImage ? pImage->get_orig_pixbuf() : CtPixbufPtr{};
             if (not pixbuf) return;
             const QSize shown = pImage->get_display_size();
             const QSize size{std::max(1, qRound(1. * shown.width() * crop.width() / pixbuf->get_width())),
                              std::max(1, qRound(1. * shown.height() * crop.height() / pixbuf->get_height()))};
+            pixbuf.reset(); // the change needs its memory
             curr_image_anchor = pImage;
             _image_pixels_change([crop](const CtPixbuf& picture) { return CtPixbuf::create(picture.image().copy(crop)); }, size, "Crop image");
             _pCtMainWin->get_tool_strip().update_states();

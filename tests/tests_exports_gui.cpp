@@ -20,6 +20,7 @@
  */
 
 #include "ct_actions.h"
+#include "ct_export2html.h"
 #include "ct_export2pdf.h"
 #include "ct_dialogs.h"
 #include "ct_table_ops.h"
@@ -371,6 +372,84 @@ TEST_F(ExportsGuiTest, PdfOfPictureAndCanvas)
     EXPECT_NE(std::string::npos, pdf_content(dir() / "pictures.pdf").find("(http://picture.com)"));
     close_window(pWin);
 }
+
+// More than Qt reads without the limit of the program, and longer than Cairo takes
+TEST_F(ExportsGuiTest, VeryLargePictures)
+{
+    for (const auto& [size, shown] : std::vector<std::pair<QSize, QSize>>{{{9000, 8000}, {450, 400}}, {{40000, 20}, {300, 300}}, {{20, 40000}, {300, 300}}}) {
+        SCOPED_TRACE(size.width());
+        CtMainWin* pWin = open_document(richTableDoc);
+        QImage image = large_image(size);
+        image.setColorTable({qRgb(0, 0, 0), qRgb(255, 0, 0)});
+        CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
+        desc.setProperty("display_width", std::to_string(shown.width()));
+        desc.setProperty("display_height", std::to_string(shown.height()));
+        CtNodeContent content;
+        content.append(desc);
+        set_page(pWin, content);
+        CtPrintPages pages{pWin, CtPageSetup::load()};
+        pages.add_node(pWin->get_tree_store().get_ct_iter_first(), false);
+        QImage page{pages.paper_size().toSize(), QImage::Format_ARGB32_Premultiplied};
+        page.fill(Qt::white);
+        {
+            CtCairo cr{page};
+            pages.draw_page(cr, 0);
+            EXPECT_EQ("", cr.error());
+        }
+        int red{0};
+        for (int y = 0; y < page.height(); ++y) for (int x = 0; x < page.width(); ++x) red += page.pixelColor(x, y) == QColor{Qt::red};
+        EXPECT_GT(red, 40000);
+        EXPECT_NO_THROW(pages.write_pdf(dir() / "large.pdf"));
+        const CtString html = CtExport2Html{pWin}.selection_export_to_html(pWin->get_tree_store().get_ct_iter_first().get_node_text_buffer(),
+            pWin->get_tree_store().get_ct_iter_first().get_node_text_buffer()->begin(), pWin->get_tree_store().get_ct_iter_first().get_node_text_buffer()->end());
+        EXPECT_NE(CtString::npos, html.find("data:image/png;base64,iVBOR"));
+        close_window(pWin);
+    }
+}
+
+#ifdef HAS_LITTLE_MEMORY
+// A picture that the memory has no room for is left out, and the rest is exported
+TEST_F(ExportsGuiTest, NotEnoughMemory)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    QImage image{4000, 3000, QImage::Format_Grayscale8}; // 12 MB, and 48 MB when it is made smaller
+    image.fill(Qt::black);
+    CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
+    desc.setProperty("display_width", "40");
+    desc.setProperty("display_height", "30");
+    CtNodeContent content;
+    content.append("before ");
+    content.append(desc);
+    content.append(" after");
+    set_page(pWin, content);
+    const CtTreeIter node = pWin->get_tree_store().get_ct_iter_first();
+    const CtTextBufferPtr pBuffer = node.get_node_text_buffer();
+    CtPrintPages pages{pWin, CtPageSetup::load()};
+    pages.add_node(node, false);
+    const auto f_export = [&]() {
+        pages.write_pdf(dir() / "memory.pdf");
+        return CtExport2Html{pWin}.selection_export_to_html(pBuffer, pBuffer->begin(), pBuffer->end());
+    };
+    EXPECT_NE(CtString::npos, f_export().find("<img"));
+    int numWithout{0}, numWith{0};
+    for (size_t megabytes = 6; megabytes <= 90; megabytes += 6) {
+        SCOPED_TRACE(megabytes);
+        CtString html;
+        {
+            const LittleMemory littleMemory{megabytes};
+            EXPECT_NO_THROW(html = f_export());
+        }
+        EXPECT_NE(CtString::npos, html.find("before")) << html.raw();
+        EXPECT_NE(CtString::npos, html.find("after"));
+        ++(CtString::npos == html.find("<img") ? numWithout : numWith);
+        EXPECT_EQ(CtString::npos, html.find("base64,\"")) << "an empty picture";
+        EXPECT_NE(std::string::npos, pdf_content(dir() / "memory.pdf").find("%%EOF"));
+    }
+    EXPECT_GT(numWithout, 0);
+    EXPECT_GT(numWith, 0);
+    close_window(pWin);
+}
+#endif
 
 TEST_F(ExportsGuiTest, SelectionOfPage)
 {
