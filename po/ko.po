@@ -425,23 +425,25 @@ msgstr "문서의 백업에는 이 내용이 아직 암호화되지 않은 채�
 msgid "Delete the Backups without Encryption?"
 msgstr "암호화되지 않은 백업을 삭제할까요?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "문서가 저장되었고 보호된 영역을 확인했습니다. 이 문서의 다음 백업에는 영역의 내용이 아직 암호화되지 않은 채로 있습니다:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "문서가 저장되었고 보호된 영역을 확인했습니다."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "하지만 이 문서의 다음 백업에는 영역의 내용이 아직 암호화되지 않은 채로 있습니다. 이 파일을 열 수 있는 사람은 누구나 방금 보호한 텍스트를 암호 없이 읽을 수 있습니다."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "파일 수: %s"
+msgid "Number of Backup Files: %s"
+msgstr "백업 파일 수: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "폴더: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "다른 노트의 이전 버전도 들어 있습니다. 삭제한 파일은 되돌릴 수 없습니다."
+msgid "The backups also have older versions of the other nodes."
+msgstr "다른 노트의 이전 버전도 들어 있습니다."
+
+msgid "Deleted files cannot be brought back."
+msgstr "삭제한 파일은 되돌릴 수 없습니다."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

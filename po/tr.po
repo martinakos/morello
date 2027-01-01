@@ -428,23 +428,25 @@ msgstr "Belgenin yedeklerinde bu içerik hâlâ şifresiz duruyor. Bir sonraki k
 msgid "Delete the Backups without Encryption?"
 msgstr "Şifresiz yedekler silinsin mi?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Belge kaydedildi ve korumalı alanı denetlendi. Belgenin şu yedeklerinde alanın içeriği hâlâ şifresiz duruyor:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Belge kaydedildi ve korumalı alanı denetlendi."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Ancak belgenin şu yedeklerinde alanın içeriği hâlâ şifresiz duruyor. Bu dosyaları açabilen herkes, az önce koruduğunuz metni parola olmadan okuyabilir."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Dosya sayısı: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Yedek dosya sayısı: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Klasör: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Bunlarda diğer notların eski sürümleri de var. Silinen dosyalar geri getirilemez."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Bunlarda diğer notların eski sürümleri de var."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Silinen dosyalar geri getirilemez."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

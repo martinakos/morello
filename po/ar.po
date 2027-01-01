@@ -425,23 +425,25 @@ msgstr "ما زالت النسخ الاحتياطية للمستند تحتوي 
 msgid "Delete the Backups without Encryption?"
 msgstr "هل تريد حذف النسخ الاحتياطية غير المشفّرة؟"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "حُفظ المستند وفُحصت منطقته المحمية. ما زالت هذه النسخ الاحتياطية للمستند تحتوي على محتوى المنطقة دون تشفير:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "حُفظ المستند وفُحصت منطقته المحمية."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "لكن ما زالت هذه النسخ الاحتياطية للمستند تحتوي على محتوى المنطقة دون تشفير. ويمكن لأي شخص يستطيع فتح هذه الملفات أن يقرأ النص الذي حميته للتو دون كلمة المرور."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "عدد الملفات: %s"
+msgid "Number of Backup Files: %s"
+msgstr "عدد ملفات النسخ الاحتياطي: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "المجلد: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "وفيها أيضًا إصدارات أقدم من الفروع الأخرى. لا يمكن استعادة الملفات المحذوفة."
+msgid "The backups also have older versions of the other nodes."
+msgstr "وفيها أيضًا إصدارات أقدم من الفروع الأخرى."
+
+msgid "Deleted files cannot be brought back."
+msgstr "لا يمكن استعادة الملفات المحذوفة."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

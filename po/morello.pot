@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:28+0100\n"
+"POT-Creation-Date: 2027-01-01 13:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,6 +21,9 @@ msgid "No Node is Selected"
 msgstr ""
 
 msgid "The Tree is Empty!"
+msgstr ""
+
+msgid "This Password Protected Area is Locked."
 msgstr ""
 
 msgid "The Selected Node is Read Only."
@@ -46,6 +49,10 @@ msgid "The Maximum Size for Attached Files is %s MB."
 msgstr ""
 
 msgid "Do you want to Continue?"
+msgstr ""
+
+#, c-format
+msgid "The file '%s' could not be imported."
 msgstr ""
 
 msgid "Insert Anchor"
@@ -82,6 +89,14 @@ msgid "Their content will be left out of the export:"
 msgstr ""
 
 msgid "Continue anyway?"
+msgstr ""
+
+msgid ""
+"These Password Protected Areas are Unlocked. Their content will be in the "
+"export:"
+msgstr ""
+
+msgid "The exported files will not be encrypted."
 msgstr ""
 
 msgid "PDF File"
@@ -191,12 +206,17 @@ msgstr ""
 msgid "The Selected Node"
 msgstr ""
 
-#, c-format
-msgid "The file '%s' could not be imported."
-msgstr ""
-
 msgid ""
 "The content of these password protected areas will be left out of the import:"
+msgstr ""
+
+msgid "Files and folders that could not be read:"
+msgstr ""
+
+msgid "Pictures that could not be read:"
+msgstr ""
+
+msgid "Not everything could be imported."
 msgstr ""
 
 msgid "There is nothing of this kind in it."
@@ -220,6 +240,30 @@ msgstr ""
 msgid "No anchor named '%s' found"
 msgstr ""
 
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr ""
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr ""
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr ""
+
+msgid "The change will be lost."
+msgstr ""
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr ""
+
 msgid "Cannot Edit Attached File in Read Only Node."
 msgstr ""
 
@@ -231,10 +275,6 @@ msgstr ""
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
-
-#, c-format
-msgid "The files to read the text of images in %s do not work"
 msgstr ""
 
 msgid "No Table is Selected."
@@ -277,9 +317,6 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-msgid "This Password Protected Area is Locked."
-msgstr ""
-
 msgid "Unlock it first, so that you can see what would be deleted."
 msgstr ""
 
@@ -290,13 +327,12 @@ msgstr ""
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr ""
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr ""
+
 msgid "A password protected area cannot contain another one."
-msgstr ""
-
-msgid "Move out of the Password Protected Area?"
-msgstr ""
-
-msgid "This node and its subnodes will no longer be encrypted."
 msgstr ""
 
 msgid "Select the New Parent"
@@ -325,6 +361,9 @@ msgid "This node is not password protected."
 msgstr ""
 
 msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
 msgstr ""
 
 msgid "This document has no password protected areas."
@@ -382,131 +421,14 @@ msgstr ""
 msgid "The documents to open"
 msgstr ""
 
-msgid "Remove"
-msgstr ""
-
-msgid "Add a tag"
-msgstr ""
-
-msgid "Tags"
-msgstr ""
-
-msgid "Choose Existing Tag"
-msgstr ""
-
-msgid ""
-"This step cannot be undone or redone, because the text of the page is "
-"different now. The page stays as it is."
-msgstr ""
-
-msgid "This step cannot be undone or redone. Nothing was changed."
-msgstr ""
-
-msgid "Copy out of the Password Protected Area?"
-msgstr ""
-
-msgid "The copy will not be encrypted."
-msgstr ""
-
-msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
-msgstr ""
-
-msgid "The exported files will not be encrypted."
-msgstr ""
-
-msgid "Not everything could be imported."
-msgstr ""
-
-msgid "Files and folders that could not be read:"
-msgstr ""
-
-msgid "Pictures that could not be read:"
-msgstr ""
-
 #, c-format
 msgid ""
-"An attached file was changed in another program, but its password protected "
-"area '%s' is locked."
-msgstr ""
-
-msgid "Unlock the area, and the change goes into its page."
-msgstr ""
-
-msgid "The change will be lost."
-msgstr ""
-
-#, c-format
-msgid "The file %s is in use by another program. Please try again."
-msgstr ""
-
-#, c-format
-msgid "Another program has changed the file %s."
-msgstr ""
-
-msgid ""
-"The backups of the document still have this content without encryption. "
-"After the next save, Morello asks whether to delete them."
-msgstr ""
-
-msgid "Delete the Backups without Encryption?"
-msgstr ""
-
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr ""
-
-#, c-format
-msgid "Number of Files: %s"
-msgstr ""
-
-#, c-format
-msgid "Folder: %s"
-msgstr ""
-
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr ""
-
-msgid ""
-"These backups could not be read or deleted. They can have the content of the "
-"protected area without encryption:"
-msgstr ""
-
-#, c-format
-msgid ""
-"The timeline file of this document is damaged. It is now in %s, and the "
-"timeline goes on in a new file."
-msgstr ""
-
-#, c-format
-msgid ""
-"The timeline file %s could not be read or written. The document itself is "
-"not affected. Morello tries it again at each save, and until then the new "
-"entries of the timeline are not in the file."
-msgstr ""
-
-msgid ""
-"This file can still have old text of your protected nodes, without "
-"encryption. You can delete the file when you do not need its history."
-msgstr ""
-
-#, c-format
-msgid ""
-"The attached file '%s' was changed in another program, but it is not in the "
-"document any more."
-msgstr ""
-
-#, c-format
-msgid ""
-"The changed file is %s. Copy it to another folder if you need it: Morello "
-"deletes it when it closes."
-msgstr ""
-
-msgid ""
-"These Password Protected Areas are Locked. The nodes that are hidden in them "
-"will be Deleted too:"
+"When you logged out or shut down the computer, this document had never been "
+"saved. Morello saved it in a file, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give it a name and a place."
 msgstr ""
 
 #, c-format
@@ -523,20 +445,34 @@ msgid ""
 "Use \"Save As\" to give the copy a name and a place."
 msgstr ""
 
+#, c-format
 msgid ""
-"When you logged out or shut down the computer, this document had never been saved. Morello saved it in a file, which is open now:\n"
-"\n"
-"%s\n"
-"\n"
-"Use \"Save As\" to give it a name and a place."
-msgstr ""
-
-msgid ""
-"Morello saved changes in these files when you logged out or shut down the computer. They are not open now:\n"
+"Morello saved changes in these files when you logged out or shut down the "
+"computer. They are not open now:\n"
 "\n"
 "%s\n"
 "\n"
 "Open them to see the changes. This message names them only once."
+msgstr ""
+
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr ""
+
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Add a tag"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Choose Existing Tag"
 msgstr ""
 
 msgid "About Morello"
@@ -876,6 +812,11 @@ msgid "This node and all its subnodes will be encrypted in the document."
 msgstr ""
 
 msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
 msgstr ""
 
 msgid "The Password Fields Must be Filled."
@@ -1295,6 +1236,15 @@ msgid ""
 "preferences."
 msgstr ""
 
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "Copy out of the Password Protected Area?"
+msgstr ""
+
+msgid "The copy will not be encrypted."
+msgstr ""
+
 msgid "No Suggestions"
 msgstr ""
 
@@ -1313,6 +1263,10 @@ msgstr ""
 msgid "Do you want to Open the Last Backup?"
 msgstr ""
 
+#, c-format
+msgid "You Have No Write Access to %s"
+msgstr ""
+
 msgid "Failed to Load from Backup Data"
 msgstr ""
 
@@ -1321,9 +1275,22 @@ msgid "No node named '%s' found."
 msgstr ""
 
 #, c-format
+msgid "The file as it was before is now in %s"
+msgstr ""
+
+#, c-format
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"The document was damaged. Nodes that had no place in the tree: %s. They are "
+"now in the node \"%s\" at its end, and stay there when you save."
+msgstr ""
+
+msgid "Recovered Nodes"
 msgstr ""
 
 #, c-format
@@ -1344,6 +1311,37 @@ msgstr ""
 
 #, c-format
 msgid "Cannot Save: \"%s\" is Read-Only"
+msgstr ""
+
+msgid "The document is saved, and its protected area was checked."
+msgstr ""
+
+msgid ""
+"However, the backups of the document still have the content of the area "
+"without encryption. Anyone who can open the files can read the text that you "
+"have just protected, without the password."
+msgstr ""
+
+#, c-format
+msgid "Number of Backup Files: %s"
+msgstr ""
+
+#, c-format
+msgid "Folder: %s"
+msgstr ""
+
+msgid "The backups also have older versions of the other nodes."
+msgstr ""
+
+msgid "Delete the Backups without Encryption?"
+msgstr ""
+
+msgid "Deleted files cannot be brought back."
+msgstr ""
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
 msgstr ""
 
 msgid "The Document was Reloaded After External Update to CT* File."
@@ -2511,6 +2509,10 @@ msgstr ""
 msgid "Dismiss the Selected Link"
 msgstr ""
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr ""
+
 msgid "General"
 msgstr ""
 
@@ -2936,6 +2938,15 @@ msgid "Subnodes"
 msgstr ""
 
 msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr ""
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr ""
+
+msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
 msgstr ""
@@ -2956,25 +2967,23 @@ msgstr ""
 msgid "Writing to Disk..."
 msgstr ""
 
-#, c-format
-msgid "You Have No Write Access to %s"
-msgstr ""
-
-#, c-format
-msgid "The file as it was before is now in %s"
-msgstr ""
-
 msgid "The document was saved, but the file could not be made smaller."
 msgstr ""
 
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 
-msgid "Recovered Nodes"
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
 msgstr ""
 
 #, c-format
-msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
 msgstr ""
 
 #, c-format
@@ -2983,6 +2992,10 @@ msgstr ""
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
+msgstr ""
+
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
 msgstr ""
 
 #, c-format

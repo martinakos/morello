@@ -433,23 +433,25 @@ msgstr "Τα αντίγραφα ασφαλείας του εγγράφου έχ�
 msgid "Delete the Backups without Encryption?"
 msgstr "Διαγραφή των αντιγράφων ασφαλείας χωρίς κρυπτογράφηση;"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Το έγγραφο αποθηκεύτηκε και η προστατευμένη περιοχή του ελέγχθηκε. Αυτά τα αντίγραφα ασφαλείας του εγγράφου έχουν ακόμη το περιεχόμενο της περιοχής χωρίς κρυπτογράφηση:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Το έγγραφο αποθηκεύτηκε και η προστατευμένη περιοχή του ελέγχθηκε."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Όμως αυτά τα αντίγραφα ασφαλείας του εγγράφου έχουν ακόμη το περιεχόμενο της περιοχής χωρίς κρυπτογράφηση. Όποιος μπορεί να ανοίξει αυτά τα αρχεία μπορεί να διαβάσει το κείμενο που μόλις προστατεύσατε, χωρίς τον κωδικό πρόσβασης."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Αριθμός αρχείων: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Αριθμός αντιγράφων ασφαλείας: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Φάκελος: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Έχουν επίσης παλαιότερες εκδόσεις των άλλων κόμβων. Τα διαγραμμένα αρχεία δεν επανέρχονται."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Έχουν επίσης παλαιότερες εκδόσεις των άλλων κόμβων."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Τα διαγραμμένα αρχεία δεν επανέρχονται."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

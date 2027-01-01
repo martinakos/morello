@@ -423,23 +423,25 @@ msgstr "ஆவணத்தின் காப்புப் பிரதிக�
 msgid "Delete the Backups without Encryption?"
 msgstr "குறியாக்கம் இல்லாத காப்புப் பிரதிகளை நீக்கவா?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "ஆவணம் சேமிக்கப்பட்டது, அதன் பாதுகாக்கப்பட்ட பகுதி சரிபார்க்கப்பட்டது. ஆவணத்தின் இந்தக் காப்புப் பிரதிகளில் பகுதியின் உள்ளடக்கம் இன்னும் குறியாக்கம் இல்லாமல் உள்ளது:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "ஆவணம் சேமிக்கப்பட்டது, அதன் பாதுகாக்கப்பட்ட பகுதி சரிபார்க்கப்பட்டது."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "ஆனால் ஆவணத்தின் இந்தக் காப்புப் பிரதிகளில் பகுதியின் உள்ளடக்கம் இன்னும் குறியாக்கம் இல்லாமல் உள்ளது. இந்தக் கோப்புகளைத் திறக்கக்கூடிய எவரும், நீங்கள் இப்போது பாதுகாத்த உரையைக் கடவுச்சொல் இல்லாமல் படிக்கலாம்."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "கோப்புகளின் எண்ணிக்கை: %s"
+msgid "Number of Backup Files: %s"
+msgstr "காப்புக் கோப்புகளின் எண்ணிக்கை: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "கோப்புறை: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "மற்ற முனைகளின் பழைய பதிப்புகளும் அவற்றில் உள்ளன. நீக்கிய கோப்புகளை மீட்க முடியாது."
+msgid "The backups also have older versions of the other nodes."
+msgstr "மற்ற முனைகளின் பழைய பதிப்புகளும் அவற்றில் உள்ளன."
+
+msgid "Deleted files cannot be brought back."
+msgstr "நீக்கிய கோப்புகளை மீட்க முடியாது."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

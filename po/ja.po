@@ -426,23 +426,25 @@ msgstr "ドキュメントのバックアップには、この内容が暗号化
 msgid "Delete the Backups without Encryption?"
 msgstr "暗号化されていないバックアップを削除しますか?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "ドキュメントは保存され、保護された領域は確認されました。このドキュメントの次のバックアップには、領域の内容が暗号化されずに残っています:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "ドキュメントは保存され、保護された領域は確認されました。"
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "ただし、このドキュメントの次のバックアップには、領域の内容が暗号化されずに残っています。これらのファイルを開ける人は誰でも、いま保護したテキストをパスワードなしで読むことができます。"
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "ファイル数: %s"
+msgid "Number of Backup Files: %s"
+msgstr "バックアップファイル数: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "フォルダー: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "ほかのノードの古い版も含まれています。削除したファイルは元に戻せません。"
+msgid "The backups also have older versions of the other nodes."
+msgstr "ほかのノードの古い版も含まれています。"
+
+msgid "Deleted files cannot be brought back."
+msgstr "削除したファイルは元に戻せません。"
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

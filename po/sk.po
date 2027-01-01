@@ -428,23 +428,25 @@ msgstr "Zálohy dokumentu stále obsahujú tento obsah bez šifrovania. Po ďal�
 msgid "Delete the Backups without Encryption?"
 msgstr "Odstrániť zálohy bez šifrovania?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Dokument je uložený a jeho chránená oblasť bola skontrolovaná. Tieto zálohy dokumentu stále majú obsah oblasti bez šifrovania:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Dokument je uložený a jeho chránená oblasť bola skontrolovaná."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Avšak tieto zálohy dokumentu stále majú obsah oblasti bez šifrovania. Kto môže tieto súbory otvoriť, môže bez hesla čítať text, ktorý ste práve ochránili."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Počet súborov: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Počet záložných súborov: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Priečinok: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Sú v nich aj staršie verzie ostatných uzlov. Odstránené súbory sa nedajú vrátiť."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Sú v nich aj staršie verzie ostatných uzlov."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Odstránené súbory sa nedajú vrátiť."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

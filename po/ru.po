@@ -449,23 +449,25 @@ msgstr "Резервные копии документа всё ещё соде�
 msgid "Delete the Backups without Encryption?"
 msgstr "Удалить резервные копии без шифрования?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Документ сохранён, и его защищённая область проверена. Эти резервные копии документа всё ещё содержат данные области без шифрования:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Документ сохранён, и его защищённая область проверена."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Однако эти резервные копии документа всё ещё содержат данные области без шифрования. Любой, кто может открыть эти файлы, может без пароля прочитать текст, который вы только что защитили."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Количество файлов: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Количество файлов резервных копий: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Папка: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "В них есть и старые версии других ветвей. Удалённые файлы нельзя вернуть."
+msgid "The backups also have older versions of the other nodes."
+msgstr "В них есть и старые версии других ветвей."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Удалённые файлы нельзя вернуть."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

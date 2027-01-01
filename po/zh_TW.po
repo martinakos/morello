@@ -419,23 +419,25 @@ msgstr "文件的備份中仍有未加密的此內容。下次儲存後，Morell
 msgid "Delete the Backups without Encryption?"
 msgstr "要刪除未加密的備份嗎？"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "文件已儲存，其受保護的區域已檢查。此文件的以下備份中仍有該區域未加密的內容："
+msgid "The document is saved, and its protected area was checked."
+msgstr "文件已儲存，其受保護的區域已檢查。"
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "但是，此文件的以下備份中仍有該區域未加密的內容。任何能開啟這些檔案的人，無需密碼即可讀取您剛剛保護的文字。"
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "檔案數：%s"
+msgid "Number of Backup Files: %s"
+msgstr "備份檔案數：%s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "資料夾：%s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "其中也有其他節點的舊版本。刪除的檔案無法復原。"
+msgid "The backups also have older versions of the other nodes."
+msgstr "其中也有其他節點的舊版本。"
+
+msgid "Deleted files cannot be brought back."
+msgstr "刪除的檔案無法復原。"
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

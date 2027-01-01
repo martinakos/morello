@@ -426,23 +426,25 @@ msgstr "نسخه‌های پشتیبان سند هنوز این محتوا را 
 msgid "Delete the Backups without Encryption?"
 msgstr "نسخه‌های پشتیبان بدون رمزگذاری حذف شوند؟"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "سند ذخیره شد و بخش محافظت‌شدهٔ آن بررسی شد. این نسخه‌های پشتیبان سند هنوز محتوای آن بخش را بدون رمزگذاری دارند:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "سند ذخیره شد و بخش محافظت‌شدهٔ آن بررسی شد."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "اما این نسخه‌های پشتیبان سند هنوز محتوای آن بخش را بدون رمزگذاری دارند. هر کسی که بتواند این پرونده‌ها را باز کند، می‌تواند متنی را که هم‌اکنون محافظت کردید بدون گذرواژه بخواند."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "تعداد پرونده‌ها: %s"
+msgid "Number of Backup Files: %s"
+msgstr "تعداد پرونده‌های پشتیبان: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "پوشه: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "نسخه‌های قدیمی‌تر گره‌های دیگر هم در آن‌هاست. پرونده‌های حذف‌شده را نمی‌توان بازگرداند."
+msgid "The backups also have older versions of the other nodes."
+msgstr "نسخه‌های قدیمی‌تر گره‌های دیگر هم در آن‌هاست."
+
+msgid "Deleted files cannot be brought back."
+msgstr "پرونده‌های حذف‌شده را نمی‌توان بازگرداند."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

@@ -431,23 +431,25 @@ msgstr "Die Sicherungskopien des Dokuments enthalten diesen Inhalt weiterhin unv
 msgid "Delete the Backups without Encryption?"
 msgstr "Die unverschlüsselten Sicherungskopien löschen?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Das Dokument ist gespeichert, und sein geschützter Bereich wurde geprüft. Diese Sicherungskopien des Dokuments enthalten den Inhalt des Bereichs weiterhin unverschlüsselt:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Das Dokument ist gespeichert, und sein geschützter Bereich wurde geprüft."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Allerdings enthalten diese Sicherungskopien des Dokuments den Inhalt des Bereichs weiterhin unverschlüsselt. Jeder, der diese Dateien öffnen kann, kann den Text, den Sie gerade geschützt haben, ohne das Passwort lesen."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Anzahl der Dateien: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Anzahl der Sicherungsdateien: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Ordner: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Sie enthalten auch ältere Versionen der anderen Knoten. Gelöschte Dateien können nicht zurückgeholt werden."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Sie enthalten auch ältere Versionen der anderen Knoten."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Gelöschte Dateien können nicht zurückgeholt werden."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

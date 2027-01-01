@@ -424,23 +424,25 @@ msgstr "दस्तावेज़ के बैकअप में यह स�
 msgid "Delete the Backups without Encryption?"
 msgstr "बिना एन्क्रिप्शन वाले बैकअप हटाएँ?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "दस्तावेज़ सहेज लिया गया है और उसके सुरक्षित क्षेत्र की जाँच हो गई है। दस्तावेज़ के इन बैकअप में क्षेत्र की सामग्री अब भी बिना एन्क्रिप्शन के है:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "दस्तावेज़ सहेज लिया गया है और उसके सुरक्षित क्षेत्र की जाँच हो गई है।"
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "लेकिन दस्तावेज़ के इन बैकअप में क्षेत्र की सामग्री अब भी बिना एन्क्रिप्शन के है। जो कोई भी इन फ़ाइलों को खोल सकता है, वह आपके अभी सुरक्षित किए गए पाठ को पासवर्ड के बिना पढ़ सकता है।"
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "फ़ाइलों की संख्या: %s"
+msgid "Number of Backup Files: %s"
+msgstr "बैकअप फ़ाइलों की संख्या: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "फ़ोल्डर: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "इनमें दूसरे नोड के पुराने संस्करण भी हैं। हटाई गई फ़ाइलें वापस नहीं लाई जा सकतीं।"
+msgid "The backups also have older versions of the other nodes."
+msgstr "इनमें दूसरे नोड के पुराने संस्करण भी हैं।"
+
+msgid "Deleted files cannot be brought back."
+msgstr "हटाई गई फ़ाइलें वापस नहीं लाई जा सकतीं।"
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

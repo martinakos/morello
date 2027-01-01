@@ -431,23 +431,25 @@ msgstr "Les sauvegardes du document contiennent encore ce contenu sans chiffreme
 msgid "Delete the Backups without Encryption?"
 msgstr "Supprimer les sauvegardes non chiffrées ?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Le document est enregistré et sa zone protégée a été vérifiée. Ces sauvegardes du document contiennent encore le contenu de la zone sans chiffrement :"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Le document est enregistré et sa zone protégée a été vérifiée."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Cependant, ces sauvegardes du document contiennent encore le contenu de la zone sans chiffrement. Toute personne qui peut ouvrir ces fichiers peut lire, sans le mot de passe, le texte que vous venez de protéger."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Nombre de fichiers : %s"
+msgid "Number of Backup Files: %s"
+msgstr "Nombre de fichiers de sauvegarde : %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Dossier : %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Elles contiennent aussi des versions plus anciennes des autres nœuds. Les fichiers supprimés ne peuvent pas être récupérés."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Elles contiennent aussi des versions plus anciennes des autres nœuds."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Les fichiers supprimés ne peuvent pas être récupérés."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

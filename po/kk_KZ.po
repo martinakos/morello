@@ -449,23 +449,25 @@ msgstr "Құжаттың резервтік көшірмелерінде бұл 
 msgid "Delete the Backups without Encryption?"
 msgstr "Шифрланбаған резервтік көшірмелерді жою керек пе?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Құжат сақталды, оның қорғалған аймағы тексерілді. Құжаттың мына резервтік көшірмелерінде аймақтың мазмұны әлі де шифрланбаған:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Құжат сақталды, оның қорғалған аймағы тексерілді."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Алайда құжаттың мына резервтік көшірмелерінде аймақтың мазмұны әлі де шифрланбаған. Бұл файлдарды аша алатын кез келген адам сіз жаңа ғана қорғаған мәтінді құпиясөзсіз оқи алады."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Файлдар саны: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Резервтік файлдар саны: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Қалта: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Оларда басқа тармақтардың ескі нұсқалары да бар. Жойылған файлдарды қайтару мүмкін емес."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Оларда басқа тармақтардың ескі нұсқалары да бар."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Жойылған файлдарды қайтару мүмкін емес."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

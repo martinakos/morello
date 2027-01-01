@@ -426,23 +426,25 @@ msgstr "A dokumentum biztonsági másolataiban ez a tartalom továbbra is titkos
 msgid "Delete the Backups without Encryption?"
 msgstr "Törli a titkosítatlan biztonsági másolatokat?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "A dokumentum mentése kész, és a védett területe ellenőrizve lett. A dokumentum alábbi biztonsági másolataiban a terület tartalma továbbra is titkosítás nélkül van meg:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "A dokumentum mentése kész, és a védett területe ellenőrizve lett."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Azonban a dokumentum alábbi biztonsági másolataiban a terület tartalma továbbra is titkosítás nélkül van meg. Aki meg tudja nyitni ezeket a fájlokat, jelszó nélkül elolvashatja az imént védetté tett szöveget."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Fájlok száma: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Biztonsági másolatok száma: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Mappa: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "A többi csomópont régebbi változatai is bennük vannak. A törölt fájlok nem hozhatók vissza."
+msgid "The backups also have older versions of the other nodes."
+msgstr "A többi csomópont régebbi változatai is bennük vannak."
+
+msgid "Deleted files cannot be brought back."
+msgstr "A törölt fájlok nem hozhatók vissza."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

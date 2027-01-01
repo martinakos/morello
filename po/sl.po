@@ -426,23 +426,25 @@ msgstr "Varnostne kopije dokumenta še vedno vsebujejo to vsebino brez šifriran
 msgid "Delete the Backups without Encryption?"
 msgstr "Izbrisati varnostne kopije brez šifriranja?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Dokument je shranjen in njegovo zaščiteno območje je preverjeno. Te varnostne kopije dokumenta še vedno vsebujejo vsebino območja brez šifriranja:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Dokument je shranjen in njegovo zaščiteno območje je preverjeno."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Vendar te varnostne kopije dokumenta še vedno vsebujejo vsebino območja brez šifriranja. Kdor lahko odpre te datoteke, lahko brez gesla prebere besedilo, ki ste ga pravkar zaščitili."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Število datotek: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Število datotek varnostnih kopij: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Mapa: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "V njih so tudi starejše različice drugih vozlišč. Izbrisanih datotek ni mogoče vrniti."
+msgid "The backups also have older versions of the other nodes."
+msgstr "V njih so tudi starejše različice drugih vozlišč."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Izbrisanih datotek ni mogoče vrniti."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

@@ -449,23 +449,25 @@ msgstr "Qujattyń rezervtik kóshirmelerinde bul mazmun áli de shıfrlanbaǵan.
 msgid "Delete the Backups without Encryption?"
 msgstr "Shıfrlanbaǵan rezervtik kóshirmelerdi joıý kerek pe?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Qujat saqtaldy, onyń qorǵalǵan aımaǵy tekserildi. Qujattyń myna rezervtik kóshirmelerinde aımaqtyń mazmuny áli de shıfrlanbaǵan:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Qujat saqtaldy, onyń qorǵalǵan aımaǵy tekserildi."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Alaıda qujattyń myna rezervtik kóshirmelerinde aımaqtyń mazmuny áli de shıfrlanbaǵan. Bul faıldardy asha alatyn kez kelgen adam siz jańa ǵana qorǵaǵan mátindi qupıasózsiz oqı alady."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Faıldar sany: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Rezervtik faıldar sany: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Qalta: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Olarda basqa tarmaqtardyń eski nusqalary da bar. Joıylǵan faıldardy qaıtarý múmkin emes."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Olarda basqa tarmaqtardyń eski nusqalary da bar."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Joıylǵan faıldardy qaıtarý múmkin emes."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

@@ -426,23 +426,25 @@ msgstr "Փաստաթղթի պահուստային նիշքերում այս բո
 msgid "Delete the Backups without Encryption?"
 msgstr "Ջնջե՞լ առանց գաղտնագրման պահուստային նիշքերը։"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Փաստաթուղթը պահպանված է, և նրա պաշտպանված տիրույթը ստուգված է։ Փաստաթղթի այս պահուստային նիշքերում տիրույթի բովանդակությունը դեռ կա առանց գաղտնագրման."
+msgid "The document is saved, and its protected area was checked."
+msgstr "Փաստաթուղթը պահպանված է, և նրա պաշտպանված տիրույթը ստուգված է։"
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Սակայն փաստաթղթի այս պահուստային նիշքերում տիրույթի բովանդակությունը դեռ կա առանց գաղտնագրման։ Ով կարող է բացել այս նիշքերը, կարող է առանց գաղտնաբառի կարդալ տեքստը, որը դուք հենց նոր պաշտպանեցիք։"
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Նիշքերի քանակը՝ %s"
+msgid "Number of Backup Files: %s"
+msgstr "Պահուստային նիշքերի քանակը՝ %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Պանակ՝ %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Դրանցում կան նաև մյուս ճյուղերի ավելի հին տարբերակները։ Ջնջված նիշքերը հնարավոր չէ վերականգնել։"
+msgid "The backups also have older versions of the other nodes."
+msgstr "Դրանցում կան նաև մյուս ճյուղերի ավելի հին տարբերակները։"
+
+msgid "Deleted files cannot be brought back."
+msgstr "Ջնջված նիշքերը հնարավոր չէ վերականգնել։"
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

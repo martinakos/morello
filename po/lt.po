@@ -426,23 +426,25 @@ msgstr "Dokumento atsarginėse kopijose šis turinys vis dar yra nešifruotas. P
 msgid "Delete the Backups without Encryption?"
 msgstr "Ištrinti nešifruotas atsargines kopijas?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Dokumentas įrašytas, o jo apsaugota sritis patikrinta. Šiose dokumento atsarginėse kopijose srities turinys vis dar yra nešifruotas:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Dokumentas įrašytas, o jo apsaugota sritis patikrinta."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Tačiau šiose dokumento atsarginėse kopijose srities turinys vis dar yra nešifruotas. Kiekvienas, kas gali atverti šiuos failus, gali be slaptažodžio perskaityti tekstą, kurį ką tik apsaugojote."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Failų skaičius: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Atsarginių kopijų failų skaičius: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Aplankas: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Jose yra ir senesnės kitų užrašų versijos. Ištrintų failų negalima sugrąžinti."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Jose yra ir senesnės kitų užrašų versijos."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Ištrintų failų negalima sugrąžinti."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

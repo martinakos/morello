@@ -425,23 +425,25 @@ msgstr "Dokumentets säkerhetskopior har fortfarande det här innehållet utan k
 msgid "Delete the Backups without Encryption?"
 msgstr "Ta bort säkerhetskopiorna utan kryptering?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Dokumentet är sparat och dess skyddade område har kontrollerats. De här säkerhetskopiorna av dokumentet har fortfarande områdets innehåll utan kryptering:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Dokumentet är sparat och dess skyddade område har kontrollerats."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Men de här säkerhetskopiorna av dokumentet har fortfarande områdets innehåll utan kryptering. Alla som kan öppna de här filerna kan läsa texten som du just har skyddat, utan lösenordet."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Antal filer: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Antal säkerhetskopior: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Mapp: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "De har också äldre versioner av de andra posterna. Borttagna filer kan inte hämtas tillbaka."
+msgid "The backups also have older versions of the other nodes."
+msgstr "De har också äldre versioner av de andra posterna."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Borttagna filer kan inte hämtas tillbaka."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

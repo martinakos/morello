@@ -426,23 +426,25 @@ msgstr "De back-ups van het document hebben deze inhoud nog zonder versleuteling
 msgid "Delete the Backups without Encryption?"
 msgstr "De back-ups zonder versleuteling verwijderen?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Het document is opgeslagen en het beveiligde gebied is gecontroleerd. Deze back-ups van het document hebben de inhoud van het gebied nog zonder versleuteling:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Het document is opgeslagen en het beveiligde gebied is gecontroleerd."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Maar deze back-ups van het document hebben de inhoud van het gebied nog zonder versleuteling. Iedereen die deze bestanden kan openen, kan de tekst die u net hebt beveiligd zonder het wachtwoord lezen."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Aantal bestanden: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Aantal back-upbestanden: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Map: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Ze hebben ook oudere versies van de andere knopen. Verwijderde bestanden kunnen niet worden teruggehaald."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Ze hebben ook oudere versies van de andere knopen."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Verwijderde bestanden kunnen niet worden teruggehaald."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

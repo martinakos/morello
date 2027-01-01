@@ -416,13 +416,15 @@ void CtMainWin::offer_to_delete_backups()
     auto [plain, unknown] = f_find();
     _uCtProtectedAreas->forget_new_saved_areas(); // asked once
     if (not plain.empty()) {
-        CtString message = CtString{_("Delete the Backups without Encryption?")} + "\n\n" +
-                           _("The document is saved, and its protected area was checked. These backups of the document still have the content of the area without encryption:") + "\n\n" +
-                           str::format(_("Number of Files: %s"), plain.size()) + "\n";
+        CtString message = CtString{_("The document is saved, and its protected area was checked.")} + "\n\n" +
+                           _("However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password.") + "\n\n" +
+                           str::format(_("Number of Backup Files: %s"), plain.size()) + "\n";
         std::set<std::string> folders;
         for (const fs::path& filepath : plain) folders.insert(fs::to_show(filepath.parent_path()));
         for (const std::string& folder : folders) message += CtString{str::format(_("Folder: %s"), folder)} + "\n";
-        message += CtString{"\n"} + _("They also have older versions of the other nodes. Deleted files cannot be brought back.");
+        message += CtString{"\n"} + _("The backups also have older versions of the other nodes.") + "\n\n\n" +
+                   _("Delete the Backups without Encryption?") + "\n\n" +
+                   _("Deleted files cannot be brought back.");
         if (not CtDialogs::question_dialog(message, *this, true/*isNoDefault*/)) return;
         // an autosave meanwhile has given the files other names
         std::tie(plain, unknown) = f_find();

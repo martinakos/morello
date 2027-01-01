@@ -426,23 +426,25 @@ msgstr "Asiakirjan varmuuskopioissa on yhä tämä sisältö salaamattomana. Seu
 msgid "Delete the Backups without Encryption?"
 msgstr "Poistetaanko salaamattomat varmuuskopiot?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Asiakirja on tallennettu, ja sen suojattu alue tarkistettiin. Näissä asiakirjan varmuuskopioissa on yhä alueen sisältö salaamattomana:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Asiakirja on tallennettu, ja sen suojattu alue tarkistettiin."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Näissä asiakirjan varmuuskopioissa on yhä alueen sisältö salaamattomana. Kuka tahansa, joka voi avata nämä tiedostot, voi lukea juuri suojaamasi tekstin ilman salasanaa."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Tiedostojen määrä: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Varmuuskopiotiedostojen määrä: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Kansio: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Niissä on myös muiden solmujen vanhempia versioita. Poistettuja tiedostoja ei voi palauttaa."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Niissä on myös muiden solmujen vanhempia versioita."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Poistettuja tiedostoja ei voi palauttaa."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

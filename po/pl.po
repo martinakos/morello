@@ -425,23 +425,25 @@ msgstr "Kopie zapasowe dokumentu nadal zawierają tę treść bez szyfrowania. P
 msgid "Delete the Backups without Encryption?"
 msgstr "Usunąć kopie zapasowe bez szyfrowania?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Dokument jest zapisany, a jego chroniony obszar został sprawdzony. Te kopie zapasowe dokumentu nadal zawierają treść obszaru bez szyfrowania:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Dokument jest zapisany, a jego chroniony obszar został sprawdzony."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Jednak te kopie zapasowe dokumentu nadal zawierają treść obszaru bez szyfrowania. Każdy, kto może otworzyć te pliki, może bez hasła przeczytać tekst, który właśnie został zabezpieczony."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Liczba plików: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Liczba plików kopii zapasowych: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Folder: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Są w nich także starsze wersje innych gałęzi. Usuniętych plików nie można przywrócić."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Są w nich także starsze wersje innych gałęzi."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Usuniętych plików nie można przywrócić."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

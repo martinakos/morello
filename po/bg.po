@@ -426,23 +426,25 @@ msgstr "Архивите на документа все още съдържат 
 msgid "Delete the Backups without Encryption?"
 msgstr "Изтриване на архивите без шифроване?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Документът е запазен и защитената му област е проверена. Тези архиви на документа все още съдържат съдържанието на областта без шифроване:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Документът е запазен и защитената му област е проверена."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Но тези архиви на документа все още съдържат съдържанието на областта без шифроване. Всеки, който може да отвори тези файлове, може да прочете текста, който току-що защитихте, без паролата."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Брой файлове: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Брой архивни файлове: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Папка: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "В тях има и по-стари версии на другите клонове. Изтритите файлове не могат да бъдат върнати."
+msgid "The backups also have older versions of the other nodes."
+msgstr "В тях има и по-стари версии на другите клонове."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Изтритите файлове не могат да бъдат върнати."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "

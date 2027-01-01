@@ -431,23 +431,25 @@ msgstr "Copiile de rezervă ale documentului au încă acest conținut necriptat
 msgid "Delete the Backups without Encryption?"
 msgstr "Ștergeți copiile de rezervă necriptate?"
 
-msgid ""
-"The document is saved, and its protected area was checked. These backups of "
-"the document still have the content of the area without encryption:"
-msgstr "Documentul este salvat, iar zona lui protejată a fost verificată. Aceste copii de rezervă ale documentului au încă conținutul zonei necriptat:"
+msgid "The document is saved, and its protected area was checked."
+msgstr "Documentul este salvat, iar zona lui protejată a fost verificată."
+
+msgid "However, the backups of the document still have the content of the area without encryption. Anyone who can open the files can read the text that you have just protected, without the password."
+msgstr "Totuși, aceste copii de rezervă ale documentului au încă conținutul zonei necriptat. Oricine poate deschide aceste fișiere poate citi, fără parolă, textul pe care tocmai l-ați protejat."
 
 #, c-format
-msgid "Number of Files: %s"
-msgstr "Număr de fișiere: %s"
+msgid "Number of Backup Files: %s"
+msgstr "Număr de fișiere de rezervă: %s"
 
 #, c-format
 msgid "Folder: %s"
 msgstr "Dosar: %s"
 
-msgid ""
-"They also have older versions of the other nodes. Deleted files cannot be "
-"brought back."
-msgstr "Ele au și versiuni mai vechi ale celorlalte noduri. Fișierele șterse nu pot fi aduse înapoi."
+msgid "The backups also have older versions of the other nodes."
+msgstr "Ele au și versiuni mai vechi ale celorlalte noduri."
+
+msgid "Deleted files cannot be brought back."
+msgstr "Fișierele șterse nu pot fi aduse înapoi."
 
 msgid ""
 "These backups could not be read or deleted. They can have the content of the "
