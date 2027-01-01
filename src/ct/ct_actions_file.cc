@@ -107,7 +107,7 @@ void CtActions::preferences_export()
 
 void CtActions::_file_save(const bool need_vacuum)
 {
-    if (not _is_tree_not_empty_or_error()) return;
+    if (not _is_there_document_or_error()) return;
     if (_pCtMainWin->get_ct_storage()->get_file_path().empty()) file_save_as();
     else (void)_pCtMainWin->file_save(need_vacuum);
 }
@@ -146,7 +146,7 @@ std::string CtActions::_ask_new_document_path(const fs::path& proposed_name)
 
 void CtActions::file_save_as()
 {
-    if (not _is_tree_not_empty_or_error()) return;
+    if (not _is_there_document_or_error()) return;
     const fs::path currDocFilepath = _pCtMainWin->get_ct_storage()->get_file_path();
     const std::string filepath = _ask_new_document_path(currDocFilepath.empty() ? fs::path{} : fs::path{currDocFilepath.filename().stem() + ".ctbx"});
     if (not filepath.empty()) (void)_pCtMainWin->file_save_as(filepath);

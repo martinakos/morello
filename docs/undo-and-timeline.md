@@ -57,7 +57,7 @@ Click one of the actions of an unfolded entry. An action with several steps, suc
 
 ![A replay of the last box being added to a drawing](images/timeline-replay.gif)
 
-The replay also stops as soon as you press a key, click somewhere or use a command, so you can go on working at once.
+You can scroll the page during a replay, or change its zoom with `Ctrl` and the mouse wheel. The replay stops as soon as you press a key, click somewhere else than on a scroll bar, or use a command, so you can go on working at once.
 
 ### Settings
 

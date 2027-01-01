@@ -354,6 +354,14 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& er
             }
         };
         f_children_from_db(0, CtTreeIter{});
+        if (seen_ids.empty()) {
+            // An empty document has no pages either. With pages it has lost its tree, and a save would lose them
+            CHECKED_STMT(stmt, "SELECT count(*) FROM node");
+            if (SQLITE_ROW != sqlite3_step(stmt) or stmt.integer(0) > 0) {
+                ctlog::error("{}: {} pages, and no tree", file_path.string(), stmt.integer(0));
+                throw std::runtime_error(str::format(_("The database file %s is corrupt, see log for more details."), file_path.string()));
+            }
+        }
 
         // the encrypted areas: every one of them starts locked. Not during a dry
         // run: the integrity check re-parses the saved file and must not touch
@@ -463,6 +471,8 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             // They may have rows from before they were protected. After the writes, that take out the nodes that left the area
             for (const int64_t node_id : onlyInBlob) _remove_db_node_with_children(node_id);
             for (const int64_t removedNodeId : areas.area_ids_to_remove()) remove_protected_area(removedNodeId);
+            // Pages that had no place in the tree: with them the empty document would look like one that has lost its tree
+            if (ct_tree_store.empty()) _exec_no_callback("DELETE FROM node");
         }
         for (const CtProtectedAreaRecord* const pRecord : areaRecords) write_protected_area(*pRecord);
         const bool has_areas = is_new_file ? not areaRecords.empty() : areas.has_any();
@@ -1128,7 +1138,10 @@ std::list<CtStorageSqlite::ChildRow> CtStorageSqlite::_get_children_from_db(cons
                                      : "SELECT node_id, 0, sequence FROM children WHERE father_id=? ORDER BY sequence ASC");
     std::list<ChildRow> node_children;
     stmt.bind(1, father_id);
-    while (SQLITE_ROW == sqlite3_step(stmt)) node_children.push_back(ChildRow{stmt.integer(0), stmt.integer(1), stmt.integer(2)});
+    int result;
+    while (SQLITE_ROW == (result = sqlite3_step(stmt))) node_children.push_back(ChildRow{stmt.integer(0), stmt.integer(1), stmt.integer(2)});
+    // the nodes that could not be read are not missing nodes
+    if (SQLITE_DONE != result) throw std::runtime_error(ERR_SQLITE_STEP + sqlite3_errmsg(_pDb));
     return node_children;
 }
 

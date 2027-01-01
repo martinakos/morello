@@ -29,6 +29,8 @@
 #include "ct_text_commands.h"
 #include "ct_timeline_panel.h"
 #include "ct_timeline_storage.h"
+#include <QFileDialog>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -1054,4 +1056,316 @@ TEST_F(UnreadablePageTest, IsNotCopied)
     EXPECT_EQ("page ", children_of(_pWin, "parent")) << "a copy without the text";
     set_readable(true);
     EXPECT_NE(0, actions()->node_duplicate_cli(_pageId, nullptr));
+}
+
+// ---- A document without nodes
+
+class EmptyDocumentTest : public DamagedDocumentTest
+{
+protected:
+    CtCommandBridge* bridge() { return _pWin->get_command_bridge(); }
+    CtActions* actions() { return _pWin->get_ct_actions(); }
+    bool is_marked(CtMainWin* pWin) { return pWin->get_file_save_needed() and pWin->windowTitle().startsWith("*"); }
+    bool is_empty_document(const fs::path& filepath) {
+        return "0|" == query(filepath, "SELECT count(*) FROM node") and "0|" == query(filepath, "SELECT count(*) FROM children");
+    }
+    // Returns the number of steps
+    int delete_all() {
+        int num{0};
+        for (; not _pWin->get_tree_store().empty(); ++num) {
+            bridge()->pushNodeCommand(actions()->node_delete_build_command(_pWin->get_tree_store().get_iter_first()));
+        }
+        QApplication::processEvents();
+        return num;
+    }
+    void empty_the_file() {
+        (void)delete_all();
+        actions()->file_save();
+        ASSERT_TRUE(is_empty_document(_path));
+    }
+    // Answers the windows: saves, with this path when one is asked for. Gives what was shown
+    std::string with_answers(const std::function<void()>& f, const fs::path& filepath = {}) {
+        std::string seen;
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                QAbstractButton* const pSave = pBox->button(QMessageBox::Save);
+                seen += pSave ? "question " : "message ";
+                (pSave ? pSave : pBox->buttons().at(0))->click();
+            }
+            else if (auto pFiles = qobject_cast<QFileDialog*>(pModal)) {
+                seen += "file ";
+                if (filepath.empty()) { pFiles->reject(); return; }
+                pFiles->findChild<QLineEdit*>()->setText(QString::fromStdString(filepath.string()));
+                static_cast<QDialog*>(pFiles)->accept();
+            }
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        f();
+        CtDialogs::set_no_gui(true);
+        return seen;
+    }
+    std::string nodes_of(CtMainWin* pWin) {
+        std::string ret;
+        pWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
+            ret += std::to_string(treeIter.get_node_id()) + "<" + std::to_string(treeIter.parent() ? treeIter.parent().get_node_id() : 0) + " " +
+                   treeIter.get_node_text_buffer()->get_text().raw() + "\n";
+            return false; /* continue */
+        });
+        return ret;
+    }
+    std::string nodes_in_file() {
+        CtMainWin* const pOther = open_document(_path);
+        const std::string ret = nodes_of(pOther);
+        close_window(pOther);
+        return ret;
+    }
+};
+
+TEST_F(EmptyDocumentTest, SaveAndOpen)
+{
+    (void)delete_all();
+    EXPECT_TRUE(is_marked(_pWin));
+    EXPECT_EQ("", with_answers([this]() { actions()->file_save(); }));
+    EXPECT_FALSE(is_marked(_pWin));
+    EXPECT_TRUE(is_empty_document(_path));
+
+    reopen(_path);
+    EXPECT_EQ(_path, _pWin->get_ct_storage()->get_file_path());
+    EXPECT_TRUE(_pWin->get_tree_store().empty());
+    EXPECT_FALSE(_pWin->curr_tree_iter());
+    EXPECT_FALSE(is_marked(_pWin));
+    (void)actions()->node_child_exist_or_create(CtTreeIter{}, "new");
+    type("new", "words");
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("1<0 words\n", nodes_in_file());
+}
+
+TEST_F(EmptyDocumentTest, UndoAfterTheSave)
+{
+    const std::string before = nodes_of(_pWin);
+    ASSERT_NE(std::string::npos, before.find("first "));
+    const int num = delete_all();
+    actions()->file_save();
+    ASSERT_FALSE(is_marked(_pWin));
+    bridge()->undo(num);
+    EXPECT_EQ(before, nodes_of(_pWin));
+    EXPECT_TRUE(is_marked(_pWin));
+    actions()->file_save();
+    EXPECT_EQ(before, nodes_in_file());
+    bridge()->redo(num);
+    EXPECT_TRUE(is_marked(_pWin));
+    actions()->file_save();
+    EXPECT_EQ("", nodes_in_file());
+}
+
+TEST_F(EmptyDocumentTest, UndoAfterTheSaveWithAProtectedArea)
+{
+    protect("d");
+    const std::string before = nodes_of(_pWin);
+    const int64_t areaId = node("d").get_node_id();
+    ASSERT_TRUE(_pWin->file_save(false));
+    const int num = delete_all();
+    actions()->file_save();
+    ASSERT_TRUE(is_empty_document(_path));
+    EXPECT_EQ("0|", query(_path, "SELECT count(*) FROM protected_area"));
+    bridge()->undo(num);
+    actions()->file_save();
+    reopen(_path);
+    ASSERT_TRUE(_pWin->get_protected_areas().is_locked(areaId));
+    CtString error;
+    ASSERT_TRUE(_pWin->get_protected_areas().unlock(areaId, "swordfish", error)) << error.raw();
+    EXPECT_EQ(before, nodes_of(_pWin));
+}
+
+TEST_F(EmptyDocumentTest, SaveAs)
+{
+    const fs::path other = _folder / "other.ctbx";
+    const std::string before = nodes_in_file();
+    (void)delete_all();
+    EXPECT_EQ("file ", with_answers([this]() { actions()->file_save_as(); }, other));
+    EXPECT_EQ(other, _pWin->get_ct_storage()->get_file_path());
+    EXPECT_FALSE(is_marked(_pWin));
+    ASSERT_TRUE(fs::is_regular_file(other));
+    EXPECT_TRUE(is_empty_document(other));
+    EXPECT_EQ(before, nodes_in_file()) << "the document of before";
+}
+
+// A new document, as it is and after a node that was taken back
+TEST_F(EmptyDocumentTest, NewDocument)
+{
+    const fs::path other = _folder / "other.ctbx", third = _folder / "third.ctbx";
+    CtMainWin* pNew = new_window();
+    EXPECT_EQ("file ", with_answers([&]() { pNew->get_ct_actions()->file_save_as(); }, other));
+    EXPECT_EQ(other, pNew->get_ct_storage()->get_file_path());
+    close_window(pNew);
+
+    pNew = new_window();
+    (void)pNew->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, "new");
+    pNew->get_command_bridge()->undo(1);
+    ASSERT_TRUE(pNew->get_tree_store().empty());
+    pNew->file_autosave_due(); // it has no name to save with
+    EXPECT_TRUE(is_marked(pNew));
+    bool canClose{false};
+    EXPECT_EQ("question file ", with_answers([&]() { canClose = pNew->file_save_ask_user(); }, third));
+    EXPECT_TRUE(canClose);
+    close_window(pNew);
+    for (const fs::path& filepath : {other, third}) {
+        ASSERT_TRUE(fs::is_regular_file(filepath));
+        EXPECT_TRUE(is_empty_document(filepath));
+        EXPECT_TRUE(opens(filepath));
+    }
+}
+
+TEST_F(EmptyDocumentTest, QuestionWhenTheWindowCloses)
+{
+    (void)delete_all();
+    bool canClose{false};
+    EXPECT_EQ("question ", with_answers([&]() { canClose = _pWin->file_save_ask_user(); }));
+    EXPECT_TRUE(canClose);
+    EXPECT_TRUE(is_empty_document(_path));
+}
+
+TEST_F(EmptyDocumentTest, Autosave)
+{
+    (void)delete_all();
+    _pWin->file_autosave_due();
+    EXPECT_FALSE(is_marked(_pWin));
+    EXPECT_TRUE(is_empty_document(_path));
+}
+
+TEST_F(EmptyDocumentTest, Backups)
+{
+    _pConfig->backupCopy = true;
+    std::string backup;
+    CtStorageControl::get_first_backup_file_or_dir(backup, _path.string(), _pConfig);
+    const std::string before = nodes_of(_pWin);
+    empty_the_file();
+    reopen(_path); // the backup is in its place once the document is closed
+    ASSERT_TRUE(fs::is_regular_file(backup));
+    EXPECT_NE(std::string::npos, query(backup, ALL_ROWS).find("first ")) << "the nodes of before the deletion";
+
+    (void)actions()->node_child_exist_or_create(CtTreeIter{}, "new");
+    ASSERT_TRUE(_pWin->file_save(false));
+    reopen(_path);
+    EXPECT_TRUE(is_empty_document(backup)) << "the copy of the empty document";
+    std::ofstream{_path.string(), std::ios::binary | std::ios::trunc} << "damaged document";
+    EXPECT_TRUE(open_from_backup(_path));
+    EXPECT_TRUE(is_empty_document(_path));
+}
+
+TEST_F(EmptyDocumentTest, Timeline)
+{
+    _pConfig->timelineEnabled = true;
+    reopen(_path);
+    save_typed("b", "ocelot");
+    const int num = delete_all();
+    actions()->file_save();
+    const std::string entries = timeline_in_file();
+    EXPECT_NE(std::string::npos, entries.find("ocelot"));
+    EXPECT_EQ(entries, timeline_in_panel());
+    bridge()->undo(num);
+    actions()->file_save();
+    EXPECT_EQ(timeline_in_panel(), timeline_in_file());
+    bridge()->redo(num);
+    actions()->file_save();
+    const std::string last = timeline_in_panel();
+    reopen(_path);
+    EXPECT_TRUE(_pWin->get_tree_store().empty());
+    EXPECT_EQ(last, timeline_in_panel());
+}
+
+TEST_F(EmptyDocumentTest, CommandLineAndRecentDocuments)
+{
+    empty_the_file();
+    ASSERT_TRUE(_pWin->file_open(UT::testCtbDocPath, "", ""));
+    _pWin->open_recent_document(_path.string());
+    EXPECT_EQ(_path, _pWin->get_ct_storage()->get_file_path());
+    EXPECT_TRUE(_pWin->get_tree_store().empty());
+    // the place in it is known now
+    ASSERT_TRUE(_pWin->file_open(UT::testCtbDocPath, "", ""));
+    _pWin->open_recent_document(_path.string());
+    EXPECT_EQ(_path, _pWin->get_ct_storage()->get_file_path());
+    ASSERT_TRUE(_pWin->file_open(UT::testCtbDocPath, "", ""));
+
+    const QString folder = QString::fromStdString(_folder.string());
+    EXPECT_EQ(0, _app.run_command_line({{"saved.ctbx"}, folder}).status);
+    CtMainWin* const pOpened = _app.get_window_by_path(_path.string());
+    ASSERT_TRUE(pOpened);
+    EXPECT_TRUE(pOpened->get_tree_store().empty());
+    EXPECT_FALSE(is_marked(pOpened));
+    QApplication::processEvents();
+    EXPECT_TRUE(pOpened->close());
+    QApplication::processEvents();
+
+    for (const char* option : {"--export_to_txt_dir", "--export_to_html_dir", "--export_to_pdf_dir"}) {
+        const CtCliReply reply = _app.run_command_line({{option, "exported", "saved.ctbx"}, folder});
+        EXPECT_EQ(0, reply.status) << option << " " << reply.err;
+    }
+    EXPECT_TRUE(is_empty_document(_path));
+}
+
+// Nothing is open then, and the file must not be replaced by an empty one
+class NotAnEmptyDocumentTest : public EmptyDocumentTest, public ::testing::WithParamInterface<const char*> {};
+INSTANTIATE_TEST_SUITE_P(Saving, NotAnEmptyDocumentTest, ::testing::Values("0 bytes", "half", "no tables", "lost tree", "no node table"));
+
+TEST_P(NotAnEmptyDocumentTest, IsDamaged)
+{
+    const std::string kind = GetParam();
+    const fs::path damaged = _folder / "damaged.ctbx";
+    ASSERT_TRUE(fs::copy_file(_path, damaged));
+    if ("0 bytes" == kind) std::filesystem::resize_file(damaged.string(), 0);
+    else if ("half" == kind) std::filesystem::resize_file(damaged.string(), std::filesystem::file_size(damaged.string()) / 2);
+    else if ("no tables" == kind) {
+        std::filesystem::resize_file(damaged.string(), 0);
+        (void)query(damaged, "CREATE TABLE other (id)");
+    }
+    else if ("lost tree" == kind) (void)query(damaged, "DELETE FROM children");
+    else (void)query(damaged, "DELETE FROM children; DROP TABLE node");
+    const std::string content = fs::file_get_contents(damaged.string());
+
+    CtMainWin* const pOther = new_window();
+    EXPECT_FALSE(pOther->file_open(damaged, "", ""));
+    EXPECT_FALSE(is_marked(pOther));
+    pOther->file_autosave_due();
+    EXPECT_FALSE(pOther->file_save(true/*need_vacuum*/));
+    for (const bool as : {false, true}) {
+        EXPECT_EQ("message ", with_answers([&]() { as ? pOther->get_ct_actions()->file_save_as() : pOther->get_ct_actions()->file_save(); }, damaged));
+    }
+    EXPECT_EQ(content, fs::file_get_contents(damaged.string()));
+
+    // what is made now is a new document
+    (void)pOther->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, "new");
+    EXPECT_EQ("file ", with_answers([&]() { pOther->get_ct_actions()->file_save_as(); }, _folder / "new.ctbx"));
+    EXPECT_TRUE(fs::is_regular_file(_folder / "new.ctbx"));
+    close_window(pOther);
+}
+
+// Another program puts a damaged file in the place of the document that is open
+TEST_F(EmptyDocumentTest, DamagedFileInThePlaceOfTheOpenOne)
+{
+    std::ofstream{_path.string(), std::ios::binary | std::ios::trunc} << "damaged document";
+    EXPECT_FALSE(_pWin->file_open(_path, "", "", true/*is_reload*/));
+    ASSERT_TRUE(_pWin->get_tree_store().empty());
+    _pWin->file_autosave_due();
+    EXPECT_FALSE(_pWin->file_save(true/*need_vacuum*/));
+    EXPECT_EQ("message ", with_answers([this]() { actions()->file_save_as(); }, _path));
+    EXPECT_EQ("damaged document", fs::file_get_contents(_path.string()));
+    // a good one after it
+    reopen(UT::testCtbDocPath);
+    ASSERT_TRUE(_pWin->file_save_as(_folder / "other.ctbx"));
+    (void)delete_all();
+    actions()->file_save();
+    EXPECT_TRUE(is_empty_document(_folder / "other.ctbx"));
+}
+
+// A page that has lost its place in the tree does not make the empty document a damaged one
+TEST_F(EmptyDocumentTest, PageWithoutAPlace)
+{
+    (void)query(_path, "INSERT INTO node (node_id, name, txt, syntax) VALUES(5000, 'lost', 'lost', 'plain-text')");
+    reopen(_path);
+    empty_the_file();
+    EXPECT_TRUE(opens(_path));
 }

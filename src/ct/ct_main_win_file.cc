@@ -109,6 +109,12 @@ bool CtMainWin::get_file_save_needed() const
     return pBuffer and pBuffer->get_modified();
 }
 
+// An empty tree is a document, unless it is what a document that could not be opened has left
+bool CtMainWin::has_document() const
+{
+    return not _hasOpenFailed or not _uCtTreestore->empty() or get_file_save_needed();
+}
+
 bool CtMainWin::file_open(const fs::path& filepath,
                           const std::string& node_to_focus,
                           const std::string& anchor_to_focus,
@@ -131,6 +137,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
 
     _ensure_curr_doc_in_recent_docs();
     reset(); // before load_from, that fills the tree
+    _hasOpenFailed = true; // until it is loaded
 
     CtString error_or_warning;
     std::unique_ptr<CtStorageControl> uNewStorage;
@@ -178,6 +185,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
         }
     }
     _uCtStorage = std::move(uNewStorage);
+    _hasOpenFailed = false;
 
     // The nodes are known to the undo before one of them is shown
     _uCommandBridge->initializeFromExistingDocument();
@@ -291,7 +299,7 @@ bool CtMainWin::file_save(const bool need_vacuum)
     const fs::path filePath = _uCtStorage->get_file_path();
     if (filePath.empty()) return false;
     if (not get_file_save_needed() and not _backgroundSaveNeeded and not need_vacuum) return false;
-    if (_uCtTreestore->empty()) return false;
+    if (not has_document()) return false;
     if (fs::exists(filePath) and not QFileInfo{QString::fromStdString(filePath.string())}.isWritable()) {
         CtDialogs::error_dialog(str::format(_("Cannot Save: \"%s\" is Read-Only"), fs::to_show(filePath)), *this);
         return false;

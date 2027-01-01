@@ -37,6 +37,7 @@
 #include "ct_timeline_panel.h"
 #include "ct_timeline_storage.h"
 #include <sqlite3.h>
+#include <QComboBox>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollBar>
@@ -2404,6 +2405,12 @@ protected:
         _pWin->get_ct_menu().find_action(command)->pAction->trigger();
         drainEvents();
     }
+    static void turn_wheel(QWidget* pWidget, const int delta, const Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        const QPointF pos = pWidget->rect().center();
+        QWheelEvent wheel{pos, pWidget->mapToGlobal(pos), QPoint{}, QPoint{0, delta}, Qt::NoButton, modifiers, Qt::NoScrollPhase, false};
+        QApplication::sendEvent(pWidget, &wheel);
+        drainEvents();
+    }
     void wait_for_the_end() { EXPECT_TRUE(QTest::qWaitFor([&]() { return not panel()->isReplaying(); }, 10000)); }
     CtMainWin*  _pWin{nullptr};
     std::string _now;
@@ -2548,4 +2555,190 @@ TEST_F(TimelineInterruptedReplayTest, DeletedNode)
     _pWin->get_command_bridge()->undo(1);
     ASSERT_TRUE(node());
     EXPECT_EQ(_now, text());
+}
+
+// ---- Scrolling during a replay
+
+class TimelineScrolledReplayTest : public TimelineInterruptedReplayTest
+{
+protected:
+    void SetUp() override {
+        TimelineInterruptedReplayTest::SetUp();
+        std::string lines;
+        for (int i = 0; i < 200; ++i) lines += "line " + std::to_string(i) + "\n";
+        lines += std::string(500, 'w');
+        const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+        (void)pBuffer->insert(pBuffer->begin(), lines);
+        _pWin->get_command_bridge()->endTextEditSession();
+        _pWin->get_command_bridge()->beginTextEditSession(1);
+        pBuffer->place_cursor(pBuffer->begin());
+        add_text(_pWin, "typed last ");
+        _now = text();
+        _pWin->text_scroll_to(0);
+        _cycles = _pWin->get_ct_config()->timelineReplayCycles;
+        _pWin->get_ct_config()->timelineReplayCycles = 3;
+        panel()->activate_row(timeline_action_index(panel(), 0));
+        drainEvents();
+        ASSERT_TRUE(panel()->isReplaying());
+        ASSERT_NE(_now, text());
+    }
+    void TearDown() override {
+        _pWin->get_ct_config()->timelineReplayCycles = _cycles;
+        TimelineInterruptedReplayTest::TearDown();
+    }
+    QScrollBar* bar() { return _pWin->get_text_view().verticalScrollBar(); }
+    // The page stays where the user has put it, until the end of the replay and after it
+    void expect_goes_on_here(const char* how) {
+        EXPECT_TRUE(panel()->isReplaying()) << how;
+        const int pos = bar()->value();
+        EXPECT_GT(pos, 100) << how;
+        std::set<std::string> texts;
+        while (panel()->isReplaying()) {
+            QTest::qWait(20);
+            texts.insert(text());
+            ASSERT_NEAR(pos, bar()->value(), 30) << how;
+        }
+        EXPECT_EQ(2u, texts.size()) << "the states of the replay";
+        EXPECT_EQ(_now, text());
+        EXPECT_NEAR(pos, bar()->value(), 30) << how;
+        // and the page can be used as before
+        _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->begin());
+        GuiEventSimulator::simulate_text_typed(&_pWin->get_text_view(), "after");
+        EXPECT_EQ("after" + _now, text());
+    }
+    int _cycles{0};
+};
+
+TEST_F(TimelineScrolledReplayTest, Wheel)
+{
+    for (int i = 0; i < 5; ++i) turn_wheel(_pWin->get_text_view().viewport(), -240);
+    expect_goes_on_here("wheel");
+}
+
+// A touchpad sends the pixels
+TEST_F(TimelineScrolledReplayTest, Touchpad)
+{
+    QWidget* const pViewport = _pWin->get_text_view().viewport();
+    for (int i = 0; i < 20; ++i) {
+        QWheelEvent wheel{QPointF{50, 50}, pViewport->mapToGlobal(QPointF{50, 50}), QPoint{0, -30}, QPoint{0, -60}, Qt::NoButton, Qt::NoModifier,
+                          0 == i ? Qt::ScrollBegin : Qt::ScrollUpdate, false};
+        QApplication::sendEvent(pViewport, &wheel);
+    }
+    drainEvents();
+    expect_goes_on_here("touchpad");
+}
+
+TEST_F(TimelineScrolledReplayTest, ClickOnTheScrollBar)
+{
+    QTest::mouseClick(bar(), Qt::LeftButton, Qt::NoModifier, QPoint{bar()->width() / 2, bar()->height() / 2});
+    expect_goes_on_here("click");
+}
+
+// The states change while the button is down
+TEST_F(TimelineScrolledReplayTest, DragOfTheScrollBar)
+{
+    const int x = bar()->width() / 2;
+    QTest::mousePress(bar(), Qt::LeftButton, Qt::NoModifier, QPoint{x, 60});
+    int last = bar()->value();
+    const std::string shown = text();
+    for (int y = 70; y <= 260; y += 10) {
+        QMouseEvent move{QEvent::MouseMove, QPointF{QPoint{x, y}}, QPointF{bar()->mapToGlobal(QPoint{x, y})}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(bar(), &move);
+        EXPECT_GT(bar()->value(), last) << y;
+        last = bar()->value();
+        QTest::qWait(50);
+    }
+    EXPECT_NE(shown, text());
+    QTest::mouseRelease(bar(), Qt::LeftButton, Qt::NoModifier, QPoint{x, 260});
+    expect_goes_on_here("drag");
+}
+
+// The wheel with Ctrl changes the size of the text on the screen, and nothing of the page
+TEST_F(TimelineScrolledReplayTest, Zoom)
+{
+    CtConfig* const pConfig = _pWin->get_ct_config();
+    const std::string font = pConfig->rtFont;
+    turn_wheel(_pWin->get_text_view().viewport(), -240);
+    turn_wheel(_pWin->get_text_view().viewport(), -240);
+    turn_wheel(_pWin->get_text_view().viewport(), 120, Qt::ControlModifier);
+    EXPECT_NE(font, pConfig->rtFont);
+    expect_goes_on_here("zoom");
+    turn_wheel(_pWin->get_text_view().viewport(), -120, Qt::ControlModifier);
+    EXPECT_EQ(font, pConfig->rtFont);
+}
+
+// A page with long lines
+TEST_F(TimelineScrolledReplayTest, ToTheSide)
+{
+    CtTreeIter treeIter = node();
+    treeIter.set_node_line_wrap(false);
+    _pWin->get_text_view().set_line_wrap(false);
+    drainEvents();
+    QScrollBar* const pBar = _pWin->get_text_view().horizontalScrollBar();
+    ASSERT_GT(pBar->maximum(), 100);
+    for (int i = 0; i < 5; ++i) turn_wheel(_pWin->get_text_view().viewport(), -240);
+    turn_wheel(pBar, -480);
+    const int pos = pBar->value();
+    EXPECT_GT(pos, 20);
+    while (panel()->isReplaying()) {
+        QTest::qWait(20);
+        ASSERT_EQ(pos, pBar->value());
+    }
+    EXPECT_EQ(pos, pBar->value());
+    EXPECT_EQ(_now, text());
+}
+
+// The canvases change, and the page stays
+TEST_F(TimelineScrolledReplayTest, Drawing)
+{
+    panel()->stop_replay();
+    CtDrawingCanvas canvas;
+    canvas.width = 300;
+    canvas.height = 250;
+    CtCommandBridge* const pBridge = _pWin->get_command_bridge();
+    pBridge->executeCommand(std::make_unique<AddCanvasCommand>(pBridge->getDocumentModel(), 1, canvas));
+    _now = text();
+    panel()->activate_row(timeline_action_index(panel(), 0));
+    drainEvents();
+    ASSERT_TRUE(panel()->isReplaying());
+    for (int i = 0; i < 5; ++i) turn_wheel(_pWin->get_text_view().viewport(), -240);
+    EXPECT_TRUE(panel()->isReplaying());
+    const int pos = bar()->value();
+    EXPECT_GT(pos, 100);
+    while (panel()->isReplaying()) {
+        QTest::qWait(20);
+        ASSERT_EQ(pos, bar()->value());
+    }
+    EXPECT_EQ(pos, bar()->value());
+}
+
+// Down to the end, where only one of the states has text
+TEST_F(TimelineScrolledReplayTest, ToTheEnd)
+{
+    bar()->setValue(bar()->maximum());
+    drainEvents();
+    expect_goes_on_here("end");
+}
+
+TEST_F(TimelineScrolledReplayTest, KeysAndClicksStillEndIt)
+{
+    turn_wheel(_pWin->get_text_view().viewport(), -240);
+    ASSERT_TRUE(panel()->isReplaying());
+    QTest::mouseClick(_pWin->get_text_view().viewport(), Qt::LeftButton, Qt::NoModifier, QPoint{30, 30});
+    EXPECT_FALSE(panel()->isReplaying());
+    EXPECT_EQ(_now, text());
+}
+
+// It changes the text there, and does not scroll
+TEST_F(TimelineScrolledReplayTest, WheelOverTheStyleOfTheText)
+{
+    auto pStyle = _pWin->findChild<QComboBox*>("strip_style");
+    ASSERT_TRUE(pStyle);
+    const std::string before = buildContentFromBuffer(_pWin->curr_buffer()).toXml().raw();
+    turn_wheel(pStyle, -120);
+    const bool isApplied = before != buildContentFromBuffer(_pWin->curr_buffer()).toXml().raw();
+    EXPECT_TRUE(isApplied);
+    EXPECT_FALSE(panel()->isReplaying());
+    EXPECT_EQ(_now, text());
+    EXPECT_NE(std::string::npos, buildContentFromBuffer(_pWin->curr_buffer()).toXml().raw().find("scale=\"h1\"")) << "the heading is lost";
 }

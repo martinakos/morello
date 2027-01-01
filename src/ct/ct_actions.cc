@@ -49,6 +49,11 @@ bool CtActions::_is_tree_not_empty_or_error()
     return false;
 }
 
+bool CtActions::_is_there_document_or_error()
+{
+    return _pCtMainWin->has_document() or _is_tree_not_empty_or_error();
+}
+
 bool CtActions::_is_curr_node_not_read_only_or_error()
 {
     if (not _pCtMainWin->page_is_read_only()) return true;

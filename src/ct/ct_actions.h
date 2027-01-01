@@ -64,6 +64,7 @@ public:
 
     bool _is_there_selected_node_or_error();
     bool _is_tree_not_empty_or_error();
+    bool _is_there_document_or_error();
     bool _is_curr_node_not_read_only_or_error();
     bool _is_there_text_selection_or_error();
 

@@ -94,6 +94,7 @@ public:
 
     // ---- files (ct_main_win_file.cc)
     bool file_open(const fs::path& filepath, const std::string& node_to_focus, const std::string& anchor_to_focus, const bool is_reload = false);
+    bool has_document() const;
     bool file_save_ask_user();
     bool file_save(const bool need_vacuum);
     bool file_save_as(const fs::path& new_filepath);
@@ -263,6 +264,7 @@ private:
     bool _forceExit{false};
     bool _fileSaveNeeded{false};
     bool _backgroundSaveNeeded{false};
+    bool _hasOpenFailed{false};
     void _save_background_changes();
     bool _ask_attached_files_closed();
     bool _isUpdatingStatusbarInfo{false};

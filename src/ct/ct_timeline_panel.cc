@@ -34,7 +34,9 @@
 #include "ct_text_view.h"
 #include "ct_timeline_grouping.h"
 #include "ct_tree_view.h"
+#include <QAbstractSpinBox>
 #include <QApplication>
+#include <QComboBox>
 #include <QHeaderView>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
@@ -48,9 +50,10 @@
 static constexpr int REPLAY_CYCLE_MS{700};
 static constexpr int HIGHLIGHT_MS{2000};
 
-// What the user does with the keyboard, the mouse or a pen
-static bool is_input(const QEvent* pEvent)
+// What the user does with the keyboard, the mouse or a pen, other than to scroll
+static bool is_input(const QWidget* pWidget, const QEvent* pEvent)
 {
+    if (qobject_cast<const QScrollBar*>(pWidget)) return false;
     switch (pEvent->type()) {
         case QEvent::KeyPress:
         case QEvent::ShortcutOverride: {
@@ -61,6 +64,8 @@ static bool is_input(const QEvent* pEvent)
             const auto pInput = static_cast<const QInputMethodEvent*>(pEvent);
             return not pInput->commitString().isEmpty() or not pInput->preeditString().isEmpty();
         }
+        case QEvent::Wheel: // there it takes another value, such as the style of the text
+            return qobject_cast<const QComboBox*>(pWidget) or qobject_cast<const QAbstractSpinBox*>(pWidget);
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonDblClick:
         case QEvent::TabletPress:
@@ -296,7 +301,7 @@ CtTimelinePanel::CtTimelinePanel(CtMainWin* pCtMainWin)
 bool CtTimelinePanel::eventFilter(QObject* pObject, QEvent* pEvent)
 {
     const auto pWidget = qobject_cast<QWidget*>(pObject);
-    if (_isWatchingInput and pWidget and is_input(pEvent) and pWidget != this and not isAncestorOf(pWidget)) {
+    if (_isWatchingInput and pWidget and is_input(pWidget, pEvent) and pWidget != this and not isAncestorOf(pWidget)) {
         const QPointer<QWidget> pGuard{pWidget};
         const QWidget* const pWindow = pWidget->window();
         stop_replay();
@@ -647,6 +652,7 @@ bool CtTimelinePanel::_replay_text(const CtTimelineEntry& entry)
     else _scroll_to_text(pBuffer->from_file_offset(entry.regionOffset), entry.regionLength);
     _replay.scrollPos = std::min(_pCtMainWin->text_scroll_pos(), maxAfter);
     _pCtMainWin->text_scroll_to(_replay.scrollPos);
+    _replay.shownScrollPos = _pCtMainWin->text_scroll_pos();
     _highlight_content_change(_replay.beforeContent, _replay.afterContent);
     _watch_input(true);
     _timer.start(REPLAY_CYCLE_MS);
@@ -749,7 +755,7 @@ void CtTimelinePanel::_on_timer()
     }
 }
 
-// The first key or click of the user ends a replay, before it does what it is for: the page has past content
+// The first key or click of the user, other than on a scroll bar, ends a replay, before it does what it is for: the page has past content
 void CtTimelinePanel::_watch_input(const bool isWatching)
 {
     if (isWatching == _isWatchingInput) return;
@@ -808,12 +814,17 @@ void CtTimelinePanel::on_node_switched()
 
 void CtTimelinePanel::_show_content(const CtNodeContent& content, const CtNodeContent* pOtherState)
 {
+    // The user has scrolled since the last state: the page stays there. A shorter state can have it
+    // less far down, and this is no scroll of the user
+    const double scrollPos = _pCtMainWin->text_scroll_pos();
+    if (scrollPos != _replay.shownScrollPos) _replay.scrollPos = scrollPos;
     CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();
     pBridge->setPendingCursorPos(_replay.cursorPos);
     pBridge->setPendingScrollPos(_replay.scrollPos);
     pBridge->getDocumentModel()->setNodeContent(_replay.nodeId, content, true);
     _pCtMainWin->get_text_view().finish_layout();
     _pCtMainWin->text_scroll_to(_replay.scrollPos);
+    _replay.shownScrollPos = _pCtMainWin->text_scroll_pos();
     if (pOtherState) _highlight_content_change(content, *pOtherState);
     else _pCtMainWin->get_drawing_overlay()->clearHighlightRegion();
 }

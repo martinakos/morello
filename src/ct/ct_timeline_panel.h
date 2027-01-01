@@ -153,6 +153,7 @@ private:
         bool bufferWasModified{false};
         int    cursorPos{-1};
         double scrollPos{-1.0};
+        double shownScrollPos{-1.0}; // where the page was after the last state was shown
         // drawing
         std::vector<CtDrawingCanvas> restoreCanvases, beforeCanvases, afterCanvases;
         int canvasIdx{-1};
