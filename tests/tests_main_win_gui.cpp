@@ -754,18 +754,24 @@ protected:
     void wheel(const QPoint& at, const int delta) {
         // as from the system: to the widget that is there, such as a cell
         QWidget* const pChild = view().viewport()->childAt(at);
-        QWidget* const pTarget = pChild ? pChild : view().viewport();
         const QPoint global = view().viewport()->mapToGlobal(at);
-        QWheelEvent event{QPointF{pTarget->mapFromGlobal(global)}, QPointF{global}, QPoint{}, QPoint{0, delta}, Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false};
-        QApplication::sendEvent(pTarget, &event);
+        // and to the one around it when it does nothing with the event, such as the border of a table
+        for (QWidget* pTarget = pChild ? pChild : view().viewport(); pTarget; pTarget = pTarget->parentWidget()) {
+            QWheelEvent event{QPointF{pTarget->mapFromGlobal(global)}, QPointF{global}, QPoint{}, QPoint{0, delta}, Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false};
+            QApplication::sendEvent(pTarget, &event);
+            if (event.isAccepted() or pTarget == view().viewport()) break;
+        }
         QApplication::processEvents();
     }
-    // A line of the page, or of a cell, and where its middle is in the view
+    // A line of the page, or of a cell, and where a point of it is in the view: its middle, or the one that was chosen.
+    // The line can be as high as a table
     struct Line {
         QPointer<CtTextView> pView;
         int offset{0};
+        double part{0.5};
         int y(const CtTextView& page) const {
-            return pView->viewport()->mapTo(page.viewport(), pView->get_iter_rect(pView->get_buffer()->get_iter_at_offset(offset)).center()).y();
+            const QRect rect = pView->get_iter_rect(pView->get_buffer()->get_iter_at_offset(offset));
+            return pView->viewport()->mapTo(page.viewport(), QPoint{rect.x(), rect.y() + static_cast<int>(rect.height() * part)}).y();
         }
     };
     Line line_at(const QPoint& at) {
@@ -773,7 +779,10 @@ protected:
         for (QWidget* pWidget = view().viewport()->childAt(at); pWidget and pWidget != view().viewport(); pWidget = pWidget->parentWidget()) {
             if (auto pCell = qobject_cast<CtTextView*>(pWidget)) { pView = pCell; break; }
         }
-        return Line{pView, pView->get_iter_at(pView->viewport()->mapFrom(view().viewport(), at)).get_offset()};
+        const QPoint inView = pView->viewport()->mapFrom(view().viewport(), at);
+        const CtTextIter iter = pView->get_iter_at(inView);
+        const QRect rect = pView->get_iter_rect(iter);
+        return Line{pView, iter.get_offset(), rect.height() > 0 ? std::clamp(static_cast<double>(inView.y() - rect.y()) / rect.height(), 0., 1.) : 0.5};
     }
     CtString _rtFont;
     int      _rtResetFontSize{0};
@@ -801,6 +810,64 @@ TEST_F(ZoomTest, LineBelowThePointerStays)
                 }
             }
             if (HasFailure()) return;
+        }
+    }
+}
+
+// The pointer is on the border between two rows of a table, and not on a text
+TEST_F(ZoomTest, BorderOfARowStays)
+{
+    bar()->setValue(static_cast<int>(bar()->maximum() * 0.5));
+    QApplication::processEvents();
+    const auto f_cell = [this](const QPoint& at) -> CtTextView* {
+        for (QWidget* pWidget = view().viewport()->childAt(at); pWidget and pWidget != view().viewport(); pWidget = pWidget->parentWidget()) {
+            if (auto pCell = qobject_cast<CtTextView*>(pWidget)) return pCell;
+        }
+        return nullptr;
+    };
+    QPoint at{60, 30};
+    while (at.y() < 400 and (not view().viewport()->childAt(at) or f_cell(at) or not f_cell(at + QPoint{0, 1}))) ++at.ry();
+    CtTextView* const pCell = f_cell(at + QPoint{0, 1});
+    ASSERT_TRUE(pCell and not f_cell(at));
+    const auto f_top = [&]() { return pCell->mapTo(view().viewport(), QPoint{0, 0}).y(); };
+    const int before = f_top();
+    for (const int delta : {120, -120}) {
+        const double factor = _pWin->get_rt_zoom_scale_factor();
+        for (int i = 0; i < 8; ++i) {
+            wheel(at, delta);
+            EXPECT_NEAR(before, f_top(), 12) << delta << " " << i;
+        }
+        EXPECT_NE(factor, _pWin->get_rt_zoom_scale_factor());
+    }
+}
+
+// The pointer is at the last row of a table, and at the end of the line below it, which is as high as the table
+TEST_F(ZoomTest, EndOfATableStays)
+{
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    CtTextIter ofTable = pBuffer->begin();
+    for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
+        const CtTextIter iter = pBuffer->get_iter_at_child_anchor(pAnchor);
+        if (dynamic_cast<CtTableRich*>(get_anchored_widget(iter))) ofTable = iter;
+    }
+    const auto f_end = [&]() { return view().get_object_host()->anchor_rect(ofTable).bottom() + 1; };
+    const int middle = view().viewport()->height() / 2;
+    for (const int below : {-4, -1, 0, 1, 2, 3, 4, 6}) {
+        SCOPED_TRACE(below);
+        _pWin->zoom_text(std::nullopt);
+        QApplication::processEvents();
+        bar()->setValue(bar()->value() + static_cast<int>(f_end()) - middle);
+        QApplication::processEvents();
+        ASSERT_NEAR(middle, f_end(), 1);
+        const QPoint at{60, middle + below};
+        const Line line = line_at(at);
+        const int before = line.y(view());
+        for (const int delta : {120, -120}) {
+            for (int i = 0; i < 8; ++i) {
+                wheel(at, delta);
+                EXPECT_NEAR(before, line.y(view()), 12) << delta << " " << i;
+                EXPECT_NEAR(middle, f_end(), 20) << delta << " " << i;
+            }
         }
     }
 }
