@@ -145,6 +145,28 @@ TEST(MiscUtilsGroup, iter_util__get_words_count_ustring)
     ASSERT_EQ(CtTextIterUtil::get_words_count(text), CtTextIterUtil::get_words_count(pTextBuffer));
 }
 
+TEST(PixbufTest, ScaledPictureKeepsItsColours)
+{
+    for (const QImage::Format format : {QImage::Format_Mono, QImage::Format_MonoLSB, QImage::Format_Indexed8}) {
+        for (const QColor& colour : {QColor{255, 0, 0}, QColor{0, 0, 255, 0}}) {
+            QImage image{QSize{400, 300}, format};
+            image.setColorTable({qRgb(0, 0, 0), colour.rgba()});
+            image.fill(1);
+            for (const int width : {600, 200, 44, 4}) {
+                SCOPED_TRACE(std::to_string(format) + " " + std::to_string(width));
+                const CtPixbufPtr pScaled = CtPixbuf::create(image)->scale_simple(width, width * 3 / 4);
+                ASSERT_TRUE(pScaled);
+                ASSERT_EQ(QSize(width, width * 3 / 4), pScaled->image().size());
+                const QColor scaled = pScaled->image().pixelColor(width / 2, width / 4);
+                EXPECT_EQ(colour.alpha(), scaled.alpha());
+                if (colour.alpha() > 0) {
+                    EXPECT_EQ(colour, scaled);
+                }
+            }
+        }
+    }
+}
+
 TEST(ScreenScale, CapturesThroughX11)
 {
     using CtScreenScale::of_captures_through_x11;

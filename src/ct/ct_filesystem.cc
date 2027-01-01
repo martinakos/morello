@@ -115,10 +115,11 @@ std::string file_get_contents(const std::string& filepath)
 
 bool file_set_contents(const std::string& filepath, const std::string& contents)
 {
+    // Without flush(), commit() of older Qt versions does not notice that there is no room for the last part
     QSaveFile file{qpath(filepath)};
     const bool ok = file.open(QIODevice::WriteOnly) and
                     static_cast<qint64>(contents.size()) == file.write(contents.data(), static_cast<qint64>(contents.size())) and
-                    file.commit();
+                    file.flush() and file.commit();
     if (not ok) ctlog::error("{} '{}': {}", __FUNCTION__, filepath, file.errorString());
     return ok;
 }
@@ -266,7 +267,7 @@ bool copy_file(const path& from, const path& to)
         }
     }
     dest.setPermissions(source.permissions());
-    return dest.commit();
+    return dest.flush() and dest.commit();
 }
 
 bool move_file(const path& from, const path& to)

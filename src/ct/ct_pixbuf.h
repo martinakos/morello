@@ -49,6 +49,8 @@ public:
     int  get_height() const { return _image.height(); }
     const QImage& image() const { return _image; }
 
+    // Smooth, and with the colours of the picture
+    static QImage scaled(const QImage& image, const QSize& size);
     CtPixbufPtr scale_simple(int width, int height) const;
     CtPixbufPtr rotate_simple(bool clockwise) const;
     CtPixbufPtr flip(bool horizontal) const;

@@ -25,6 +25,10 @@
 #include "ct_filesystem.h"
 #include "tests_common.h"
 #include <QTemporaryDir>
+#ifdef __linux__
+#include <csignal>
+#include <sys/resource.h>
+#endif // __linux__
 
 TEST(FileSystemGroup, path_stem)
 {
@@ -244,6 +248,33 @@ TEST(FileSystemGroup, move)
 TEST(FileSystemGroup, read_error)
 {
     EXPECT_THROW((void)fs::file_get_contents("/proc/self/mem"), std::exception);
+}
+
+// The last part of a file is written when it is closed: without room for it, the file that was there stays
+TEST(FileSystemGroup, no_room_for_the_end)
+{
+    const QTemporaryDir dir;
+    const std::string source = dir.filePath("source").toStdString(), dest = dir.filePath("dest").toStdString();
+    for (const size_t size : {size_t{100}, size_t{100000}}) {
+        SCOPED_TRACE(size);
+        const std::string contents(size, 'x');
+        ASSERT_TRUE(fs::file_set_contents(source, contents));
+        ASSERT_TRUE(fs::file_set_contents(dest, "before"));
+        rlimit before{};
+        getrlimit(RLIMIT_FSIZE, &before);
+        const auto previous = std::signal(SIGXFSZ, SIG_IGN);
+        const rlimit limit{size - 5, before.rlim_max};
+        setrlimit(RLIMIT_FSIZE, &limit);
+        const bool is_written = fs::file_set_contents(dest, contents);
+        const bool is_copied = fs::copy_file(source, dest);
+        setrlimit(RLIMIT_FSIZE, &before);
+        std::signal(SIGXFSZ, previous);
+        EXPECT_FALSE(is_written);
+        EXPECT_FALSE(is_copied);
+        EXPECT_EQ("before", fs::file_get_contents(dest));
+        EXPECT_TRUE(fs::copy_file(source, dest));
+        EXPECT_EQ(contents, fs::file_get_contents(dest));
+    }
 }
 #endif // __linux__
 

@@ -98,7 +98,7 @@ void CtImage::paintEvent(QPaintEvent*)
         _scaled = QPixmap{};
         if (const CtPixbufPtr pixbuf = get_orig_pixbuf()) {
             const QImage image = _shown_image(pixbuf->image());
-            _scaled = QPixmap::fromImage(image.size() == pixels ? image : image.scaled(pixels, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+            _scaled = QPixmap::fromImage(image.size() == pixels ? image : CtPixbuf::scaled(image, pixels));
         }
         // It cannot be read, or there is no memory to make it smaller
         if (_scaled.isNull()) {

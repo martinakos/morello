@@ -225,7 +225,7 @@ void CtExport2Html::nodes_all_export_to_single_html(const bool all_tree, const C
         if (not all_tree) break;
     }
     f_write(HTML_FOOTER);
-    if (not file.commit()) throw std::runtime_error(str::format(_("Write to %s Failed"), filepath));
+    if (not file.flush() or not file.commit()) throw std::runtime_error(str::format(_("Write to %s Failed"), filepath));
 }
 
 CtString CtExport2Html::_get_node_icon_html(const CtTreeIter& tree_iter)

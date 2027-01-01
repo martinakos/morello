@@ -693,4 +693,25 @@ TEST_F(ExportsGuiTest, HtmlWithoutRoomForTheEnd)
     EXPECT_TRUE(f_export());
     close_window(pWin);
 }
+
+TEST_F(ExportsGuiTest, PdfWithoutRoomForTheEnd)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    CtPrintPages pages{pWin, CtPageSetup::load()};
+    pages.add_node(pWin->get_tree_store().get_ct_iter_first(), false);
+    const fs::path filepath = dir() / "room.pdf";
+    pages.write_pdf(filepath);
+    const size_t size = read_file(filepath).size();
+    ASSERT_TRUE(fs::file_set_contents(filepath.string(), "before"));
+    rlimit before{};
+    getrlimit(RLIMIT_FSIZE, &before);
+    const auto previous = std::signal(SIGXFSZ, SIG_IGN);
+    const rlimit limit{size - 5, before.rlim_max};
+    setrlimit(RLIMIT_FSIZE, &limit);
+    EXPECT_THROW(pages.write_pdf(filepath), std::runtime_error);
+    setrlimit(RLIMIT_FSIZE, &before);
+    std::signal(SIGXFSZ, previous);
+    EXPECT_EQ("before", read_file(filepath));
+    close_window(pWin);
+}
 #endif

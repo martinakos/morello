@@ -135,10 +135,10 @@ void draw_image(CtCairo& cr, QImage image, const double x, const double y, const
     const QSize limit{qCeil(width * 3.0), qCeil(height * 3.0)};
     constexpr int MAX_SIDE{32767}; // of Cairo
     if (image.width() > limit.width() and image.height() > limit.height()) {
-        image = image.scaled(limit, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        image = CtPixbuf::scaled(image, limit);
     }
     else if (std::max(image.width(), image.height()) > MAX_SIDE) {
-        image = image.scaled(image.size().boundedTo(limit), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        image = CtPixbuf::scaled(image, image.size().boundedTo(limit));
     }
     const bool alpha = image.hasAlphaChannel();
     image = image.convertToFormat(alpha ? QImage::Format_ARGB32_Premultiplied : QImage::Format_RGB32);
@@ -914,7 +914,7 @@ void CtPrintPages::write_pdf(const fs::path& filepath) const
     if (error.empty() and CAIRO_STATUS_SUCCESS != cairo_surface_status(pSurface)) error = cairo_status_to_string(cairo_surface_status(pSurface));
     cairo_surface_destroy(pSurface);
     if (not error.empty()) f_fail(error);
-    if (not file.commit()) f_fail(CtString{file.errorString()});
+    if (not file.flush() or not file.commit()) f_fail(CtString{file.errorString()});
 }
 
 // ---- CtExport2Pdf

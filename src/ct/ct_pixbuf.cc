@@ -67,9 +67,16 @@ static CtPixbufPtr read_image(QImageReader& reader, const QSize& size)
     return read_image(reader, {});
 }
 
+/*static*/QImage CtPixbuf::scaled(const QImage& image, const QSize& size)
+{
+    // Older Qt versions lose the colours of a picture with a colour table when they make it much smaller
+    const QImage::Format format = image.hasAlphaChannel() ? QImage::Format_ARGB32_Premultiplied : QImage::Format_RGB32;
+    return (image.colorCount() > 0 ? image.convertToFormat(format) : image).scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+}
+
 CtPixbufPtr CtPixbuf::scale_simple(const int width, const int height) const
 {
-    return create(_image.scaled(std::max(1, width), std::max(1, height), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    return create(scaled(_image, {std::max(1, width), std::max(1, height)}));
 }
 
 CtPixbufPtr CtPixbuf::rotate_simple(const bool clockwise) const
