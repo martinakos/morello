@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Wstawianie spisu treści do komórki tabeli z formatowaniem nie jest obsługiwane."
 
-msgid "Special Characters"
-msgstr "Znaki specjalne"
+msgid "Symbols"
+msgstr "Symbole"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1619,11 +1619,11 @@ msgstr "Dodaj _kotwicę..."
 msgid "Insert an Anchor"
 msgstr "Dodaj kotwicę"
 
-msgid "Canvas _Editing Mode"
-msgstr "Tryb edycji obszarów _rysowania"
+msgid "Drawing Mod_e"
+msgstr "Tryb _rysunku"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Włącz/wyłącz tryb edycji obszarów rysowania"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Włącz/wyłącz tryb rysunku"
 
 msgid "Insert T_OC..."
 msgstr "Dodaj _spis treści..."
@@ -1637,8 +1637,8 @@ msgstr "Dodaj datę/godzinę"
 msgid "Insert Timestamp"
 msgstr "Dodaj datę/godzinę"
 
-msgid "Insert _Special Character..."
-msgstr "Wstaw _znak specjalny..."
+msgid "Insert _Symbol..."
+msgstr "Wstaw symbol..."
 
 msgid "Insert a Special Character"
 msgstr "Dodaj znak specjalny"
@@ -1895,8 +1895,8 @@ msgstr "Zastosuj format"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Zastosuj skopiowany lub ostatnio użyty format do zaznaczonego tekstu"
 
-msgid "_Remove Formatting"
-msgstr "Usuń formatowanie"
+msgid "Clea_r Formatting"
+msgstr "Wyczyść formatowanie"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Usuń formatowanie z zaznaczonego tekstu"
@@ -1907,14 +1907,14 @@ msgstr "_Podświetl jako kod..."
 msgid "Color the Selected Text as Code"
 msgstr "Pokoloruj zaznaczony tekst jako kod"
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr "Kolor tekstu"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Zmień kolor zaznaczonego tekstu"
 
-msgid "Text C_olor Background"
-msgstr "Kolor tła"
+msgid "Highlight C_olor"
+msgstr "Kolor wyróżnienia"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Zmień kolor tła zaznaczonego tekstu"
@@ -2039,11 +2039,11 @@ msgstr "Zwiększ wcięcie paragrafu"
 msgid "Indent the Current Paragraph"
 msgstr "Zwiększ wcięcie do aktualnego paragrafu"
 
-msgid "_Unindent Paragraph"
-msgstr "Zmniejsz wcięcie paragrafu"
+msgid "O_utdent Paragraph"
+msgstr "Zmniejsz wcięcie akapitu"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Zmniejsz wcięcie aktualnego paragrafu"
+msgid "Outdent the Current Paragraph"
+msgstr "Zmniejsz wcięcie bieżącego akapitu"
 
 msgid "Tools"
 msgstr "Narzędzia"
@@ -2063,8 +2063,8 @@ msgstr "Pozwól/_zabroń dostępu agentom AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Pozwól agentom AI (MCP) na dostęp do otwartego dokumentu lub zabroń go"
 
-msgid "_Re-OCR All Images"
-msgstr "_Powtórz OCR wszystkich obrazów"
+msgid "Scan _Text in All Images"
+msgstr "Skanuj tekst we wszystkich obrazach"
 
 msgid "Re-run OCR on All Images"
 msgstr "Odczytaj ponownie przez OCR wszystkie obrazy"
@@ -2564,14 +2564,14 @@ msgstr "Zmień _Link..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Zmień link przypisany do obrazu"
 
-msgid "D_ismiss Link"
-msgstr "Odrzuć link"
+msgid "Remove L_ink"
+msgstr "Usuń odnośnik"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Odrzuć link przypisany do obrazu"
+msgid "Remove the Link of the Image"
+msgstr "Usuń odnośnik obrazu"
 
-msgid "_OCR This Image"
-msgstr "_OCR tego obrazu"
+msgid "Scan _Text in Image"
+msgstr "Skanuj tekst w _obrazie"
 
 msgid "Run OCR on This Image"
 msgstr "Odczytaj przez OCR tekst tego obrazu"
@@ -2585,8 +2585,8 @@ msgstr "Kopiuj link"
 msgid "Copy the Selected Link"
 msgstr "Kopiuj zaznaczony link"
 
-msgid "Dismiss the Selected Link"
-msgstr "Odrzuć zaznaczony link"
+msgid "Remove the Selected Link"
+msgstr "Usuń zaznaczony odnośnik"
 
 msgid "Theme"
 msgstr "Motyw"
@@ -3002,8 +3002,8 @@ msgstr "Błędne hasło"
 msgid "Failed to restore the content of the area."
 msgstr "Nie udało się przywrócić zawartości obszaru."
 
-msgid "Canvas Editing Mode"
-msgstr "Tryb edycji obszarów rysowania"
+msgid "Drawing Mode"
+msgstr "Tryb rysunku"
 
 msgid "Stop"
 msgstr "Zatrzymaj"
@@ -3249,8 +3249,8 @@ msgstr "Dodaj kolumnę"
 msgid "Remove Link"
 msgstr "Usuń odnośnik"
 
-msgid "Rescan"
-msgstr "Skanuj ponownie"
+msgid "Scan Text"
+msgstr "Skanuj tekst"
 
 msgid "Save As"
 msgstr "Zapisz jako"

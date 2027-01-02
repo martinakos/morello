@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Umetanje sadržaja u ćeliju oblikovane tablice nije podržano."
 
-msgid "Special Characters"
-msgstr "Posebni znakovi"
+msgid "Symbols"
+msgstr "Simboli"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1620,11 +1620,11 @@ msgstr "Umetni _sidro..."
 msgid "Insert an Anchor"
 msgstr "Umetni sidro"
 
-msgid "Canvas _Editing Mode"
-msgstr "N_ačin uređivanja platna"
+msgid "Drawing Mod_e"
+msgstr "N_ačin crtanja"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Uključi/isključi način uređivanja platna"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Uključi/isključi način crtanja"
 
 msgid "Insert T_OC..."
 msgstr "Umetni T_OC..."
@@ -1638,8 +1638,8 @@ msgstr "Umetni vremensku oznak_u"
 msgid "Insert Timestamp"
 msgstr "Umetni vremensku oznaku"
 
-msgid "Insert _Special Character..."
-msgstr "Umetni _Poseban znak..."
+msgid "Insert _Symbol..."
+msgstr "Umetni simbol..."
 
 msgid "Insert a Special Character"
 msgstr "Umetni poseban znak"
@@ -1896,8 +1896,8 @@ msgstr "Primijeni oblikovanje"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Primijeni kopirano ili posljednje korišteno oblikovanje na odabrani tekst"
 
-msgid "_Remove Formatting"
-msgstr "_Ukloni oblikovanje"
+msgid "Clea_r Formatting"
+msgstr "Očisti oblikovanje"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Ukloni oblikovanje iz odabranog teksta"
@@ -1908,14 +1908,14 @@ msgstr "_Istakni kao kod..."
 msgid "Color the Selected Text as Code"
 msgstr "Oboji odabrani tekst kao kod"
 
-msgid "Text _Color Foreground"
-msgstr "Primarna _boja teksta"
+msgid "Text _Color"
+msgstr "_Boja teksta"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Promijenite primarnu boju odabranog teksta"
 
-msgid "Text C_olor Background"
-msgstr "Pozadinska b_oja teksta"
+msgid "Highlight C_olor"
+msgstr "B_oja isticanja"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Promijenite boju pozadine odabranog teksta"
@@ -2040,11 +2040,11 @@ msgstr "_Uvučeni odlomak"
 msgid "Indent the Current Paragraph"
 msgstr "Uvuci trenutni odlomak"
 
-msgid "_Unindent Paragraph"
-msgstr "_Neuvučeni odlomak"
+msgid "O_utdent Paragraph"
+msgstr "Sma_nji uvlaku odlomka"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Uklonite uvlačenje trenutnog odlomka"
+msgid "Outdent the Current Paragraph"
+msgstr "Smanji uvlaku trenutnog odlomka"
 
 msgid "Tools"
 msgstr "Alati"
@@ -2064,8 +2064,8 @@ msgstr "_Dopusti/odbij pristup AI agentima"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Dopusti ili odbij AI agentima (MCP) pristup otvorenom dokumentu"
 
-msgid "_Re-OCR All Images"
-msgstr "_Ponovi OCR svih slika"
+msgid "Scan _Text in All Images"
+msgstr "Skeniraj tekst na svim slikama"
 
 msgid "Re-run OCR on All Images"
 msgstr "Ponovno pročitaj OCR-om sve slike"
@@ -2566,14 +2566,14 @@ msgstr "Uredi _link..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Uredi link povezan sa slikom"
 
-msgid "D_ismiss Link"
-msgstr "O_dbaci link"
+msgid "Remove L_ink"
+msgstr "Ukloni poveznicu"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Odbaci link povezan sa slikom"
+msgid "Remove the Link of the Image"
+msgstr "Ukloni poveznicu slike"
 
-msgid "_OCR This Image"
-msgstr "_OCR ove slike"
+msgid "Scan _Text in Image"
+msgstr "Skeniraj tekst na slici"
 
 msgid "Run OCR on This Image"
 msgstr "Pročitaj OCR-om tekst ove slike"
@@ -2587,8 +2587,8 @@ msgstr "_Kopiraj link"
 msgid "Copy the Selected Link"
 msgstr "Kopiraj odabrani link"
 
-msgid "Dismiss the Selected Link"
-msgstr "Odbaci odabrani link"
+msgid "Remove the Selected Link"
+msgstr "Ukloni odabranu poveznicu"
 
 msgid "Theme"
 msgstr "Tema"
@@ -3006,8 +3006,8 @@ msgstr "Pogrešna lozinka"
 msgid "Failed to restore the content of the area."
 msgstr "Sadržaj područja nije bilo moguće vratiti."
 
-msgid "Canvas Editing Mode"
-msgstr "Način uređivanja platna"
+msgid "Drawing Mode"
+msgstr "Način crtanja"
 
 msgid "Stop"
 msgstr "Zaustavi"
@@ -3252,8 +3252,8 @@ msgstr "Dodaj stupac"
 msgid "Remove Link"
 msgstr "Ukloni poveznicu"
 
-msgid "Rescan"
-msgstr "Ponovno skeniraj"
+msgid "Scan Text"
+msgstr "Skeniraj tekst"
 
 msgid "Save As"
 msgstr "Spremi kao"

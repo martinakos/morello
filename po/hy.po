@@ -65,8 +65,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Ձևավորված աղյուսակի բջիջում բովանդակություն տեղադրել հնարավոր չէ։"
 
-msgid "Special Characters"
-msgstr "Հատուկ գրանշաններ"
+msgid "Symbols"
+msgstr "Նշաններ"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1619,11 +1619,11 @@ msgstr "Դնել _խարիսխ..."
 msgid "Insert an Anchor"
 msgstr "Դնել խարիսխ"
 
-msgid "Canvas _Editing Mode"
-msgstr "Կտավների խմբագրման _ռեժիմ"
+msgid "Drawing Mod_e"
+msgstr "Գծանկարի _ռեժիմ"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Միացնել/անջատել կտավների խմբագրման ռեժիմը"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Միացնել/անջատել գծանկարի ռեժիմը"
 
 msgid "Insert T_OC..."
 msgstr "Դնել _բովանդակության ցանկ..."
@@ -1637,8 +1637,8 @@ msgstr "Դնել ամսա_թվի կնիք"
 msgid "Insert Timestamp"
 msgstr "Դնել ամսաթվի կնիք"
 
-msgid "Insert _Special Character..."
-msgstr "Դնել _հատուկ գրանշան..."
+msgid "Insert _Symbol..."
+msgstr "Դնել նշան..."
 
 msgid "Insert a Special Character"
 msgstr "Դնել հատուկ գրանշան"
@@ -1895,8 +1895,8 @@ msgstr "Կիրառել ձևաչափը"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Կիրառել պատճենված կամ վերջին օգտագործված ձևաչափը ընտրված տեքստին"
 
-msgid "_Remove Formatting"
-msgstr "Վերացնել ձևաչափումը"
+msgid "Clea_r Formatting"
+msgstr "Ջնջել ձևաչափումը"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Վերացնել ընտրված մասի ձևաչափումը"
@@ -1907,14 +1907,14 @@ msgstr "_Գունավորել որպես կոդ..."
 msgid "Color the Selected Text as Code"
 msgstr "Ընտրված տեքստը գունավորել որպես կոդ"
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr "_Տեքստի գույն"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Փոխել ընտրված տեքստի գույնը"
 
-msgid "Text C_olor Background"
-msgstr "Տեքստի _խորքի գույն"
+msgid "Highlight C_olor"
+msgstr "Ընդգծման գույն"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Փոխել ընտրված տեքստի խորքի գույնը"
@@ -2039,11 +2039,11 @@ msgstr "Նահան_ջով պարբերություն"
 msgid "Indent the Current Paragraph"
 msgstr "Պարբերությունը՝ նահանջով"
 
-msgid "_Unindent Paragraph"
-msgstr "Առան_ց նահանջի պարբերություն"
+msgid "O_utdent Paragraph"
+msgstr "Պարբերության փոքր նահանջ"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Պարբերությունը՝ առանց նահանջի"
+msgid "Outdent the Current Paragraph"
+msgstr "Փոքրացնել ընթացիկ պարբերության նահանջը"
 
 msgid "Tools"
 msgstr "Գործիքներ"
@@ -2063,8 +2063,8 @@ msgstr "_Թույլատրել/արգելել ԱԲ գործակալների մո�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Թույլատրել կամ արգելել ԱԲ գործակալների (MCP) մուտքը բաց փաստաթուղթ"
 
-msgid "_Re-OCR All Images"
-msgstr "_Կրկնել բոլոր պատկերների OCR-ը"
+msgid "Scan _Text in All Images"
+msgstr "Ս_կանավորել բոլոր պատկերների տեքստը"
 
 msgid "Re-run OCR on All Images"
 msgstr "Նորից կարդալ բոլոր պատկերները OCR-ով"
@@ -2564,14 +2564,14 @@ msgstr "Խմբագրել հ_ղումը..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Խմբագրել նկարին առնչվող հղումը"
 
-msgid "D_ismiss Link"
-msgstr "Հանել հղումը"
+msgid "Remove L_ink"
+msgstr "Հեռացնել հղումը"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Վերացնել նկարին առնչվող հղումը"
+msgid "Remove the Link of the Image"
+msgstr "Հեռացնել պատկերի հղումը"
 
-msgid "_OCR This Image"
-msgstr "_Այս պատկերի OCR"
+msgid "Scan _Text in Image"
+msgstr "Սկ_անավորել պատկերի տեքստը"
 
 msgid "Run OCR on This Image"
 msgstr "Կարդալ այս պատկերի տեքստը OCR-ով"
@@ -2585,8 +2585,8 @@ msgstr "_Պատճենել հղումը"
 msgid "Copy the Selected Link"
 msgstr "Պատճենել ընտրված հղումը"
 
-msgid "Dismiss the Selected Link"
-msgstr "Հանել ընտրված հղումը"
+msgid "Remove the Selected Link"
+msgstr "Հեռացնել ընտրված հղումը"
 
 msgid "Theme"
 msgstr "Թեմա"
@@ -3002,8 +3002,8 @@ msgstr "Սխալ գաղտնաբառ"
 msgid "Failed to restore the content of the area."
 msgstr "Հնարավոր չեղավ վերականգնել տիրույթի պարունակությունը։"
 
-msgid "Canvas Editing Mode"
-msgstr "Կտավների խմբագրման ռեժիմ"
+msgid "Drawing Mode"
+msgstr "Գծանկարի ռեժիմ"
 
 msgid "Stop"
 msgstr "Կանգնեցնել"
@@ -3247,8 +3247,8 @@ msgstr "Ավելացնել սյունակ"
 msgid "Remove Link"
 msgstr "Հեռացնել հղումը"
 
-msgid "Rescan"
-msgstr "Նորից սկանավորել"
+msgid "Scan Text"
+msgstr "Սկանավորել տեքստը"
 
 msgid "Save As"
 msgstr "Պահպանել որպես"

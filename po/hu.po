@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Tartalomjegyzék beszúrása formázott táblázat cellájába nem támogatott."
 
-msgid "Special Characters"
-msgstr "Speciális karakterek"
+msgid "Symbols"
+msgstr "Szimbólumok"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1620,11 +1620,11 @@ msgstr "H_orgony beszúrása..."
 msgid "Insert an Anchor"
 msgstr "Horgony beszúrása"
 
-msgid "Canvas _Editing Mode"
-msgstr "_Rajzvásznak szerkesztési módja"
+msgid "Drawing Mod_e"
+msgstr "_Rajz mód"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Rajzvásznak szerkesztési módjának be-/kikapcsolása"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Rajz mód be-/kikapcsolása"
 
 msgid "Insert T_OC..."
 msgstr "T_artalomjegyzék beszúrása..."
@@ -1638,8 +1638,8 @@ msgstr "_Időbélyeg beszúrása"
 msgid "Insert Timestamp"
 msgstr "Időbélyeg beszúrása"
 
-msgid "Insert _Special Character..."
-msgstr "_Speciális karakter beszúrása..."
+msgid "Insert _Symbol..."
+msgstr "_Szimbólum beszúrása..."
 
 msgid "Insert a Special Character"
 msgstr "Speciális karakter beszúrása"
@@ -1896,7 +1896,7 @@ msgstr "Formátum alkalmazása"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "A másolt vagy a legutóbb használt formátum alkalmazása a kijelölt szövegre"
 
-msgid "_Remove Formatting"
+msgid "Clea_r Formatting"
 msgstr "Formázás _törlése"
 
 msgid "Remove the Formatting from the Selected Text"
@@ -1908,14 +1908,14 @@ msgstr "K_iemelés kódként..."
 msgid "Color the Selected Text as Code"
 msgstr "A kijelölt szöveg színezése kódként"
 
-msgid "Text _Color Foreground"
-msgstr "_Betűszín"
+msgid "Text _Color"
+msgstr "Szöveg színe"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Kijelölés betűszínének változtatása"
 
-msgid "Text C_olor Background"
-msgstr "_Háttérszín"
+msgid "Highlight C_olor"
+msgstr "Kiemelés színe"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Kijelölés háttérszínének változtatása"
@@ -2040,11 +2040,11 @@ msgstr "Behúzás _növelése"
 msgid "Indent the Current Paragraph"
 msgstr "Bekezdés behúzásának növelése (Tabulátor hozzáadása)"
 
-msgid "_Unindent Paragraph"
-msgstr "Behúzás _csökkentése"
+msgid "O_utdent Paragraph"
+msgstr "Kisebb bekezdésbehúzás"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Bekezdés behúzásának csökkentése (Tabulátor törlése)"
+msgid "Outdent the Current Paragraph"
+msgstr "Az aktuális bekezdés behúzásának csökkentése"
 
 msgid "Tools"
 msgstr "Eszközök"
@@ -2064,8 +2064,8 @@ msgstr "_MI-ügynökök hozzáférésének engedélyezése/tiltása"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Az MI-ügynökök (MCP) hozzáférésének engedélyezése vagy tiltása a megnyitott dokumentumhoz"
 
-msgid "_Re-OCR All Images"
-msgstr "Minden _kép OCR-jének ismétlése"
+msgid "Scan _Text in All Images"
+msgstr "Minden _kép szövegének beolvasása"
 
 msgid "Re-run OCR on All Images"
 msgstr "Minden kép újbóli beolvasása OCR-rel"
@@ -2566,14 +2566,14 @@ msgstr "Hivatkozás _szerkesztése..."
 msgid "Edit the Link Associated to the Image"
 msgstr "A képhez tartozó hivatkozás szerkesztése"
 
-msgid "D_ismiss Link"
-msgstr "Hivatkozás _megszüntetése"
+msgid "Remove L_ink"
+msgstr "Hivatkozás törlése"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Hivatkozás eltávolítása a kijelölt képről"
+msgid "Remove the Link of the Image"
+msgstr "A kép hivatkozásának törlése"
 
-msgid "_OCR This Image"
-msgstr "_A kép OCR-je"
+msgid "Scan _Text in Image"
+msgstr "_A kép szövegének beolvasása"
 
 msgid "Run OCR on This Image"
 msgstr "A kép szövegének beolvasása OCR-rel"
@@ -2587,8 +2587,8 @@ msgstr "Hivatkozás _másolása"
 msgid "Copy the Selected Link"
 msgstr "Kijelölt hivatkozás másolása"
 
-msgid "Dismiss the Selected Link"
-msgstr "Hivatkozás eltávolítása a kijelölt szövegről"
+msgid "Remove the Selected Link"
+msgstr "A kijelölt hivatkozás törlése"
 
 msgid "Theme"
 msgstr "Megjelenés"
@@ -3004,8 +3004,8 @@ msgstr "Hibás jelszó"
 msgid "Failed to restore the content of the area."
 msgstr "A terület tartalmát nem sikerült visszaállítani."
 
-msgid "Canvas Editing Mode"
-msgstr "Rajzvásznak szerkesztési módja"
+msgid "Drawing Mode"
+msgstr "Rajz mód"
 
 msgid "Stop"
 msgstr "Leállítás"
@@ -3251,8 +3251,8 @@ msgstr "Oszlop hozzáadása"
 msgid "Remove Link"
 msgstr "Hivatkozás törlése"
 
-msgid "Rescan"
-msgstr "Újraolvasás"
+msgid "Scan Text"
+msgstr "Szöveg beolvasása"
 
 msgid "Save As"
 msgstr "Mentés másként"

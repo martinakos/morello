@@ -65,8 +65,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "स्वरूपित तालिका के कक्ष में विषय-सूची नहीं डाली जा सकती।"
 
-msgid "Special Characters"
-msgstr "विशेष वर्ण"
+msgid "Symbols"
+msgstr "चिह्न"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1614,11 +1614,11 @@ msgstr "_एंकर डालें..."
 msgid "Insert an Anchor"
 msgstr "एक एंकर डालें"
 
-msgid "Canvas _Editing Mode"
-msgstr "कैनवास संपादन मोड"
+msgid "Drawing Mod_e"
+msgstr "रेखाचित्र मोड"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "कैनवास संपादन मोड चालू/बंद करें"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "रेखाचित्र मोड चालू/बंद करें"
 
 msgid "Insert T_OC..."
 msgstr "T_OC डालें..."
@@ -1632,8 +1632,8 @@ msgstr "टाइमस्टैम्_प डालें"
 msgid "Insert Timestamp"
 msgstr "टाइमस्टैम्प डालें"
 
-msgid "Insert _Special Character..."
-msgstr "_विशेष कैरेक्टर डालें..."
+msgid "Insert _Symbol..."
+msgstr "चिह्न डालें..."
 
 msgid "Insert a Special Character"
 msgstr "विशेष कैरेक्टर को ऐड करे"
@@ -1890,8 +1890,8 @@ msgstr "फ़ॉर्मेट लागू करें"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "कॉपी किया गया या पिछली बार इस्तेमाल किया गया फ़ॉर्मेट चयनित टेक्स्ट पर लागू करें"
 
-msgid "_Remove Formatting"
-msgstr "_स्वरूपण हटाएं"
+msgid "Clea_r Formatting"
+msgstr "फ़ॉर्मेटिंग _साफ़ करें"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "चयनित टेक्स्ट से फ़ॉर्मेटिंग हटाएं"
@@ -1902,14 +1902,14 @@ msgstr "कोड के रूप में उभारें..."
 msgid "Color the Selected Text as Code"
 msgstr "चुने हुए पाठ को कोड के रूप में रंगें"
 
-msgid "Text _Color Foreground"
-msgstr "टेक्स्ट _रंग अग्रभूमि"
+msgid "Text _Color"
+msgstr "टेक्स्ट का _रंग"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "चयनित टेक्स्ट अग्रभूमि का रंग बदलें"
 
-msgid "Text C_olor Background"
-msgstr "बैकग्राउंड टेक्स्ट  रंग"
+msgid "Highlight C_olor"
+msgstr "हाइलाइट का रंग"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "चयनित टेक्स्ट का रंग बदलें"
@@ -2034,11 +2034,11 @@ msgstr "_इंडेंट पैराग्राफ"
 msgid "Indent the Current Paragraph"
 msgstr "वर्तमान पैराग्राफ को इंडेंट करें"
 
-msgid "_Unindent Paragraph"
-msgstr "_अनइंडेंट पैराग्राफ"
+msgid "O_utdent Paragraph"
+msgstr "पैराग्राफ का इंडेंट घटाएँ"
 
-msgid "Unindent the Current Paragraph"
-msgstr "वर्तमान पैराग्राफ को अनइंडेंट करें"
+msgid "Outdent the Current Paragraph"
+msgstr "वर्तमान पैराग्राफ का इंडेंट घटाएँ"
 
 msgid "Tools"
 msgstr "उपकरण"
@@ -2058,8 +2058,8 @@ msgstr "AI एजेंटों की पहुँच स्वीकार/�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "खुले दस्तावेज़ तक AI एजेंटों (MCP) की पहुँच स्वीकार या अस्वीकार करें"
 
-msgid "_Re-OCR All Images"
-msgstr "सभी छवियों का OCR दोबारा करें"
+msgid "Scan _Text in All Images"
+msgstr "सभी छवियों का पाठ स्कैन करें"
 
 msgid "Re-run OCR on All Images"
 msgstr "सभी छवियाँ OCR से फिर पढ़ें"
@@ -2561,14 +2561,14 @@ msgstr "_लिंक संपादित करें..."
 msgid "Edit the Link Associated to the Image"
 msgstr "छवि से संबद्ध लिंक संपादित करें"
 
-msgid "D_ismiss Link"
-msgstr "लिंक खारिज करें"
+msgid "Remove L_ink"
+msgstr "लिंक हटाएँ"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "छवि से संबद्ध लिंक को खारिज करें"
+msgid "Remove the Link of the Image"
+msgstr "छवि का लिंक हटाएँ"
 
-msgid "_OCR This Image"
-msgstr "इस छवि का OCR"
+msgid "Scan _Text in Image"
+msgstr "छवि का पाठ स्कैन करें"
 
 msgid "Run OCR on This Image"
 msgstr "इस छवि का पाठ OCR से पढ़ें"
@@ -2582,8 +2582,8 @@ msgstr "_प्रतिरूप जोड़ना"
 msgid "Copy the Selected Link"
 msgstr "चयनित लिंक को कॉपी करें"
 
-msgid "Dismiss the Selected Link"
-msgstr "चयनित लिंक को खारिज करें"
+msgid "Remove the Selected Link"
+msgstr "चयनित लिंक हटाएँ"
 
 msgid "Theme"
 msgstr "थीम"
@@ -2999,8 +2999,8 @@ msgstr "गलत पासवर्ड"
 msgid "Failed to restore the content of the area."
 msgstr "क्षेत्र की सामग्री बहाल नहीं हो सकी।"
 
-msgid "Canvas Editing Mode"
-msgstr "कैनवास संपादन मोड"
+msgid "Drawing Mode"
+msgstr "रेखाचित्र मोड"
 
 msgid "Stop"
 msgstr "रोकें"
@@ -3238,8 +3238,8 @@ msgstr "कॉलम जोड़ें"
 msgid "Remove Link"
 msgstr "लिंक हटाएँ"
 
-msgid "Rescan"
-msgstr "फिर से स्कैन करें"
+msgid "Scan Text"
+msgstr "पाठ स्कैन करें"
 
 msgid "Save As"
 msgstr "इस रूप सहेजें"

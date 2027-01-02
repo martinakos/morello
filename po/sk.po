@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Vloženie obsahu do bunky formátovanej tabuľky nie je podporované."
 
-msgid "Special Characters"
-msgstr "Špeciálne znaky"
+msgid "Symbols"
+msgstr "Symboly"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1624,11 +1624,11 @@ msgstr "Vložiť kotvu..."
 msgid "Insert an Anchor"
 msgstr "Vložiť kotvu"
 
-msgid "Canvas _Editing Mode"
-msgstr "_Režim úprav plátien"
+msgid "Drawing Mod_e"
+msgstr "_Režim kresby"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Zapnúť/vypnúť režim úprav plátien"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Zapnúť/vypnúť režim kresby"
 
 msgid "Insert T_OC..."
 msgstr "Vložiť obsah..."
@@ -1642,8 +1642,8 @@ msgstr "Vložiť časovú pečiatku"
 msgid "Insert Timestamp"
 msgstr "Vložiť časovú pečiatku"
 
-msgid "Insert _Special Character..."
-msgstr "Vložiť špeciálny znak..."
+msgid "Insert _Symbol..."
+msgstr "Vložiť symbol..."
 
 msgid "Insert a Special Character"
 msgstr "Vložiť špeciálny znak"
@@ -1900,8 +1900,8 @@ msgstr "Použiť formát"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Použiť skopírovaný alebo naposledy použitý formát na vybraný text"
 
-msgid "_Remove Formatting"
-msgstr "Odstrániť formátovanie"
+msgid "Clea_r Formatting"
+msgstr "Vyčistiť formátovanie"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Odstrániť formátovanie vybraného textu"
@@ -1912,14 +1912,14 @@ msgstr "_Zvýrazniť ako kód..."
 msgid "Color the Selected Text as Code"
 msgstr "Zafarbiť vybraný text ako kód"
 
-msgid "Text _Color Foreground"
-msgstr "Farba písma"
+msgid "Text _Color"
+msgstr "Farba textu"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Zmeniť farbu vybraného textu"
 
-msgid "Text C_olor Background"
-msgstr "Farba pozadia textu"
+msgid "Highlight C_olor"
+msgstr "Farba zvýraznenia"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Zmeniť farbu pozadia vybraného textu"
@@ -2044,11 +2044,11 @@ msgstr "Odsadiť odsek"
 msgid "Indent the Current Paragraph"
 msgstr "Odsadiť súčasný odsek"
 
-msgid "_Unindent Paragraph"
-msgstr "Zrušiť odsadenie odseku"
+msgid "O_utdent Paragraph"
+msgstr "Zmenšiť odsadenie odseku"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Zrušiť odsadenie súčasného odseku"
+msgid "Outdent the Current Paragraph"
+msgstr "Zmenšiť odsadenie súčasného odseku"
 
 msgid "Tools"
 msgstr "Nástroje"
@@ -2068,8 +2068,8 @@ msgstr "_Povoliť/odmietnuť prístup agentom AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Povoliť alebo odmietnuť agentom AI (MCP) prístup k otvorenému dokumentu"
 
-msgid "_Re-OCR All Images"
-msgstr "_Zopakovať OCR všetkých obrázkov"
+msgid "Scan _Text in All Images"
+msgstr "Skenovať text vo všetkých obrá_zkoch"
 
 msgid "Re-run OCR on All Images"
 msgstr "Znova prečítať všetky obrázky pomocou OCR"
@@ -2569,14 +2569,14 @@ msgstr "Upraviť odkaz..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Upraviť odkaz priradený k obrázku"
 
-msgid "D_ismiss Link"
-msgstr "Zrušiť odkaz"
+msgid "Remove L_ink"
+msgstr "Odstrániť odkaz"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Zrušiť odkaz priradený k obrázku"
+msgid "Remove the Link of the Image"
+msgstr "Odstrániť odkaz obrázka"
 
-msgid "_OCR This Image"
-msgstr "_OCR tohto obrázka"
+msgid "Scan _Text in Image"
+msgstr "Skenovať text v _obrázku"
 
 msgid "Run OCR on This Image"
 msgstr "Prečítať text tohto obrázka pomocou OCR"
@@ -2590,8 +2590,8 @@ msgstr "Kopírovať odkaz"
 msgid "Copy the Selected Link"
 msgstr "Kopírovať označený odkaz"
 
-msgid "Dismiss the Selected Link"
-msgstr "Odmietnuť vybraný odkaz"
+msgid "Remove the Selected Link"
+msgstr "Odstrániť vybraný odkaz"
 
 msgid "Theme"
 msgstr "Téma"
@@ -3007,8 +3007,8 @@ msgstr "Nesprávne heslo"
 msgid "Failed to restore the content of the area."
 msgstr "Obsah oblasti sa nepodarilo obnoviť."
 
-msgid "Canvas Editing Mode"
-msgstr "Režim úprav plátien"
+msgid "Drawing Mode"
+msgstr "Režim kresby"
 
 msgid "Stop"
 msgstr "Zastaviť"
@@ -3252,8 +3252,8 @@ msgstr "Pridať stĺpec"
 msgid "Remove Link"
 msgstr "Odstrániť odkaz"
 
-msgid "Rescan"
-msgstr "Znova naskenovať"
+msgid "Scan Text"
+msgstr "Skenovať text"
 
 msgid "Save As"
 msgstr "Uložiť ako"

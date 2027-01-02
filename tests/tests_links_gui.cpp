@@ -263,7 +263,7 @@ TEST_F(LinksGuiTest, MenuOfALinkInACell)
     const std::string before = "<webs https://a.com:https://a.com> one |";
     ASSERT_EQ(before, page());
     CtDialogs::set_no_gui(false);
-    const std::vector<std::string> linkEntries{"Edit Link...", "Copy Link", "Dismiss Link"};
+    const std::vector<std::string> linkEntries{"Edit Link...", "Copy Link", "Remove Link"};
     const std::vector<std::string> onText = cell_menu(15);
     ASSERT_FALSE(onText.empty());
     for (const std::string& entry : linkEntries) EXPECT_FALSE(vec::exists(onText, entry)) << entry;
@@ -272,7 +272,7 @@ TEST_F(LinksGuiTest, MenuOfALinkInACell)
     EXPECT_EQ(expected, cell_menu(2));
 
     const size_t stepsBefore = steps();
-    (void)cell_menu(2, "Dismiss Link");
+    (void)cell_menu(2, "Remove Link");
     new_step();
     EXPECT_EQ("https://a.com one |", page());
     EXPECT_EQ("https://a.com one |", model());

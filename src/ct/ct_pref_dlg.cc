@@ -387,7 +387,7 @@ void CtPrefDlg::_symbols(QVBoxLayout* pPage)
     pText->setFixedHeight(90);
     auto pLabelColumn = new QVBoxLayout;
     pLabelColumn->addStretch();
-    pLabelColumn->addWidget(new QLabel{_("Special Characters")});
+    pLabelColumn->addWidget(new QLabel{_("Symbols")});
     pLabelColumn->addWidget(pReset, 0, Qt::AlignCenter);
     pLabelColumn->addStretch();
     pRow->addLayout(pLabelColumn);

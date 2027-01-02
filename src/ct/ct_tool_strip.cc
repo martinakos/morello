@@ -583,7 +583,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"nodes_all_expand", _("Expand All")}, {"nodes_all_collapse", _("Collapse All")}, {"toggle_fullscreen", _("Full Screen")},
         {"zoom_in", _("Zoom In")}, {"zoom_out", _("Zoom Out")}, {"zoom_reset", CtString{"100%"}},
         {"table_row_add", _("Add Row")}, {"table_column_add", _("Add Column")},
-        {"img_link_edit", _("Link")}, {"img_link_dismiss", _("Remove Link")}, {"img_ocr", _("Rescan")},
+        {"img_link_edit", _("Link")}, {"img_link_dismiss", _("Remove Link")}, {"img_ocr", _("Scan Text")},
         {"img_save", _("Save As")}, {"img_cut", _("Cut")}, {"img_copy", _("Copy")}, {"img_crop", _("Crop")}, {"img_del", _("Delete")},
         {"ct_open_file", _("Open")}, {"ct_save", _("Save")}, {"act_undo", _("Undo")}, {"act_redo", _("Redo")}, {"export_pdf", _("PDF")}, {"find_in_allnodes", _("Find")},
     };

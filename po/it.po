@@ -62,8 +62,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Non è possibile inserire un indice in una cella di tabella avanzata."
 
-msgid "Special Characters"
-msgstr "Caratteri speciali"
+msgid "Symbols"
+msgstr "Simboli"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1621,11 +1621,11 @@ msgstr "Inserisci _ancora..."
 msgid "Insert an Anchor"
 msgstr "Inserisci un'ancora"
 
-msgid "Canvas _Editing Mode"
-msgstr "Modalit_à di modifica delle aree di disegno"
+msgid "Drawing Mod_e"
+msgstr "Modalit_à disegno"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Attiva/disattiva la modalità di modifica delle aree di disegno"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Attiva/disattiva la modalità disegno"
 
 msgid "Insert T_OC..."
 msgstr "Inserisci in_dice..."
@@ -1639,8 +1639,8 @@ msgstr "Inserisci marca tempo_rale"
 msgid "Insert Timestamp"
 msgstr "Inserisci marca temporale"
 
-msgid "Insert _Special Character..."
-msgstr "Inserisci carattere _speciale..."
+msgid "Insert _Symbol..."
+msgstr "Inserisci _simbolo..."
 
 msgid "Insert a Special Character"
 msgstr "Inserisci un carattere speciale"
@@ -1897,8 +1897,8 @@ msgstr "Applica formato"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Applica il formato copiato, o l'ultimo usato, al testo selezionato"
 
-msgid "_Remove Formatting"
-msgstr "_Rimuovi formattazione"
+msgid "Clea_r Formatting"
+msgstr "Pulisci fo_rmattazione"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Rimuovi la formattazione dal testo selezionato"
@@ -1909,14 +1909,14 @@ msgstr "E_videnzia come codice..."
 msgid "Color the Selected Text as Code"
 msgstr "Colora come codice il testo selezionato"
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr "_Colore del testo"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Cambia il colore del testo selezionato"
 
-msgid "Text C_olor Background"
-msgstr "Colore dello _sfondo del testo"
+msgid "Highlight C_olor"
+msgstr "Colore di evidenziazione"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Cambia il colore dello sfondo del testo selezionato"
@@ -2041,11 +2041,11 @@ msgstr "R_ientro del paragrafo"
 msgid "Indent the Current Paragraph"
 msgstr "Rientra il paragrafo corrente"
 
-msgid "_Unindent Paragraph"
-msgstr "Rim_uovi rientro del paragrafo"
+msgid "O_utdent Paragraph"
+msgstr "Rid_uci rientro del paragrafo"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Rimuovi il rientro del paragrafo corrente"
+msgid "Outdent the Current Paragraph"
+msgstr "Riduci il rientro del paragrafo corrente"
 
 msgid "Tools"
 msgstr "Strumenti"
@@ -2065,8 +2065,8 @@ msgstr "_Consenti/nega l'accesso agli agenti IA"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Consenti o nega agli agenti IA (MCP) l'accesso al documento aperto"
 
-msgid "_Re-OCR All Images"
-msgstr "_Ripeti OCR di tutte le immagini"
+msgid "Scan _Text in All Images"
+msgstr "Scansiona testo di tutte le immagini"
 
 msgid "Re-run OCR on All Images"
 msgstr "Rileggi con OCR tutte le immagini"
@@ -2567,14 +2567,14 @@ msgstr "_Modifica collegamento..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Modifica il collegamento associato all'immagine"
 
-msgid "D_ismiss Link"
-msgstr "_Annulla collegamento"
+msgid "Remove L_ink"
+msgstr "Rimuovi link"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Annulla il collegamento associato all'immagine"
+msgid "Remove the Link of the Image"
+msgstr "Rimuovi il link dell'immagine"
 
-msgid "_OCR This Image"
-msgstr "_OCR di questa immagine"
+msgid "Scan _Text in Image"
+msgstr "Scansi_ona testo dell'immagine"
 
 msgid "Run OCR on This Image"
 msgstr "Leggi con OCR il testo di questa immagine"
@@ -2588,8 +2588,8 @@ msgstr "_Copia collegamento"
 msgid "Copy the Selected Link"
 msgstr "Copia il collegamento selezionato"
 
-msgid "Dismiss the Selected Link"
-msgstr "Annulla il collegamento selezionato"
+msgid "Remove the Selected Link"
+msgstr "Rimuovi il link selezionato"
 
 msgid "Theme"
 msgstr "Tema"
@@ -3005,8 +3005,8 @@ msgstr "Password errata"
 msgid "Failed to restore the content of the area."
 msgstr "Impossibile ripristinare il contenuto dell'area."
 
-msgid "Canvas Editing Mode"
-msgstr "Modalità di modifica delle aree di disegno"
+msgid "Drawing Mode"
+msgstr "Modalità disegno"
 
 msgid "Stop"
 msgstr "Ferma"
@@ -3253,8 +3253,8 @@ msgstr "Aggiungi colonna"
 msgid "Remove Link"
 msgstr "Rimuovi link"
 
-msgid "Rescan"
-msgstr "Riscansiona"
+msgid "Scan Text"
+msgstr "Scansiona testo"
 
 msgid "Save As"
 msgstr "Salva come"

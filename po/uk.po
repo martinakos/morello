@@ -70,8 +70,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Вставлення змісту в комірку форматованої таблиці не підтримується."
 
-msgid "Special Characters"
-msgstr "Спеціальні символи"
+msgid "Symbols"
+msgstr "Символи"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1621,11 +1621,11 @@ msgstr "Вставити якір..."
 msgid "Insert an Anchor"
 msgstr "Вставити якір"
 
-msgid "Canvas _Editing Mode"
-msgstr "_Режим редагування полотен"
+msgid "Drawing Mod_e"
+msgstr "_Режим малюнка"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Увімкнути/вимкнути режим редагування полотен"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Увімкнути/вимкнути режим малюнка"
 
 msgid "Insert T_OC..."
 msgstr "Вставити таблицю змісту..."
@@ -1639,7 +1639,7 @@ msgstr "Вставити дату"
 msgid "Insert Timestamp"
 msgstr "Вставити дату"
 
-msgid "Insert _Special Character..."
+msgid "Insert _Symbol..."
 msgstr "Вставити символ..."
 
 msgid "Insert a Special Character"
@@ -1897,8 +1897,8 @@ msgstr "Застосувати формат"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Застосувати скопійований або останній використаний формат до виділеного тексту"
 
-msgid "_Remove Formatting"
-msgstr "Прибрати форматування"
+msgid "Clea_r Formatting"
+msgstr "Очистити форматування"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Прибрати форматування тексту"
@@ -1909,14 +1909,14 @@ msgstr "_Підсвітити як код..."
 msgid "Color the Selected Text as Code"
 msgstr "Розфарбувати вибраний текст як код"
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr "Колір тексту"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Змінити колір тексту"
 
-msgid "Text C_olor Background"
-msgstr "Колір фону"
+msgid "Highlight C_olor"
+msgstr "Колір виділення"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Змінити колір фону тексту"
@@ -2041,11 +2041,11 @@ msgstr "Додати відступ параграфа"
 msgid "Indent the Current Paragraph"
 msgstr "Додати відступ параграфа"
 
-msgid "_Unindent Paragraph"
-msgstr "Прибрати відступ параграфа"
+msgid "O_utdent Paragraph"
+msgstr "Зменшити відступ параграфа"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Прибрати відступ параграфа"
+msgid "Outdent the Current Paragraph"
+msgstr "Зменшити відступ поточного параграфа"
 
 msgid "Tools"
 msgstr "Панель інструментів"
@@ -2065,8 +2065,8 @@ msgstr "_Дозволити/заборонити доступ агентам Ш�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Дозволити або заборонити агентам ШІ (MCP) доступ до відкритого документа"
 
-msgid "_Re-OCR All Images"
-msgstr "_Повторити OCR усіх зображень"
+msgid "Scan _Text in All Images"
+msgstr "Сканувати текст усіх зображень"
 
 msgid "Re-run OCR on All Images"
 msgstr "Знову прочитати за допомогою OCR усі зображення"
@@ -2566,14 +2566,14 @@ msgstr "Редагувати посилання..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Редагувати посилання зв'язане з зображенням"
 
-msgid "D_ismiss Link"
-msgstr "Забути посилання"
+msgid "Remove L_ink"
+msgstr "Без посилання"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Забути посилання зв'язане з зображенням"
+msgid "Remove the Link of the Image"
+msgstr "Прибрати посилання зображення"
 
-msgid "_OCR This Image"
-msgstr "_OCR цього зображення"
+msgid "Scan _Text in Image"
+msgstr "Сканувати текст зображення"
 
 msgid "Run OCR on This Image"
 msgstr "Прочитати текст цього зображення за допомогою OCR"
@@ -2587,8 +2587,8 @@ msgstr "Копіювати посилання"
 msgid "Copy the Selected Link"
 msgstr "Копіювати виділене посилання"
 
-msgid "Dismiss the Selected Link"
-msgstr "Забути виділене посилання"
+msgid "Remove the Selected Link"
+msgstr "Прибрати виділене посилання"
 
 msgid "Theme"
 msgstr "Тема"
@@ -3004,8 +3004,8 @@ msgstr "Неправильний пароль"
 msgid "Failed to restore the content of the area."
 msgstr "Не вдалося відновити вміст області."
 
-msgid "Canvas Editing Mode"
-msgstr "Режим редагування полотен"
+msgid "Drawing Mode"
+msgstr "Режим малюнка"
 
 msgid "Stop"
 msgstr "Зупинити"
@@ -3248,8 +3248,8 @@ msgstr "Додати стовпець"
 msgid "Remove Link"
 msgstr "Без посилання"
 
-msgid "Rescan"
-msgstr "Сканувати знову"
+msgid "Scan Text"
+msgstr "Сканувати текст"
 
 msgid "Save As"
 msgstr "Зберегти як"

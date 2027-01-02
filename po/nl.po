@@ -67,8 +67,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Een inhoudsopgave invoegen in een cel van een uitgebreide tabel wordt niet ondersteund."
 
-msgid "Special Characters"
-msgstr "Speciale tekens"
+msgid "Symbols"
+msgstr "Symbolen"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1621,11 +1621,11 @@ msgstr "_Anker invoegen..."
 msgid "Insert an Anchor"
 msgstr "Een anker invoegen"
 
-msgid "Canvas _Editing Mode"
-msgstr "Be_werkingsmodus voor tekenvlakken"
+msgid "Drawing Mod_e"
+msgstr "Tekeningmodus"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Bewerkingsmodus voor tekenvlakken in-/uitschakelen"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Tekeningmodus in-/uitschakelen"
 
 msgid "Insert T_OC..."
 msgstr "Inh_oudsopgave invoegen..."
@@ -1639,8 +1639,8 @@ msgstr "Een tijdstem_pel invoegen"
 msgid "Insert Timestamp"
 msgstr "Een tijdstempel invoegen"
 
-msgid "Insert _Special Character..."
-msgstr "_Speciaal teken invoegen..."
+msgid "Insert _Symbol..."
+msgstr "_Symbool invoegen..."
 
 msgid "Insert a Special Character"
 msgstr "Een speciaal teken invoegen"
@@ -1897,8 +1897,8 @@ msgstr "Opmaak toepassen"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "De gekopieerde of laatst gebruikte opmaak toepassen op de geselecteerde tekst"
 
-msgid "_Remove Formatting"
-msgstr "_Opmaak verwijderen"
+msgid "Clea_r Formatting"
+msgstr "_Opmaak wissen"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Alle opmaak van geselecteerde tekst verwijderen"
@@ -1910,15 +1910,15 @@ msgid "Color the Selected Text as Code"
 msgstr "De geselecteerde tekst als code kleuren"
 
 # Change English source to: "Text_color"?
-msgid "Text _Color Foreground"
-msgstr "Tekstkleur voorgrond"
+msgid "Text _Color"
+msgstr "Tekstkleur"
 
 # Change English source to: "Change the textcolor of the selected text"
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Tekstkleur van de geselecteerde tekst wijzigen"
 
-msgid "Text C_olor Background"
-msgstr "Tekst achtergrondkleur"
+msgid "Highlight C_olor"
+msgstr "Markeerkleur"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Achtergrondkleur van geselecteerde tekst wijzigen"
@@ -2043,11 +2043,11 @@ msgstr "Alinea _inspringen"
 msgid "Indent the Current Paragraph"
 msgstr "De huidige alinea inspringen"
 
-msgid "_Unindent Paragraph"
-msgstr "Alinea niet inspringen"
+msgid "O_utdent Paragraph"
+msgstr "Alinea uitspringen"
 
-msgid "Unindent the Current Paragraph"
-msgstr "De huidige alinea niet inspringen"
+msgid "Outdent the Current Paragraph"
+msgstr "De huidige alinea laten uitspringen"
 
 msgid "Tools"
 msgstr "Hulpmiddelen"
@@ -2067,8 +2067,8 @@ msgstr "_Toegang voor AI-agenten toestaan/weigeren"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "AI-agenten (MCP) toegang tot het geopende document toestaan of weigeren"
 
-msgid "_Re-OCR All Images"
-msgstr "OCR _van alle afbeeldingen herhalen"
+msgid "Scan _Text in All Images"
+msgstr "Tekst in alle afbeeldingen scannen"
 
 msgid "Re-run OCR on All Images"
 msgstr "Alle afbeeldingen opnieuw met OCR lezen"
@@ -2570,14 +2570,14 @@ msgstr "Koppeling _wijzigen..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Wijzig de koppeling geassocieerd met de afbeelding"
 
-msgid "D_ismiss Link"
-msgstr "Koppeling afwijzen"
+msgid "Remove L_ink"
+msgstr "Link verwijderen"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "De koppeling geassocieerd met afbeelding verwijderen"
+msgid "Remove the Link of the Image"
+msgstr "De link van de afbeelding verwijderen"
 
-msgid "_OCR This Image"
-msgstr "_OCR van deze afbeelding"
+msgid "Scan _Text in Image"
+msgstr "Tekst in afbeelding scannen"
 
 msgid "Run OCR on This Image"
 msgstr "De tekst van deze afbeelding met OCR lezen"
@@ -2591,8 +2591,8 @@ msgstr "Koppeling kopiëren"
 msgid "Copy the Selected Link"
 msgstr "Geselecteerde koppeling kopiëren"
 
-msgid "Dismiss the Selected Link"
-msgstr "Geselecteerde afbeelding afwijzen"
+msgid "Remove the Selected Link"
+msgstr "De geselecteerde link verwijderen"
 
 msgid "Theme"
 msgstr "Thema"
@@ -3008,8 +3008,8 @@ msgstr "Verkeerd wachtwoord"
 msgid "Failed to restore the content of the area."
 msgstr "De inhoud van het gebied kon niet worden hersteld."
 
-msgid "Canvas Editing Mode"
-msgstr "Bewerkingsmodus voor tekenvlakken"
+msgid "Drawing Mode"
+msgstr "Tekeningmodus"
 
 msgid "Stop"
 msgstr "Stoppen"
@@ -3255,8 +3255,8 @@ msgstr "Kolom toevoegen"
 msgid "Remove Link"
 msgstr "Link verwijderen"
 
-msgid "Rescan"
-msgstr "Opnieuw scannen"
+msgid "Scan Text"
+msgstr "Tekst scannen"
 
 msgid "Save As"
 msgstr "Opslaan als"

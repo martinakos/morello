@@ -64,8 +64,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "வடிவமைத்த அட்டவணையின் கலத்தில் பொருளடக்கத்தைச் செருக முடியாது."
 
-msgid "Special Characters"
-msgstr "சிறப்பு எழுத்துக்கள்"
+msgid "Symbols"
+msgstr "குறியீடுகள்"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1616,11 +1616,11 @@ msgstr "நங்கூரத்தைச் செருகு..."
 msgid "Insert an Anchor"
 msgstr "ஒரு நங்கூரத்தைச் செருகவும்"
 
-msgid "Canvas _Editing Mode"
-msgstr "வரைதளத் திருத்தப் பயன்முறை"
+msgid "Drawing Mod_e"
+msgstr "வரைபடப் பயன்முறை"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "வரைதளத் திருத்தப் பயன்முறையை இயக்கு/நிறுத்து"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "வரைபடப் பயன்முறையை இயக்கு/நிறுத்து"
 
 msgid "Insert T_OC..."
 msgstr "பொருளடக்கம் செருகு..."
@@ -1634,8 +1634,8 @@ msgstr "தேதி/நேர முத்திரையைச் செரு
 msgid "Insert Timestamp"
 msgstr "தேதி/நேர முத்திரையைச் செருகவும்"
 
-msgid "Insert _Special Character..."
-msgstr "சிறப்பு எழுத்தைச் செருகு..."
+msgid "Insert _Symbol..."
+msgstr "குறியீட்டைச் செருகு..."
 
 msgid "Insert a Special Character"
 msgstr "ஒரு சிறப்பு எழுத்தைச் செருகவும்"
@@ -1892,8 +1892,8 @@ msgstr "வடிவத்தைப் பயன்படுத்து"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "நகலெடுத்த அல்லது கடைசியாகப் பயன்படுத்திய வடிவத்தைத் தேர்ந்தெடுத்த உரைக்குப் பயன்படுத்து"
 
-msgid "_Remove Formatting"
-msgstr "வடிவமைப்பை அகற்று"
+msgid "Clea_r Formatting"
+msgstr "வடிவமைப்பை அழி"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "தேர்ந்தெடுக்கப்பட்ட உரையிலிருந்து வடிவமைப்பை அகற்றவும்"
@@ -1904,14 +1904,14 @@ msgstr "நிரல் குறியீடாக முன்னிலைப�
 msgid "Color the Selected Text as Code"
 msgstr "தேர்ந்தெடுத்த உரையை நிரல் குறியீடாக வண்ணமிடு"
 
-msgid "Text _Color Foreground"
-msgstr "உரை வண்ண முன்பக்கம்"
+msgid "Text _Color"
+msgstr "உரை நிறம்"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "தேர்ந்தெடுக்கப்பட்ட உரையின் முன்புறத்தின் நிறத்தை மாற்றவும்"
 
-msgid "Text C_olor Background"
-msgstr "உரை வண்ண பின்னணி"
+msgid "Highlight C_olor"
+msgstr "தனிப்படுத்தல் நிறம்"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "தேர்ந்தெடுக்கப்பட்ட உரை பின்னணியின் நிறத்தை மாற்றவும்"
@@ -2036,11 +2036,11 @@ msgstr "பத்தியை உள்தள்ளு"
 msgid "Indent the Current Paragraph"
 msgstr "தற்போதைய பத்தியை உள்தள்ளு"
 
-msgid "_Unindent Paragraph"
-msgstr "பத்தியை வெளிதள்ளு"
+msgid "O_utdent Paragraph"
+msgstr "பத்தியை வெளித்தள்ளு"
 
-msgid "Unindent the Current Paragraph"
-msgstr "தற்போதைய பத்தியை வெளிதள்ளு"
+msgid "Outdent the Current Paragraph"
+msgstr "தற்போதைய பத்தியை வெளித்தள்ளு"
 
 msgid "Tools"
 msgstr "கருவிகள்"
@@ -2060,8 +2060,8 @@ msgstr "AI முகவர்களின் அணுகலை அனுமத�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "திறந்த ஆவணத்தை AI முகவர்கள் (MCP) அணுகுவதை அனுமதி அல்லது மறு"
 
-msgid "_Re-OCR All Images"
-msgstr "எல்லாப் படங்களுக்கும் OCR ஐ மீண்டும் செய்"
+msgid "Scan _Text in All Images"
+msgstr "எல்லாப் படங்களின் உரையை வருடு"
 
 msgid "Re-run OCR on All Images"
 msgstr "எல்லாப் படங்களையும் OCR ஆல் மீண்டும் படி"
@@ -2561,14 +2561,14 @@ msgstr "இணைப்பைத் திருத்து..."
 msgid "Edit the Link Associated to the Image"
 msgstr "படத்துடன் தொடர்புடைய இணைப்பைத் திருத்து"
 
-msgid "D_ismiss Link"
+msgid "Remove L_ink"
 msgstr "இணைப்பை நீக்கு"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "படத்துடன் தொடர்புடைய இணைப்பை நீக்கு"
+msgid "Remove the Link of the Image"
+msgstr "படத்தின் இணைப்பை நீக்கு"
 
-msgid "_OCR This Image"
-msgstr "இந்தப் படத்திற்கு OCR"
+msgid "Scan _Text in Image"
+msgstr "படத்தின் உரையை வருடு"
 
 msgid "Run OCR on This Image"
 msgstr "இந்தப் படத்தின் உரையை OCR ஆல் படி"
@@ -2582,7 +2582,7 @@ msgstr "இணைப்பை நகலெடு"
 msgid "Copy the Selected Link"
 msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப்பை நகலெடு"
 
-msgid "Dismiss the Selected Link"
+msgid "Remove the Selected Link"
 msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப்பை நீக்கு"
 
 msgid "Theme"
@@ -2999,8 +2999,8 @@ msgstr "தவறான கடவுச்சொல்"
 msgid "Failed to restore the content of the area."
 msgstr "பகுதியின் உள்ளடக்கத்தை மீட்டெடுக்க முடியவில்லை."
 
-msgid "Canvas Editing Mode"
-msgstr "வரைதளத் திருத்தப் பயன்முறை"
+msgid "Drawing Mode"
+msgstr "வரைபடப் பயன்முறை"
 
 msgid "Stop"
 msgstr "நிறுத்து"
@@ -3246,8 +3246,8 @@ msgstr "புதிய நெடுவரிசை"
 msgid "Remove Link"
 msgstr "இணைப்பை நீக்கு"
 
-msgid "Rescan"
-msgstr "மீண்டும் வருடு"
+msgid "Scan Text"
+msgstr "உரையை வருடு"
 
 msgid "Save As"
 msgstr "வேறாகச் சேமி"

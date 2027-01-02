@@ -68,8 +68,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Vložení obsahu do buňky formátované tabulky není podporováno."
 
-msgid "Special Characters"
-msgstr "Zvláštní znaky"
+msgid "Symbols"
+msgstr "Symboly"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -751,7 +751,7 @@ msgid "Border Color"
 msgstr "Barva ohraničení"
 
 msgid "Clear"
-msgstr "Vyprázdnit"
+msgstr "Vymazat"
 
 msgid "Background Color"
 msgstr "Barva pozadí"
@@ -1623,11 +1623,11 @@ msgstr "Vložit _kotvu..."
 msgid "Insert an Anchor"
 msgstr "Vložit jednu kotvu"
 
-msgid "Canvas _Editing Mode"
-msgstr "Režim _úprav pláten"
+msgid "Drawing Mod_e"
+msgstr "Režim kresby"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Zapnout/vypnout režim úprav pláten"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Zapnout/vypnout režim kresby"
 
 msgid "Insert T_OC..."
 msgstr "Vložit obs_ah..."
@@ -1641,8 +1641,8 @@ msgstr "Vložit časové _razítko"
 msgid "Insert Timestamp"
 msgstr "Vložit časové razítko"
 
-msgid "Insert _Special Character..."
-msgstr "Vložit _zvláštní znak..."
+msgid "Insert _Symbol..."
+msgstr "Vložit symbol..."
 
 msgid "Insert a Special Character"
 msgstr "Vložit zvláštní znak"
@@ -1901,8 +1901,8 @@ msgstr "Použít formát"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Použít zkopírovaný nebo naposledy použitý formát na vybraný text"
 
-msgid "_Remove Formatting"
-msgstr "_Odstranit formátování"
+msgid "Clea_r Formatting"
+msgstr "Vymazat f_ormátování"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Odstranit formátování z vybraného textu"
@@ -1913,14 +1913,14 @@ msgstr "Zvýraznit _jako kód..."
 msgid "Color the Selected Text as Code"
 msgstr "Obarvit vybraný text jako kód"
 
-msgid "Text _Color Foreground"
-msgstr "_Barva písma"
+msgid "Text _Color"
+msgstr "_Barva textu"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Změnit barvu písma u vybraného textu"
 
-msgid "Text C_olor Background"
-msgstr "Barva _pozadí"
+msgid "Highlight C_olor"
+msgstr "Barva zvýraznění"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Změnit barvu pozadí u vybraného textu"
@@ -2048,11 +2048,11 @@ msgstr "_Odsadit odstavec"
 msgid "Indent the Current Paragraph"
 msgstr "Odsadit nynější odstavec"
 
-msgid "_Unindent Paragraph"
-msgstr "_Zrušit odsazení odstavce"
+msgid "O_utdent Paragraph"
+msgstr "_Zmenšit odsazení odstavce"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Zrušit odsazení nynějšího odstavce"
+msgid "Outdent the Current Paragraph"
+msgstr "Zmenšit odsazení nynějšího odstavce"
 
 msgid "Tools"
 msgstr "Nástroje"
@@ -2072,8 +2072,8 @@ msgstr "Povolit/_odepřít přístup agentům AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Povolit nebo odepřít agentům AI (MCP) přístup k otevřenému dokumentu"
 
-msgid "_Re-OCR All Images"
-msgstr "_Zopakovat OCR všech obrázků"
+msgid "Scan _Text in All Images"
+msgstr "Načíst text ve všech obrá_zcích"
 
 msgid "Re-run OCR on All Images"
 msgstr "Znovu přečíst všechny obrázky pomocí OCR"
@@ -2573,14 +2573,14 @@ msgstr "Upravit _odkaz..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Upravit odkaz spojený s obrázkem"
 
-msgid "D_ismiss Link"
-msgstr "_Odmítnout odkaz"
+msgid "Remove L_ink"
+msgstr "_Odebrat odkaz"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Odmítnout odkaz spojený s obrázkem"
+msgid "Remove the Link of the Image"
+msgstr "Odebrat odkaz obrázku"
 
-msgid "_OCR This Image"
-msgstr "_OCR tohoto obrázku"
+msgid "Scan _Text in Image"
+msgstr "Načíst text v _obrázku"
 
 msgid "Run OCR on This Image"
 msgstr "Přečíst text tohoto obrázku pomocí OCR"
@@ -2594,8 +2594,8 @@ msgstr "_Kopírovat odkaz"
 msgid "Copy the Selected Link"
 msgstr "Kopírovat vybraný odkaz"
 
-msgid "Dismiss the Selected Link"
-msgstr "Odmítnout vybraný odkaz"
+msgid "Remove the Selected Link"
+msgstr "Odebrat vybraný odkaz"
 
 msgid "Theme"
 msgstr "Vzhled"
@@ -3011,8 +3011,8 @@ msgstr "Špatné heslo"
 msgid "Failed to restore the content of the area."
 msgstr "Obsah oblasti se nepodařilo obnovit."
 
-msgid "Canvas Editing Mode"
-msgstr "Režim úprav pláten"
+msgid "Drawing Mode"
+msgstr "Režim kresby"
 
 msgid "Stop"
 msgstr "Zastavit"
@@ -3257,8 +3257,8 @@ msgstr "Přidat sloupec"
 msgid "Remove Link"
 msgstr "Odebrat odkaz"
 
-msgid "Rescan"
-msgstr "Znovu načíst"
+msgid "Scan Text"
+msgstr "Načíst text"
 
 msgid "Save As"
 msgstr "Uložit jako"

@@ -53,7 +53,7 @@ std::string tag_prefix(const std::string& tag_property)
     return tag_property + "_";
 }
 
-// The properties that "Remove Formatting" removes, and that the last format remembers
+// The properties that "Clear Formatting" removes, and that the last format remembers
 const std::vector<std::string>& format_properties()
 {
     static const std::vector<std::string> properties{

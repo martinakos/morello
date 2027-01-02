@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Das Einfügen eines Inhaltsverzeichnisses in eine Zelle einer Rich-Text-Tabelle wird nicht unterstützt."
 
-msgid "Special Characters"
-msgstr "Sonderzeichen"
+msgid "Symbols"
+msgstr "Symbole"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -754,7 +754,7 @@ msgid "Border Color"
 msgstr "Rahmenfarbe"
 
 msgid "Clear"
-msgstr "Leeren"
+msgstr "Löschen"
 
 msgid "Background Color"
 msgstr "Hintergrundfarbe"
@@ -1630,11 +1630,11 @@ msgstr "_Anker einfügen..."
 msgid "Insert an Anchor"
 msgstr "Anker einfügen"
 
-msgid "Canvas _Editing Mode"
-msgstr "Bearbeitungsmodus _für Zeichenflächen"
+msgid "Drawing Mod_e"
+msgstr "Zeichnungsmodus"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Bearbeitungsmodus für Zeichenflächen ein-/ausschalten"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Zeichnungsmodus ein-/ausschalten"
 
 msgid "Insert T_OC..."
 msgstr "_Inhaltsverzeichnis einfügen..."
@@ -1648,8 +1648,8 @@ msgstr "_Zeitstempel einfügen"
 msgid "Insert Timestamp"
 msgstr "Zeitstempel einfügen"
 
-msgid "Insert _Special Character..."
-msgstr "_Sonderzeichen einfügen..."
+msgid "Insert _Symbol..."
+msgstr "_Symbol einfügen..."
 
 msgid "Insert a Special Character"
 msgstr "Sonderzeichen einfügen"
@@ -1907,8 +1907,8 @@ msgstr "Format anwenden"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Das kopierte oder zuletzt verwendete Format auf den markierten Text anwenden"
 
-msgid "_Remove Formatting"
-msgstr "Formatierung ent_fernen"
+msgid "Clea_r Formatting"
+msgstr "_Formatierung löschen"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Formatierung im markierten Text entfernen"
@@ -1919,14 +1919,14 @@ msgstr "Als C_ode hervorheben..."
 msgid "Color the Selected Text as Code"
 msgstr "Den ausgewählten Text als Code einfärben"
 
-msgid "Text _Color Foreground"
-msgstr "_Schriftfarbe..."
+msgid "Text _Color"
+msgstr "Textfarbe"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Schriftfarbe im markierten Text ändern"
 
-msgid "Text C_olor Background"
-msgstr "_Text-Hintergrundfarbe..."
+msgid "Highlight C_olor"
+msgstr "Farbe der Hervorhebung"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Hintergrundfarbe im markierten Text ändern"
@@ -2051,10 +2051,10 @@ msgstr "Absatz einrü_cken"
 msgid "Indent the Current Paragraph"
 msgstr "Aktuellen Absatz einrücken"
 
-msgid "_Unindent Paragraph"
+msgid "O_utdent Paragraph"
 msgstr "Absatz ausrüc_ken"
 
-msgid "Unindent the Current Paragraph"
+msgid "Outdent the Current Paragraph"
 msgstr "Aktuellen Absatz ausrücken"
 
 msgid "Tools"
@@ -2075,8 +2075,8 @@ msgstr "_Zugriff für KI-Agenten erlauben/verweigern"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Zugriff von KI-Agenten (MCP) auf das geöffnete Dokument erlauben oder verweigern"
 
-msgid "_Re-OCR All Images"
-msgstr "OCR _für alle Bilder wiederholen"
+msgid "Scan _Text in All Images"
+msgstr "Text in allen Bildern scannen"
 
 msgid "Re-run OCR on All Images"
 msgstr "Alle Bilder erneut mit OCR lesen"
@@ -2577,14 +2577,14 @@ msgstr "_Verknüpfung bearbeiten..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Verknüpfung zum Bild bearbeiten"
 
-msgid "D_ismiss Link"
-msgstr "Verknüpfung ent_fernen"
+msgid "Remove L_ink"
+msgstr "Link ent_fernen"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Verknüpfung zum Bild entfernen"
+msgid "Remove the Link of the Image"
+msgstr "Link des Bildes entfernen"
 
-msgid "_OCR This Image"
-msgstr "_OCR für dieses Bild"
+msgid "Scan _Text in Image"
+msgstr "Text im Bild scannen"
 
 msgid "Run OCR on This Image"
 msgstr "Den Text dieses Bildes mit OCR lesen"
@@ -2598,8 +2598,8 @@ msgstr "Verknüpfung ko_pieren"
 msgid "Copy the Selected Link"
 msgstr "Ausgewählte Verknüpfung kopieren"
 
-msgid "Dismiss the Selected Link"
-msgstr "Ausgewählte Verknüpfung entfernen"
+msgid "Remove the Selected Link"
+msgstr "Ausgewählten Link entfernen"
 
 msgid "Theme"
 msgstr "Darstellung"
@@ -3015,8 +3015,8 @@ msgstr "Falsches Passwort"
 msgid "Failed to restore the content of the area."
 msgstr "Der Inhalt des Bereichs konnte nicht wiederhergestellt werden."
 
-msgid "Canvas Editing Mode"
-msgstr "Bearbeitungsmodus für Zeichenflächen"
+msgid "Drawing Mode"
+msgstr "Zeichnungsmodus"
 
 msgid "Stop"
 msgstr "Anhalten"
@@ -3260,8 +3260,8 @@ msgstr "Spalte hinzufügen"
 msgid "Remove Link"
 msgstr "Link entfernen"
 
-msgid "Rescan"
-msgstr "Erneut scannen"
+msgid "Scan Text"
+msgstr "Text scannen"
 
 msgid "Save As"
 msgstr "Speichern unter"

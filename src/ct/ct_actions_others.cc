@@ -777,5 +777,5 @@ void CtActions::image_link_dismiss()
     if (not curr_image_anchor or curr_image_anchor->get_link().empty() or not _is_curr_node_not_read_only_or_error()) return;
     CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);
     desc.properties.erase("link");
-    object_change(curr_image_anchor, desc, "Dismiss image link");
+    object_change(curr_image_anchor, desc, "Remove image link");
 }

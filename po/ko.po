@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "서식 있는 표의 셀 안에는 목차를 넣을 수 없습니다."
 
-msgid "Special Characters"
-msgstr "특수 문자"
+msgid "Symbols"
+msgstr "기호"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1617,11 +1617,11 @@ msgstr "앵커 삽입...(_A)"
 msgid "Insert an Anchor"
 msgstr "앵커 삽입"
 
-msgid "Canvas _Editing Mode"
-msgstr "캔버스 편집 모드(_E)"
+msgid "Drawing Mod_e"
+msgstr "드로잉 모드(_E)"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "캔버스 편집 모드 켜기/끄기"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "드로잉 모드 켜기/끄기"
 
 msgid "Insert T_OC..."
 msgstr "목차 삽입...(_O)"
@@ -1635,8 +1635,8 @@ msgstr "날짜시간 삽입(_P)"
 msgid "Insert Timestamp"
 msgstr "날짜시간 삽입"
 
-msgid "Insert _Special Character..."
-msgstr "특수문자 삽입...(_S)"
+msgid "Insert _Symbol..."
+msgstr "기호 삽입(_S)..."
 
 msgid "Insert a Special Character"
 msgstr "특수문자 삽입"
@@ -1893,8 +1893,8 @@ msgstr "서식 적용"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "복사한 서식 또는 마지막으로 사용한 서식을 선택한 텍스트에 적용"
 
-msgid "_Remove Formatting"
-msgstr "서식 삭제(_R)"
+msgid "Clea_r Formatting"
+msgstr "서식 지우기(_R)"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "선택 텍스트에서 서식 제거"
@@ -1905,14 +1905,14 @@ msgstr "코드로 강조(_C)..."
 msgid "Color the Selected Text as Code"
 msgstr "선택한 텍스트를 코드로 색칠하기"
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr "글자 색(_C)"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "선택 텍스트의 글자 색 변경"
 
-msgid "Text C_olor Background"
-msgstr "글자 배경색(_O)"
+msgid "Highlight C_olor"
+msgstr "강조 색(_O)"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "선택 텍스트의 글자 배경색 변경"
@@ -2037,11 +2037,11 @@ msgstr "단락 들여쓰기(_I)"
 msgid "Indent the Current Paragraph"
 msgstr "현재 단락 들여쓰기"
 
-msgid "_Unindent Paragraph"
-msgstr "단락 반대 들여쓰기(_U)"
+msgid "O_utdent Paragraph"
+msgstr "단락 내어쓰기(_U)"
 
-msgid "Unindent the Current Paragraph"
-msgstr "현재 단락 반대 들여쓰기"
+msgid "Outdent the Current Paragraph"
+msgstr "현재 단락 내어쓰기"
 
 msgid "Tools"
 msgstr "도구"
@@ -2061,8 +2061,8 @@ msgstr "AI 에이전트 접근 허용/거부(_A)"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "열린 문서에 대한 AI 에이전트(MCP)의 접근을 허용하거나 거부"
 
-msgid "_Re-OCR All Images"
-msgstr "모든 그림 OCR 다시 실행(_R)"
+msgid "Scan _Text in All Images"
+msgstr "모든 그림의 텍스트 스캔(_R)"
 
 msgid "Re-run OCR on All Images"
 msgstr "모든 그림을 OCR로 다시 읽기"
@@ -2562,14 +2562,14 @@ msgstr "링크 편집...(_L)"
 msgid "Edit the Link Associated to the Image"
 msgstr "이미지에 연결된 링크 편집"
 
-msgid "D_ismiss Link"
-msgstr "링크 해제(_I)"
+msgid "Remove L_ink"
+msgstr "링크 제거(_I)"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "이미지에 연결된 링크를 해제"
+msgid "Remove the Link of the Image"
+msgstr "그림의 링크 제거"
 
-msgid "_OCR This Image"
-msgstr "이 그림 OCR(_O)"
+msgid "Scan _Text in Image"
+msgstr "그림의 텍스트 스캔(_O)"
 
 msgid "Run OCR on This Image"
 msgstr "이 그림의 글자를 OCR로 읽기"
@@ -2583,8 +2583,8 @@ msgstr "링크 복사(_C)"
 msgid "Copy the Selected Link"
 msgstr "선택 링크 복사"
 
-msgid "Dismiss the Selected Link"
-msgstr "선택 링크 해제"
+msgid "Remove the Selected Link"
+msgstr "선택한 링크 제거"
 
 msgid "Theme"
 msgstr "테마"
@@ -3000,8 +3000,8 @@ msgstr "잘못된 비밀번호"
 msgid "Failed to restore the content of the area."
 msgstr "영역의 내용을 되살릴 수 없습니다."
 
-msgid "Canvas Editing Mode"
-msgstr "캔버스 편집 모드"
+msgid "Drawing Mode"
+msgstr "드로잉 모드"
 
 msgid "Stop"
 msgstr "멈춤"
@@ -3245,8 +3245,8 @@ msgstr "열 추가"
 msgid "Remove Link"
 msgstr "링크 제거"
 
-msgid "Rescan"
-msgstr "다시 스캔"
+msgid "Scan Text"
+msgstr "텍스트 스캔"
 
 msgid "Save As"
 msgstr "다른 이름으로 저장"

@@ -99,13 +99,13 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Insert a Link/Edit the Underlying Link"), [pActions](){ pActions->apply_tag_link(); }});
         _add(CtMenuAction{editor_cat, "handle_anchor", "ct_anchor_insert", _("Insert _Anchor..."), "<shift><alt>a",
             _("Insert an Anchor"), [pActions](){ pActions->anchor_handle(); }});
-        _add(CtMenuAction{editor_cat, "toggle_drawing_mode", "toggle_drawing_mode", _("Canvas _Editing Mode"), "<shift><alt>w",
-            _("Toggle Canvas Editing Mode On/Off"), [pActions](){ pActions->toggle_drawing_mode(); }});
+        _add(CtMenuAction{editor_cat, "toggle_drawing_mode", "toggle_drawing_mode", _("Drawing Mod_e"), "<shift><alt>w",
+            _("Toggle Drawing Mode On/Off"), [pActions](){ pActions->toggle_drawing_mode(); }});
         _add(CtMenuAction{editor_cat, "insert_toc", "ct_index", _("Insert T_OC..."), "",
             _("Insert Table of Contents"), [pActions](){ pActions->toc_insert(); }});
         _add(CtMenuAction{editor_cat, "insert_timestamp", "ct_timestamp", _("Insert Timestam_p"), "<shift><alt>m",
             _("Insert Timestamp"), [pActions](){ pActions->timestamp_insert(); }});
-        _add(CtMenuAction{editor_cat, "insert_special_char", "ct_insert", _("Insert _Special Character..."), "",
+        _add(CtMenuAction{editor_cat, "insert_special_char", "ct_insert", _("Insert _Symbol..."), "",
             _("Insert a Special Character"), [pActions](){ pActions->special_char_insert(); }});
         _add(CtMenuAction{editor_cat, "insert_emoji", "ct_smile", _("Insert _Emoji..."), "",
             _("Insert an Emoji"), [pActions](){ pActions->emoji_insert(); }});
@@ -200,13 +200,13 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Copy the Format of the Text at the Cursor"), [pActions](){ pActions->save_tags_at_cursor_as_latest(); }});
         _add(CtMenuAction{fmt_cat, "fmt_latest", "ct_fmt-txt-latest", _("Apply Format"), "F7",
             _("Apply the Copied Format, or the Last One Used, to the Selected Text"), [pActions](){ pActions->apply_tags_latest(); }});
-        _add(CtMenuAction{fmt_cat, "fmt_rm", "ct_fmt-txt-clear", _("_Remove Formatting"), "<control><shift>r",
+        _add(CtMenuAction{fmt_cat, "fmt_rm", "ct_fmt-txt-clear", _("Clea_r Formatting"), "<control><shift>r",
             _("Remove the Formatting from the Selected Text"), [pActions](){ pActions->remove_text_formatting(); }});
         _add(CtMenuAction{fmt_cat, "fmt_highlight_code", "ct_code", _("Highlight as _Code..."), "",
             _("Color the Selected Text as Code"), [pActions](){ pActions->highlight_as_code(); }});
-        _add(CtMenuAction{fmt_cat, "fmt_color_fg", "ct_color_fg", _("Text _Color Foreground"), "<shift><alt>f",
+        _add(CtMenuAction{fmt_cat, "fmt_color_fg", "ct_color_fg", _("Text _Color"), "<shift><alt>f",
             _("Change the Color of the Selected Text Foreground"), [pActions](){ pActions->apply_tag_foreground(); }});
-        _add(CtMenuAction{fmt_cat, "fmt_color_bg", "ct_color_bg", _("Text C_olor Background"), "<shift><alt>b",
+        _add(CtMenuAction{fmt_cat, "fmt_color_bg", "ct_color_bg", _("Highlight C_olor"), "<shift><alt>b",
             _("Change the Color of the Selected Text Background"), [pActions](){ pActions->apply_tag_background(); }});
         _add(CtMenuAction{fmt_cat, "fmt_bold", "ct_fmt-txt-bold", _("Toggle _Bold Property"), "<control>b",
             _("Toggle Bold Property of the Selected Text"), [pActions](){ pActions->apply_tag_bold(); }});
@@ -248,8 +248,8 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Justify Fill the Current Paragraph"), [pActions](){ pActions->apply_tag_justify_fill(); }});
         _add(CtMenuAction{fmt_cat, "fmt_indent", "ct_fmt-indent", _("_Indent Paragraph"), "<control>greater",
             _("Indent the Current Paragraph"), [pActions](){ pActions->apply_tag_indent(); }});
-        _add(CtMenuAction{fmt_cat, "fmt_unindent", "ct_fmt-unindent", _("_Unindent Paragraph"), "<control>less",
-            _("Unindent the Current Paragraph"), [pActions](){ pActions->reduce_tag_indent(); }});
+        _add(CtMenuAction{fmt_cat, "fmt_unindent", "ct_fmt-unindent", _("O_utdent Paragraph"), "<control>less",
+            _("Outdent the Current Paragraph"), [pActions](){ pActions->reduce_tag_indent(); }});
     }
     {
         const CtString tools_cat = _("Tools");
@@ -260,7 +260,7 @@ void CtMenu::_init_actions(CtActions* pActions)
         _add(CtMenuAction{tools_cat, "toggle_agent_access", "ct_network", _("Allow/Deny _AI Agent Access"), "",
             _("Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"), [pActions](){ pActions->toggle_agent_access(); }});
 #ifdef HAVE_NCNN
-        _add(CtMenuAction{tools_cat, "reocr_all_images", "ct_find", _("_Re-OCR All Images"), "",
+        _add(CtMenuAction{tools_cat, "reocr_all_images", "ct_find", _("Scan _Text in All Images"), "",
             _("Re-run OCR on All Images"), [pActions](){ pActions->reocr_all_images(); }});
 #endif
     }
@@ -457,10 +457,10 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Delete the Selected Image"), [pActions](){ pActions->image_delete(); }});
         _add(CtMenuAction{others_cat, "img_link_edit", "ct_link_handle", _("Edit _Link..."), "",
             _("Edit the Link Associated to the Image"), [pActions](){ pActions->image_link_edit(); }});
-        _add(CtMenuAction{others_cat, "img_link_dismiss", "ct_clear", _("D_ismiss Link"), "",
-            _("Dismiss the Link Associated to the Image"), [pActions](){ pActions->image_link_dismiss(); }});
+        _add(CtMenuAction{others_cat, "img_link_dismiss", "ct_clear", _("Remove L_ink"), "",
+            _("Remove the Link of the Image"), [pActions](){ pActions->image_link_dismiss(); }});
 #ifdef HAVE_NCNN
-        _add(CtMenuAction{others_cat, "img_ocr", "ct_find", _("_OCR This Image"), "",
+        _add(CtMenuAction{others_cat, "img_ocr", "ct_find", _("Scan _Text in Image"), "",
             _("Run OCR on This Image"), [pActions](){ pActions->image_ocr(); }});
 #endif
     }
@@ -470,7 +470,7 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Edit the Underlying Link"), [pActions](){ pActions->apply_tag_link(); }});
         _add(CtMenuAction{link_cat, "link_copy", "ct_edit_copy", _("_Copy Link"), "",
             _("Copy the Selected Link"), [pActions](){ pActions->link_copy(); }});
-        _add(CtMenuAction{link_cat, "link_dismiss", "ct_clear", _("D_ismiss Link"), "",
-            _("Dismiss the Selected Link"), [pActions](){ pActions->link_dismiss(); }});
+        _add(CtMenuAction{link_cat, "link_dismiss", "ct_clear", _("Remove L_ink"), "",
+            _("Remove the Selected Link"), [pActions](){ pActions->link_dismiss(); }});
     }
 }

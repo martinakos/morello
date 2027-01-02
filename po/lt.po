@@ -67,8 +67,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Turinio negalima įterpti į raiškiosios lentelės langelį."
 
-msgid "Special Characters"
-msgstr "Specialūs simboliai"
+msgid "Symbols"
+msgstr "Simboliai"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1620,11 +1620,11 @@ msgstr "Įterpti inkarą..."
 msgid "Insert an Anchor"
 msgstr "Įterpti inkarą"
 
-msgid "Canvas _Editing Mode"
-msgstr "_Drobių redagavimo režimas"
+msgid "Drawing Mod_e"
+msgstr "Piešinio režimas"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Įjungti/išjungti drobių redagavimo režimą"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Įjungti/išjungti piešinio režimą"
 
 msgid "Insert T_OC..."
 msgstr "Įterpti turinį..."
@@ -1638,8 +1638,8 @@ msgstr "Įterpti datą ir laiką"
 msgid "Insert Timestamp"
 msgstr "Įterpti datą ir laiką"
 
-msgid "Insert _Special Character..."
-msgstr "Įtraukti specialųjį simbolį..."
+msgid "Insert _Symbol..."
+msgstr "Įterpti simbolį..."
 
 msgid "Insert a Special Character"
 msgstr "Įtraukti specialųjį simbolį"
@@ -1896,8 +1896,8 @@ msgstr "Taikyti formatą"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Taikyti nukopijuotą arba paskutinį naudotą formatą pasirinktam tekstui"
 
-msgid "_Remove Formatting"
-msgstr "_Pašalinti formatavimą"
+msgid "Clea_r Formatting"
+msgstr "Išvalyti formatavimą"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Pašalinti formatą iš pasirinkto teksto"
@@ -1908,14 +1908,14 @@ msgstr "Paryškinti _kaip kodą..."
 msgid "Color the Selected Text as Code"
 msgstr "Nuspalvinti pažymėtą tekstą kaip kodą"
 
-msgid "Text _Color Foreground"
-msgstr "Šrifto spalva"
+msgid "Text _Color"
+msgstr "Teksto spalva"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Keisti pažymėto teksto šrifto spalvą"
 
-msgid "Text C_olor Background"
-msgstr "Teksto fono spalva"
+msgid "Highlight C_olor"
+msgstr "Paryškinimo spalva"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Keisti pažymėto teksto šrifto spalvą"
@@ -2045,11 +2045,11 @@ msgstr "Padidinti paragrafo indentaciją"
 msgid "Indent the Current Paragraph"
 msgstr "Padidinti paragrafo su kursoriumi indentaciją"
 
-msgid "_Unindent Paragraph"
-msgstr "Sumažinti paragrafo indentaciją"
+msgid "O_utdent Paragraph"
+msgstr "Mažinti pastraipos įtrauką"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Sumažinti paragrafo su kursoriumi indentaciją"
+msgid "Outdent the Current Paragraph"
+msgstr "Mažinti dabartinės pastraipos įtrauką"
 
 msgid "Tools"
 msgstr "Įrankiai"
@@ -2069,8 +2069,8 @@ msgstr "_Leisti/uždrausti DI agentų prieigą"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Leisti arba uždrausti DI agentams (MCP) prieigą prie atverto dokumento"
 
-msgid "_Re-OCR All Images"
-msgstr "_Pakartoti visų paveikslėlių OCR"
+msgid "Scan _Text in All Images"
+msgstr "Nuskaityti visų _paveikslėlių tekstą"
 
 msgid "Re-run OCR on All Images"
 msgstr "Iš naujo nuskaityti OCR visus paveikslėlius"
@@ -2570,14 +2570,14 @@ msgstr "Keisti nuorodą..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Keisti nuorodą, susietą su paveikslėliu"
 
-msgid "D_ismiss Link"
+msgid "Remove L_ink"
 msgstr "Pašalinti nuorodą"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Pašalinti nuorodą, susietą su paveikslėliu"
+msgid "Remove the Link of the Image"
+msgstr "Pašalinti paveikslėlio nuorodą"
 
-msgid "_OCR This Image"
-msgstr "_Šio paveikslėlio OCR"
+msgid "Scan _Text in Image"
+msgstr "Nuskaityti paveikslėlio tekstą"
 
 msgid "Run OCR on This Image"
 msgstr "Nuskaityti OCR šio paveikslėlio tekstą"
@@ -2591,7 +2591,7 @@ msgstr "Kopijuoti nuorodą"
 msgid "Copy the Selected Link"
 msgstr "Kopijuoti pasirinktą nuorodą"
 
-msgid "Dismiss the Selected Link"
+msgid "Remove the Selected Link"
 msgstr "Pašalinti pasirinktą nuorodą"
 
 msgid "Theme"
@@ -3008,8 +3008,8 @@ msgstr "Neteisingas slaptažodis"
 msgid "Failed to restore the content of the area."
 msgstr "Nepavyko atkurti srities turinio."
 
-msgid "Canvas Editing Mode"
-msgstr "Drobių redagavimo režimas"
+msgid "Drawing Mode"
+msgstr "Piešinio režimas"
 
 msgid "Stop"
 msgstr "Sustabdyti"
@@ -3253,8 +3253,8 @@ msgstr "Pridėti stulpelį"
 msgid "Remove Link"
 msgstr "Pašalinti nuorodą"
 
-msgid "Rescan"
-msgstr "Nuskaityti iš naujo"
+msgid "Scan Text"
+msgstr "Nuskaityti tekstą"
 
 msgid "Save As"
 msgstr "Išsaugoti kaip"

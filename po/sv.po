@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Det går inte att infoga en innehållsförteckning i en cell i en formaterad tabell."
 
-msgid "Special Characters"
-msgstr "Specialtecken"
+msgid "Symbols"
+msgstr "Symboler"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1617,11 +1617,11 @@ msgstr "Infoga en _fästpunkt..."
 msgid "Insert an Anchor"
 msgstr "Infoga en fästpunkt"
 
-msgid "Canvas _Editing Mode"
-msgstr "R_edigeringsläge för ritytor"
+msgid "Drawing Mod_e"
+msgstr "Ritningsläg_e"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Slå på/av redigeringsläget för ritytor"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Slå på/av ritningsläget"
 
 msgid "Insert T_OC..."
 msgstr "Infoga _innehållsförteckning..."
@@ -1635,8 +1635,8 @@ msgstr "Infoga _tidsstämpel"
 msgid "Insert Timestamp"
 msgstr "Infoga tidsstämpel"
 
-msgid "Insert _Special Character..."
-msgstr "Infoga _specialtecken..."
+msgid "Insert _Symbol..."
+msgstr "Infoga _symbol..."
 
 msgid "Insert a Special Character"
 msgstr "Infoga ett specialtecken"
@@ -1893,8 +1893,8 @@ msgstr "Använd format"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Använd det kopierade eller senast använda formatet på den markerade texten"
 
-msgid "_Remove Formatting"
-msgstr "_Ta bort formatering"
+msgid "Clea_r Formatting"
+msgstr "Rensa forma_tering"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Ta bort formateringen från markerad text"
@@ -1905,14 +1905,14 @@ msgstr "F_ärglägg som kod..."
 msgid "Color the Selected Text as Code"
 msgstr "Färglägg den markerade texten som kod"
 
-msgid "Text _Color Foreground"
-msgstr "Textfärg _förgrund"
+msgid "Text _Color"
+msgstr "Text_färg"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Ändra färg på markerad text"
 
-msgid "Text C_olor Background"
-msgstr "Textfärg _bakgrund"
+msgid "Highlight C_olor"
+msgstr "Markeringsfärg"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Ändra färg på markerad textbakgrund"
@@ -2037,11 +2037,11 @@ msgstr "Dra in stycket"
 msgid "Indent the Current Paragraph"
 msgstr "Dra in aktuellt stycke"
 
-msgid "_Unindent Paragraph"
-msgstr "Ta _bort indrag från stycket"
+msgid "O_utdent Paragraph"
+msgstr "Minska styckets indrag"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Ta bort indrag från aktuellt stycke"
+msgid "Outdent the Current Paragraph"
+msgstr "Minska det aktuella styckets indrag"
 
 msgid "Tools"
 msgstr "Verktyg"
@@ -2061,8 +2061,8 @@ msgstr "_Tillåt/neka åtkomst för AI-agenter"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Tillåt eller neka AI-agenter (MCP) åtkomst till det öppna dokumentet"
 
-msgid "_Re-OCR All Images"
-msgstr "_Kör OCR igen för alla bilder"
+msgid "Scan _Text in All Images"
+msgstr "S_kanna text i alla bilder"
 
 msgid "Re-run OCR on All Images"
 msgstr "Läs alla bilder med OCR igen"
@@ -2563,14 +2563,14 @@ msgstr "Redigera _länk..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Redigera länken som associeras med bilden"
 
-msgid "D_ismiss Link"
-msgstr "A_vfärda länk"
+msgid "Remove L_ink"
+msgstr "Ta bort länk"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Avfärda länken som associeras med bilden"
+msgid "Remove the Link of the Image"
+msgstr "Ta bort bildens länk"
 
-msgid "_OCR This Image"
-msgstr "_OCR för den här bilden"
+msgid "Scan _Text in Image"
+msgstr "Skanna text i bilden"
 
 msgid "Run OCR on This Image"
 msgstr "Läs texten i den här bilden med OCR"
@@ -2584,8 +2584,8 @@ msgstr "_Kopiera länk"
 msgid "Copy the Selected Link"
 msgstr "Kopiera markerad länk"
 
-msgid "Dismiss the Selected Link"
-msgstr "Avfärda markerad länk"
+msgid "Remove the Selected Link"
+msgstr "Ta bort markerad länk"
 
 msgid "Theme"
 msgstr "Tema"
@@ -3001,8 +3001,8 @@ msgstr "Fel lösenord"
 msgid "Failed to restore the content of the area."
 msgstr "Områdets innehåll kunde inte återställas."
 
-msgid "Canvas Editing Mode"
-msgstr "Redigeringsläge för ritytor"
+msgid "Drawing Mode"
+msgstr "Ritningsläge"
 
 msgid "Stop"
 msgstr "Stoppa"
@@ -3247,8 +3247,8 @@ msgstr "Lägg till kolumn"
 msgid "Remove Link"
 msgstr "Ta bort länk"
 
-msgid "Rescan"
-msgstr "Skanna om"
+msgid "Scan Text"
+msgstr "Skanna text"
 
 msgid "Save As"
 msgstr "Spara som"

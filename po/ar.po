@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "لا يمكن إدراج جدول محتويات داخل خلية جدول منسّق."
 
-msgid "Special Characters"
-msgstr "أحرف خاصة"
+msgid "Symbols"
+msgstr "الرموز"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1615,11 +1615,11 @@ msgstr "إدراج _مرساة..."
 msgid "Insert an Anchor"
 msgstr "إدراج مرساة"
 
-msgid "Canvas _Editing Mode"
-msgstr "وضع تحرير اللوحات"
+msgid "Drawing Mod_e"
+msgstr "وضع الرسم"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "تشغيل/إيقاف وضع تحرير اللوحات"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "تشغيل/إيقاف وضع الرسم"
 
 msgid "Insert T_OC..."
 msgstr "إدراج جدول المحتويات..."
@@ -1633,8 +1633,8 @@ msgstr "إدراج تاريخ وتوقيت الل_حظة"
 msgid "Insert Timestamp"
 msgstr "إدراج تاريخ وتوقيت اللحظة"
 
-msgid "Insert _Special Character..."
-msgstr "إدراج أحرف _خاصة..."
+msgid "Insert _Symbol..."
+msgstr "إدراج رمز..."
 
 msgid "Insert a Special Character"
 msgstr "إدراج أحرف خاصة"
@@ -1891,8 +1891,8 @@ msgstr "تطبيق التنسيق"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "تطبيق التنسيق المنسوخ، أو آخر تنسيق مستخدم، على النص المحدد"
 
-msgid "_Remove Formatting"
-msgstr "_إزالة التنسيق"
+msgid "Clea_r Formatting"
+msgstr "مسح التنسيق"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "إزالة التنسيق من النص المحدد"
@@ -1903,14 +1903,14 @@ msgstr "تمييز كشيفرة..."
 msgid "Color the Selected Text as Code"
 msgstr "تلوين النص المحدد كشيفرة"
 
-msgid "Text _Color Foreground"
-msgstr "لون _النص في المقدمة"
+msgid "Text _Color"
+msgstr "لون _النص"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "تغيير لون مقدمة النص المحدد"
 
-msgid "Text C_olor Background"
-msgstr "خلفية ل_ون النص"
+msgid "Highlight C_olor"
+msgstr "ل_ون التمييز"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "تغيير لون خلفية النص المحدد"
@@ -2035,11 +2035,11 @@ msgstr "_بدأ الفقرة"
 msgid "Indent the Current Paragraph"
 msgstr "بدأ الفقرة الحالية"
 
-msgid "_Unindent Paragraph"
-msgstr "_إلغاء بادئة الفقرة"
+msgid "O_utdent Paragraph"
+msgstr "تقليل مسافة الفقرة"
 
-msgid "Unindent the Current Paragraph"
-msgstr "إلغاء بادئة الفقرة الحالية"
+msgid "Outdent the Current Paragraph"
+msgstr "تقليل مسافة الفقرة الحالية"
 
 msgid "Tools"
 msgstr "الأدوات"
@@ -2059,8 +2059,8 @@ msgstr "السماح/الرفض لوصول وكلاء الذكاء الاصطن�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "السماح لوكلاء الذكاء الاصطناعي (MCP) بالوصول إلى المستند المفتوح أو رفضه"
 
-msgid "_Re-OCR All Images"
-msgstr "إعادة OCR لكل الصور"
+msgid "Scan _Text in All Images"
+msgstr "قراءة النص في كل الصور"
 
 msgid "Re-run OCR on All Images"
 msgstr "قراءة كل الصور من جديد بواسطة OCR"
@@ -2560,14 +2560,14 @@ msgstr "تعديل _الرابط..."
 msgid "Edit the Link Associated to the Image"
 msgstr "تعديل الر ابط المرتبط بالصورة"
 
-msgid "D_ismiss Link"
-msgstr "ت_جاهل الرابط"
+msgid "Remove L_ink"
+msgstr "إزالة الرابط"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "تجاهل الرابط المرتبط بالصورة"
+msgid "Remove the Link of the Image"
+msgstr "إزالة رابط الصورة"
 
-msgid "_OCR This Image"
-msgstr "OCR لهذه الصورة"
+msgid "Scan _Text in Image"
+msgstr "قراءة النص في الصورة"
 
 msgid "Run OCR on This Image"
 msgstr "قراءة نص هذه الصورة بواسطة OCR"
@@ -2581,8 +2581,8 @@ msgstr "_نسخ الرابط"
 msgid "Copy the Selected Link"
 msgstr "انسخ الرابط المحدد"
 
-msgid "Dismiss the Selected Link"
-msgstr "تجاهل الارتباط المحدد"
+msgid "Remove the Selected Link"
+msgstr "إزالة الرابط المحدد"
 
 msgid "Theme"
 msgstr "المظهر"
@@ -2998,8 +2998,8 @@ msgstr "كلمة مرور خاطئة"
 msgid "Failed to restore the content of the area."
 msgstr "تعذرت استعادة محتوى المنطقة."
 
-msgid "Canvas Editing Mode"
-msgstr "وضع تحرير اللوحات"
+msgid "Drawing Mode"
+msgstr "وضع الرسم"
 
 msgid "Stop"
 msgstr "إيقاف"
@@ -3238,8 +3238,8 @@ msgstr "إضافة عمود"
 msgid "Remove Link"
 msgstr "إزالة الرابط"
 
-msgid "Rescan"
-msgstr "إعادة المسح"
+msgid "Scan Text"
+msgstr "قراءة النص"
 
 msgid "Save As"
 msgstr "حفظ بصيغة"

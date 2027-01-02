@@ -41,7 +41,7 @@ Click an image to select it, and open the **Image** tab. If the image has a link
 
 - **Width** and **Height** are in pixels (**px**) or in a percentage of the original size (**%**). **Keep Shape** keeps the proportions.
 - You can rotate, flip and [crop](#crop-an-image) the image, and add or remove its link.
-- **Rescan** and **Highlight Text** are for the [text in images](text-in-images.md).
+- **Scan Text** and **Highlight Text** are for the [text in images](text-in-images.md).
 - **Save As** saves the image in a file.
 
 The right end of the tab shows the original size, whether the text of the image has been read, and the dates. In a narrow window this is in the **Information** button.

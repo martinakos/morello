@@ -30,12 +30,12 @@ You can also read them again:
 
 | To read | Use |
 |:--|:--|
-| All images | **File > Tools > Re-OCR All Images** |
-| One image | Right-click it and choose **OCR This Image**, or press **Rescan** in the **Image** tab |
+| All images | **File > Tools > Scan Text in All Images** |
+| One image | Right-click it and choose **Scan Text in Image**, or press **Scan Text** in the **Image** tab |
 
 ## Check the result
 
-Click an image and open the **Image** tab. **Highlight Text** marks the text that was found, and **Rescan** reads the image again.
+Click an image and open the **Image** tab. **Highlight Text** marks the text that was found, and **Scan Text** reads the image again.
 
 To see how many images of a node have been read, open its properties with `F2`.
 

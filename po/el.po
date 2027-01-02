@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Δεν υποστηρίζεται η εισαγωγή πίνακα περιεχομένων σε κελί μορφοποιημένου πίνακα."
 
-msgid "Special Characters"
-msgstr "Ειδικοί χαρακτήρες"
+msgid "Symbols"
+msgstr "Σύμβολα"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1630,11 +1630,11 @@ msgstr "Εισαγωγή άγκυρας..."
 msgid "Insert an Anchor"
 msgstr "Εισάγεται μία άγκυρα"
 
-msgid "Canvas _Editing Mode"
-msgstr "_Λειτουργία επεξεργασίας καμβάδων"
+msgid "Drawing Mod_e"
+msgstr "_Λειτουργία σχεδίου"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Ενεργοποίηση/απενεργοποίηση της λειτουργίας επεξεργασίας καμβάδων"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Ενεργοποίηση/απενεργοποίηση της λειτουργίας σχεδίου"
 
 msgid "Insert T_OC..."
 msgstr "Εισαγωγή πίνακα περιεχομένων..."
@@ -1648,8 +1648,8 @@ msgstr "Εισαγωγή χρονοσήμανσης"
 msgid "Insert Timestamp"
 msgstr "Εισαγωγή χρονικής σήμανσης"
 
-msgid "Insert _Special Character..."
-msgstr "Εισαγωγή Ειδικού Χαρακτήρα..."
+msgid "Insert _Symbol..."
+msgstr "Εισαγωγή συμβόλου..."
 
 msgid "Insert a Special Character"
 msgstr "Εισαγωγή Ειδικού Χαρακτήρα"
@@ -1906,8 +1906,8 @@ msgstr "Εφαρμογή μορφής"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Εφαρμογή της μορφής που αντιγράφηκε, ή της τελευταίας που χρησιμοποιήθηκε, στο επιλεγμένο κείμενο"
 
-msgid "_Remove Formatting"
-msgstr "Καθαρισμός μορφοποίησης"
+msgid "Clea_r Formatting"
+msgstr "Εκκαθάριση μορφοποίησης"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Καθαρισμός μορφοποίησης από το επιλεγμένο κείμενο"
@@ -1918,14 +1918,14 @@ msgstr "_Επισήμανση ως κώδικα..."
 msgid "Color the Selected Text as Code"
 msgstr "Χρωματισμός του επιλεγμένου κειμένου ως κώδικα"
 
-msgid "Text _Color Foreground"
-msgstr "Χρώμα γραμματοσειράς"
+msgid "Text _Color"
+msgstr "Χρώμα κειμένου"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Αλλαγή χρώματος της γραμματοσειράς του επιλεγμένου κειμένου."
 
-msgid "Text C_olor Background"
-msgstr "Χρώμα φόντου"
+msgid "Highlight C_olor"
+msgstr "Χρώμα επισήμανσης"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Αλλαγή χρώματος του παρασκηνίου του επιλεγμένου κειμένου."
@@ -2056,11 +2056,11 @@ msgstr "Εσοχή Παραγράφου"
 msgid "Indent the Current Paragraph"
 msgstr "Εσοχή της τρέχουσας παραγράφου"
 
-msgid "_Unindent Paragraph"
-msgstr "Χωρίς Εσοχή Παραγράφου"
+msgid "O_utdent Paragraph"
+msgstr "Μείωση εσοχής παραγράφου"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Χωρίς Εσοχή της τρέχουσας παραγράφου"
+msgid "Outdent the Current Paragraph"
+msgstr "Μείωση εσοχής της τρέχουσας παραγράφου"
 
 msgid "Tools"
 msgstr "Εργαλεία"
@@ -2080,8 +2080,8 @@ msgstr "_Να επιτρέπεται/απαγορεύεται η πρόσβασ�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Να επιτρέπεται ή να απαγορεύεται σε πράκτορες ΤΝ (MCP) η πρόσβαση στο ανοιχτό έγγραφο"
 
-msgid "_Re-OCR All Images"
-msgstr "_Επανάληψη OCR όλων των εικόνων"
+msgid "Scan _Text in All Images"
+msgstr "Σάρωση κειμένου σε όλες τις _εικόνες"
 
 msgid "Re-run OCR on All Images"
 msgstr "Νέα ανάγνωση με OCR όλων των εικόνων"
@@ -2581,14 +2581,14 @@ msgstr "Επεξεργασία συνδέσμου..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Εισαγωγή συνδέσμου στην εικόνα"
 
-msgid "D_ismiss Link"
-msgstr "Αφαίρεση συνδέσμου"
+msgid "Remove L_ink"
+msgstr "Χωρίς σύνδεσμο"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Αφαίρεση συνδέσμου από την εικόνα"
+msgid "Remove the Link of the Image"
+msgstr "Αφαίρεση του συνδέσμου της εικόνας"
 
-msgid "_OCR This Image"
-msgstr "_OCR αυτής της εικόνας"
+msgid "Scan _Text in Image"
+msgstr "Σάρωση κειμένου στην εικόνα"
 
 msgid "Run OCR on This Image"
 msgstr "Ανάγνωση με OCR του κειμένου αυτής της εικόνας"
@@ -2602,7 +2602,7 @@ msgstr "Αντιγραφή συνδέσμου"
 msgid "Copy the Selected Link"
 msgstr "Αντιγραφή του επιλεγμένου συνδέσμου"
 
-msgid "Dismiss the Selected Link"
+msgid "Remove the Selected Link"
 msgstr "Αφαίρεση του επιλεγμένου συνδέσμου"
 
 msgid "Theme"
@@ -3019,8 +3019,8 @@ msgstr "Λάθος κωδικός"
 msgid "Failed to restore the content of the area."
 msgstr "Δεν ήταν δυνατή η επαναφορά του περιεχομένου της περιοχής."
 
-msgid "Canvas Editing Mode"
-msgstr "Λειτουργία επεξεργασίας καμβάδων"
+msgid "Drawing Mode"
+msgstr "Λειτουργία σχεδίου"
 
 msgid "Stop"
 msgstr "Διακοπή"
@@ -3268,8 +3268,8 @@ msgstr "Προσθήκη στήλης"
 msgid "Remove Link"
 msgstr "Χωρίς σύνδεσμο"
 
-msgid "Rescan"
-msgstr "Νέα σάρωση"
+msgid "Scan Text"
+msgstr "Σάρωση κειμένου"
 
 msgid "Save As"
 msgstr "Αποθήκευση ως"

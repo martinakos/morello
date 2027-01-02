@@ -14,9 +14,9 @@ A drawing canvas floats over the page. Use one to draw a diagram, or to mark up 
 1. Press **Drawing** in the **Insert** tab (`Alt+Shift+W`). The pointer becomes a cross.
 2. Drag on an empty place of the page to set the position and the size.
 
-## Canvas editing mode
+## Drawing mode
 
-Canvases can only be changed in canvas editing mode. The **Drawing** button turns it on. The status bar then shows **Canvas Editing** in red.
+Canvases can only be changed in drawing mode. The **Drawing** button turns it on. The status bar then shows **Drawing Mode** in red.
 
 Click a canvas to work on it. Its toolbar appears.
 
@@ -66,13 +66,13 @@ Every change can be undone with `Ctrl+Z`.
 
 ## Canvas properties
 
-In canvas editing mode, right-click the canvas and choose **Canvas Properties**, or press the button in the toolbar. You can set the name, the background colour and opacity, how round the corners are, and whether the border shows when you are not editing.
+In drawing mode, right-click the canvas and choose **Canvas Properties**, or press the button in the toolbar. You can set the name, the background colour and opacity, how round the corners are, and whether the border shows when you are not editing.
 
 ![The Canvas Properties window](images/canvas-properties.png)
 
 ## Copy a canvas
 
-In canvas editing mode, right-click the canvas to cut, copy or paste it. You can paste it on another page. `Ctrl+V` also pastes a copied canvas outside canvas editing mode.
+In drawing mode, right-click the canvas to cut, copy or paste it. You can paste it on another page. `Ctrl+V` also pastes a copied canvas outside drawing mode.
 
 ## Search and export
 

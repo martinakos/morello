@@ -60,8 +60,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "不支援在格式化表格的儲存格中插入目錄。"
 
-msgid "Special Characters"
-msgstr "特殊字元"
+msgid "Symbols"
+msgstr "符號"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1609,11 +1609,11 @@ msgstr "插入錨點(_A)..."
 msgid "Insert an Anchor"
 msgstr "插入一個錨點"
 
-msgid "Canvas _Editing Mode"
-msgstr "畫布編輯模式(_E)"
+msgid "Drawing Mod_e"
+msgstr "繪圖模式(_E)"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "開啟/關閉畫布編輯模式"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "開啟/關閉繪圖模式"
 
 msgid "Insert T_OC..."
 msgstr "插入目錄(_O)..."
@@ -1627,8 +1627,8 @@ msgstr "插入時間戳(_P)"
 msgid "Insert Timestamp"
 msgstr "插入時間戳"
 
-msgid "Insert _Special Character..."
-msgstr "插入特殊字元(_S)..."
+msgid "Insert _Symbol..."
+msgstr "插入符號(_S)..."
 
 msgid "Insert a Special Character"
 msgstr "插入一個特殊字元"
@@ -1885,8 +1885,8 @@ msgstr "套用格式"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "將已複製的格式或最近使用的格式套用到所選文字"
 
-msgid "_Remove Formatting"
-msgstr "移除格式化(_R)"
+msgid "Clea_r Formatting"
+msgstr "清除格式(_R)"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "移除已選擇文字格式化"
@@ -1897,14 +1897,14 @@ msgstr "以程式碼醒目顯示(_C)..."
 msgid "Color the Selected Text as Code"
 msgstr "將選取的文字以程式碼著色"
 
-msgid "Text _Color Foreground"
-msgstr "文字前景色(_C)"
+msgid "Text _Color"
+msgstr "文字顏色(_C)"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "修改已選文字的前景色"
 
-msgid "Text C_olor Background"
-msgstr "文字背景色(_O)"
+msgid "Highlight C_olor"
+msgstr "醒目提示顏色(_O)"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "修改已選文字的背景色"
@@ -2029,11 +2029,11 @@ msgstr "縮排段落(_I)"
 msgid "Indent the Current Paragraph"
 msgstr "縮排當前段落"
 
-msgid "_Unindent Paragraph"
-msgstr "取消縮排段落(_U)"
+msgid "O_utdent Paragraph"
+msgstr "減少段落縮排(_U)"
 
-msgid "Unindent the Current Paragraph"
-msgstr "解除當前段落的縮排"
+msgid "Outdent the Current Paragraph"
+msgstr "減少目前段落的縮排"
 
 msgid "Tools"
 msgstr "工具"
@@ -2053,8 +2053,8 @@ msgstr "允許/拒絕 AI 代理程式存取(_A)"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "允許或拒絕 AI 代理程式（MCP）存取已開啟的文件"
 
-msgid "_Re-OCR All Images"
-msgstr "重新辨識所有圖片的文字(_R)"
+msgid "Scan _Text in All Images"
+msgstr "辨識所有圖片中的文字(_R)"
 
 msgid "Re-run OCR on All Images"
 msgstr "對所有圖片重新進行文字辨識"
@@ -2554,14 +2554,14 @@ msgstr "編輯連結(_L)..."
 msgid "Edit the Link Associated to the Image"
 msgstr "編輯圖片所關聯的連結"
 
-msgid "D_ismiss Link"
-msgstr "取消連結(_I)"
+msgid "Remove L_ink"
+msgstr "移除連結(_I)"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "忽略圖片所關聯的連結"
+msgid "Remove the Link of the Image"
+msgstr "移除圖片的連結"
 
-msgid "_OCR This Image"
-msgstr "辨識此圖片的文字(_O)"
+msgid "Scan _Text in Image"
+msgstr "辨識圖片中的文字(_O)"
 
 msgid "Run OCR on This Image"
 msgstr "對此圖片進行文字辨識"
@@ -2575,8 +2575,8 @@ msgstr "複製連結(_C)"
 msgid "Copy the Selected Link"
 msgstr "複製已選擇連結"
 
-msgid "Dismiss the Selected Link"
-msgstr "取消選中連結"
+msgid "Remove the Selected Link"
+msgstr "移除選取的連結"
 
 msgid "Theme"
 msgstr "主題"
@@ -2992,8 +2992,8 @@ msgstr "密碼錯誤"
 msgid "Failed to restore the content of the area."
 msgstr "無法還原該區域的內容。"
 
-msgid "Canvas Editing Mode"
-msgstr "畫布編輯模式"
+msgid "Drawing Mode"
+msgstr "繪圖模式"
 
 msgid "Stop"
 msgstr "停止"
@@ -3231,8 +3231,8 @@ msgstr "新增欄"
 msgid "Remove Link"
 msgstr "移除連結"
 
-msgid "Rescan"
-msgstr "重新掃描"
+msgid "Scan Text"
+msgstr "辨識文字"
 
 msgid "Save As"
 msgstr "另存為"

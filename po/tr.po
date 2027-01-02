@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Biçimli tablo hücresinin içine içindekiler tablosu eklenemez."
 
-msgid "Special Characters"
-msgstr "Özel Karakterler"
+msgid "Symbols"
+msgstr "Simgeler"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1620,11 +1620,11 @@ msgstr "Çapa Metin Ekle..."
 msgid "Insert an Anchor"
 msgstr "Çapa Metin Ekle"
 
-msgid "Canvas _Editing Mode"
-msgstr "Tuval Düzenleme _Kipi"
+msgid "Drawing Mod_e"
+msgstr "Çizim _Kipi"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Tuval Düzenleme Kipini Aç/Kapat"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Çizim Kipini Aç/Kapat"
 
 msgid "Insert T_OC..."
 msgstr "İçindekiler Tablosu Ekle..."
@@ -1638,8 +1638,8 @@ msgstr "Zaman Ekle"
 msgid "Insert Timestamp"
 msgstr "Zaman Ekle"
 
-msgid "Insert _Special Character..."
-msgstr "Özel Karakter Ekle..."
+msgid "Insert _Symbol..."
+msgstr "Simge Ekle..."
 
 msgid "Insert a Special Character"
 msgstr "Özel Karakter Ekle"
@@ -1896,8 +1896,8 @@ msgstr "Biçimi Uygula"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Kopyalanan veya Son Kullanılan Biçimi Seçili Metne Uygula"
 
-msgid "_Remove Formatting"
-msgstr "Biçimlendirmeyi Kaldır"
+msgid "Clea_r Formatting"
+msgstr "Biçimlendirmeyi Temizle"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Seçili Metnin Biçimlendirmesini Kaldır"
@@ -1908,14 +1908,14 @@ msgstr "_Kod Olarak Vurgula..."
 msgid "Color the Selected Text as Code"
 msgstr "Seçili Metni Kod Olarak Renklendir"
 
-msgid "Text _Color Foreground"
-msgstr "Yazı Rengi"
+msgid "Text _Color"
+msgstr "Metin Rengi"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Seçili Metnin Yazı Rengini Değiştir"
 
-msgid "Text C_olor Background"
-msgstr "Zemin Rengi"
+msgid "Highlight C_olor"
+msgstr "Vurgu Rengi"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Seçili Metnin Zemin Rengini Değiştir"
@@ -2040,11 +2040,11 @@ msgstr "Girintili Paragraf"
 msgid "Indent the Current Paragraph"
 msgstr "Geçerli Paragrafı Girintile"
 
-msgid "_Unindent Paragraph"
-msgstr "Paragraf Girintisini Kaldır"
+msgid "O_utdent Paragraph"
+msgstr "Paragraf Girintisini Azalt"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Geçerli Paragrafın Girintisini Kaldır"
+msgid "Outdent the Current Paragraph"
+msgstr "Geçerli Paragrafın Girintisini Azalt"
 
 msgid "Tools"
 msgstr "Araçlar"
@@ -2064,8 +2064,8 @@ msgstr "_Yapay Zekâ Aracılarının Erişimine İzin Ver/Reddet"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Yapay Zekâ Aracılarının (MCP) Açık Belgeye Erişimine İzin Ver ya da Reddet"
 
-msgid "_Re-OCR All Images"
-msgstr "Tüm _Resimlerde OCR'yi Yinele"
+msgid "Scan _Text in All Images"
+msgstr "Tüm _Resimlerdeki Metni Tara"
 
 msgid "Re-run OCR on All Images"
 msgstr "Tüm Resimleri OCR ile Yeniden Oku"
@@ -2565,14 +2565,14 @@ msgstr "Link Düzenle..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Resimle Bağlantılı Linki Düzenle"
 
-msgid "D_ismiss Link"
-msgstr "Linki Çıkar"
+msgid "Remove L_ink"
+msgstr "Bağlantıyı kaldır"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Resimle Bağlantılı Linki Çıkar"
+msgid "Remove the Link of the Image"
+msgstr "Resmin Bağlantısını Kaldır"
 
-msgid "_OCR This Image"
-msgstr "_Bu Resme OCR"
+msgid "Scan _Text in Image"
+msgstr "Resimdeki Metni Tara"
 
 msgid "Run OCR on This Image"
 msgstr "Bu Resmin Metnini OCR ile Oku"
@@ -2586,8 +2586,8 @@ msgstr "Linki Kopyala"
 msgid "Copy the Selected Link"
 msgstr "Seçili Linki Kopyala"
 
-msgid "Dismiss the Selected Link"
-msgstr "Seçili Linki Çıkar"
+msgid "Remove the Selected Link"
+msgstr "Seçili Bağlantıyı Kaldır"
 
 msgid "Theme"
 msgstr "Tema"
@@ -3003,8 +3003,8 @@ msgstr "Yanlış Parola"
 msgid "Failed to restore the content of the area."
 msgstr "Alanın içeriği geri yüklenemedi."
 
-msgid "Canvas Editing Mode"
-msgstr "Tuval Düzenleme Kipi"
+msgid "Drawing Mode"
+msgstr "Çizim Kipi"
 
 msgid "Stop"
 msgstr "Durdur"
@@ -3249,8 +3249,8 @@ msgstr "Sütun Ekle"
 msgid "Remove Link"
 msgstr "Bağlantıyı kaldır"
 
-msgid "Rescan"
-msgstr "Yeniden Tara"
+msgid "Scan Text"
+msgstr "Metni Tara"
 
 msgid "Save As"
 msgstr "Farklı Kaydet"

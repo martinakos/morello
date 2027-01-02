@@ -65,7 +65,7 @@ CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
     pLayout->addWidget(_pMessage, 1);
     pLayout->addStretch(1);
     _pCanvasEdit = _add_label(4, 4);
-    _pCanvasEdit->setText(CtString{"<b style=\"color:red\">"} + _("Canvas Editing Mode") + "</b>");
+    _pCanvasEdit->setText(CtString{"<b style=\"color:red\">"} + _("Drawing Mode") + "</b>");
     _pCanvasEdit->hide();
     pLayout->addWidget(_pCanvasEdit);
     pLayout->addStretch(1);

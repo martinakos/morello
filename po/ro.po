@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Nu se poate insera un cuprins într-o celulă de tabel formatat."
 
-msgid "Special Characters"
-msgstr "Caractere speciale"
+msgid "Symbols"
+msgstr "Simboluri"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1628,11 +1628,11 @@ msgstr "Inserează _ancoră..."
 msgid "Insert an Anchor"
 msgstr "Inserează o ancoră"
 
-msgid "Canvas _Editing Mode"
-msgstr "Mod_ul de editare a planșelor"
+msgid "Drawing Mod_e"
+msgstr "Mod desen"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Pornește/oprește modul de editare a planșelor"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Pornește/oprește modul desen"
 
 msgid "Insert T_OC..."
 msgstr "Inserează T_OC..."
@@ -1646,8 +1646,8 @@ msgstr "Inserează notă ti_mp"
 msgid "Insert Timestamp"
 msgstr "Inserează notă timp"
 
-msgid "Insert _Special Character..."
-msgstr "Inserează _caracter special..."
+msgid "Insert _Symbol..."
+msgstr "Inserează simbol..."
 
 msgid "Insert a Special Character"
 msgstr "Inserează un caracter special"
@@ -1904,8 +1904,8 @@ msgstr "Aplică formatul"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Aplică formatul copiat, sau ultimul folosit, textului selectat"
 
-msgid "_Remove Formatting"
-msgstr "_Elimină formatarea"
+msgid "Clea_r Formatting"
+msgstr "Șt_erge formatarea"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Elimină formatarea de la textul selectat"
@@ -1916,14 +1916,14 @@ msgstr "E_vidențiază ca un cod..."
 msgid "Color the Selected Text as Code"
 msgstr "Colorează textul selectat ca un cod"
 
-msgid "Text _Color Foreground"
-msgstr "Text _culoare prim-plan"
+msgid "Text _Color"
+msgstr "_Culoarea textului"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Schimbă culoarea textului selectat din prim plan"
 
-msgid "Text C_olor Background"
-msgstr "Text _culoare fundal"
+msgid "Highlight C_olor"
+msgstr "_Culoarea evidențierii"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Schimbă culoarea textului selectat din fundal"
@@ -2052,11 +2052,11 @@ msgstr "_Aliniat paragraf"
 msgid "Indent the Current Paragraph"
 msgstr "Pune aliniat paragrafului actual"
 
-msgid "_Unindent Paragraph"
-msgstr "_Elimină aliniat paragraf"
+msgid "O_utdent Paragraph"
+msgstr "Ind_entare mică a paragrafului"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Elimină aliniat pentru paragraful actual"
+msgid "Outdent the Current Paragraph"
+msgstr "Micșorează indentarea paragrafului actual"
 
 msgid "Tools"
 msgstr "Unelte"
@@ -2076,8 +2076,8 @@ msgstr "Permite/_refuză accesul agenților AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Permite sau refuză agenților AI (MCP) accesul la documentul deschis"
 
-msgid "_Re-OCR All Images"
-msgstr "_Repetă OCR pentru toate imaginile"
+msgid "Scan _Text in All Images"
+msgstr "Scanează textul din toate imaginile"
 
 msgid "Re-run OCR on All Images"
 msgstr "Citește din nou cu OCR toate imaginile"
@@ -2577,14 +2577,14 @@ msgstr "Editează _Link..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Editează linkul asociat cu imaginea"
 
-msgid "D_ismiss Link"
-msgstr "_Omite link"
+msgid "Remove L_ink"
+msgstr "Elimină legătura"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Omite linkul asociat cu imaginea"
+msgid "Remove the Link of the Image"
+msgstr "Elimină legătura imaginii"
 
-msgid "_OCR This Image"
-msgstr "_OCR pentru această imagine"
+msgid "Scan _Text in Image"
+msgstr "Scanează textul din imagine"
 
 msgid "Run OCR on This Image"
 msgstr "Citește cu OCR textul acestei imagini"
@@ -2598,8 +2598,8 @@ msgstr "_Copiază link"
 msgid "Copy the Selected Link"
 msgstr "Copiază linkul selectat"
 
-msgid "Dismiss the Selected Link"
-msgstr "Omite linkul selectat"
+msgid "Remove the Selected Link"
+msgstr "Elimină legătura selectată"
 
 msgid "Theme"
 msgstr "Temă"
@@ -3015,8 +3015,8 @@ msgstr "Parolă greșită"
 msgid "Failed to restore the content of the area."
 msgstr "Conținutul zonei nu a putut fi restaurat."
 
-msgid "Canvas Editing Mode"
-msgstr "Modul de editare a planșelor"
+msgid "Drawing Mode"
+msgstr "Mod desen"
 
 msgid "Stop"
 msgstr "Oprește"
@@ -3263,8 +3263,8 @@ msgstr "Adaugă coloana"
 msgid "Remove Link"
 msgstr "Elimină legătura"
 
-msgid "Rescan"
-msgstr "Rescanează"
+msgid "Scan Text"
+msgstr "Scanează textul"
 
 msgid "Save As"
 msgstr "Salvează ca"

@@ -65,8 +65,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "درج فهرست مطالب در خانهٔ جدول قالب‌دار پشتیبانی نمی‌شود."
 
-msgid "Special Characters"
-msgstr "کاراکتر های خاص"
+msgid "Symbols"
+msgstr "نمادها"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1617,11 +1617,11 @@ msgstr "درج لنگر..."
 msgid "Insert an Anchor"
 msgstr "درج یک لنگر"
 
-msgid "Canvas _Editing Mode"
-msgstr "حالت ویرایش بوم‌ها"
+msgid "Drawing Mod_e"
+msgstr "حالت نقاشی"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "روشن/خاموش کردن حالت ویرایش بوم‌ها"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "روشن/خاموش کردن حالت نقاشی"
 
 msgid "Insert T_OC..."
 msgstr "درج فهرست مطالب..."
@@ -1635,8 +1635,8 @@ msgstr "درج زمان نگار"
 msgid "Insert Timestamp"
 msgstr "درج زمان نگار"
 
-msgid "Insert _Special Character..."
-msgstr "درج کاراکتر های خاص..."
+msgid "Insert _Symbol..."
+msgstr "درج نماد..."
 
 msgid "Insert a Special Character"
 msgstr "درج کاراکترهای خاص"
@@ -1893,8 +1893,8 @@ msgstr "اعمال قالب"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "اعمال قالب کپی‌شده، یا آخرین قالب استفاده‌شده، بر متن انتخاب‌شده"
 
-msgid "_Remove Formatting"
-msgstr "حذف قالب بندی"
+msgid "Clea_r Formatting"
+msgstr "پاک کردن قالب‌بندی"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "حذف قالب بندی از متن انتخاب شده"
@@ -1905,14 +1905,14 @@ msgstr "برجسته‌سازی به‌صورت کد..."
 msgid "Color the Selected Text as Code"
 msgstr "رنگ کردن متن انتخاب‌شده به‌صورت کد"
 
-msgid "Text _Color Foreground"
-msgstr "رنگ  زمینه متن"
+msgid "Text _Color"
+msgstr "رنگ متن"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "تغییر رنگ زمینه متن انتخابی"
 
-msgid "Text C_olor Background"
-msgstr "رنگ پس زمینه متن"
+msgid "Highlight C_olor"
+msgstr "رنگ برجسته‌سازی"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "تغییر رنگ پس زمینه متن انتخابی"
@@ -2037,11 +2037,11 @@ msgstr "تو رفتگی خط اول پاراگراف"
 msgid "Indent the Current Paragraph"
 msgstr "تو رفتگی خط اول پاراگراف فعلی"
 
-msgid "_Unindent Paragraph"
-msgstr "تراز سازی خط اول پاراگراف"
+msgid "O_utdent Paragraph"
+msgstr "کاهش تورفتگی پاراگراف"
 
-msgid "Unindent the Current Paragraph"
-msgstr "تراز سازی خط اول پاراگراف فعلی"
+msgid "Outdent the Current Paragraph"
+msgstr "کاهش تورفتگی پاراگراف فعلی"
 
 msgid "Tools"
 msgstr "ابزار ها"
@@ -2061,8 +2061,8 @@ msgstr "اجازه/رد دسترسی عامل‌های هوش مصنوعی"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "اجازه دادن یا رد کردن دسترسی عامل‌های هوش مصنوعی (MCP) به سند باز"
 
-msgid "_Re-OCR All Images"
-msgstr "تکرار OCR همهٔ تصویرها"
+msgid "Scan _Text in All Images"
+msgstr "اسکن متن همهٔ تصویرها"
 
 msgid "Re-run OCR on All Images"
 msgstr "خواندن دوبارهٔ همهٔ تصویرها با OCR"
@@ -2562,14 +2562,14 @@ msgstr "ویرایش پیوند..."
 msgid "Edit the Link Associated to the Image"
 msgstr "ویرایش پیوند مرتبط با تصویر"
 
-msgid "D_ismiss Link"
-msgstr "رد کردن پیوند"
+msgid "Remove L_ink"
+msgstr "حذف پیوند"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "رد کردن پیوند مرتبط با تصویر"
+msgid "Remove the Link of the Image"
+msgstr "حذف پیوند تصویر"
 
-msgid "_OCR This Image"
-msgstr "‏OCR این تصویر"
+msgid "Scan _Text in Image"
+msgstr "اسکن متن تصویر"
 
 msgid "Run OCR on This Image"
 msgstr "خواندن متن این تصویر با OCR"
@@ -2583,8 +2583,8 @@ msgstr "کپی پیوند"
 msgid "Copy the Selected Link"
 msgstr "کپی پیوند انتخاب شده"
 
-msgid "Dismiss the Selected Link"
-msgstr "رد کردن پیوند انتخاب شده"
+msgid "Remove the Selected Link"
+msgstr "حذف پیوند انتخاب شده"
 
 msgid "Theme"
 msgstr "تم"
@@ -3000,8 +3000,8 @@ msgstr "رمز عبور نادرست"
 msgid "Failed to restore the content of the area."
 msgstr "بازگرداندن محتوای بخش ممکن نشد."
 
-msgid "Canvas Editing Mode"
-msgstr "حالت ویرایش بوم‌ها"
+msgid "Drawing Mode"
+msgstr "حالت نقاشی"
 
 msgid "Stop"
 msgstr "توقف"
@@ -3246,8 +3246,8 @@ msgstr "اضافه کردن ستون"
 msgid "Remove Link"
 msgstr "حذف پیوند"
 
-msgid "Rescan"
-msgstr "اسکن دوباره"
+msgid "Scan Text"
+msgstr "اسکن متن"
 
 msgid "Save As"
 msgstr "ذخیره به عنوان"

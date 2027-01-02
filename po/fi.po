@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Sisällysluetteloa ei voi lisätä muotoillun taulukon soluun."
 
-msgid "Special Characters"
-msgstr "Erikoismerkit"
+msgid "Symbols"
+msgstr "Symbolit"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1622,11 +1622,11 @@ msgstr "Lisää a_nkkuri"
 msgid "Insert an Anchor"
 msgstr "Lisää ankkuri"
 
-msgid "Canvas _Editing Mode"
-msgstr "Piirtoalueiden muokkaustila"
+msgid "Drawing Mod_e"
+msgstr "Piirrostila"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Piirtoalueiden muokkaustila päälle/pois"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Piirrostila päälle/pois"
 
 msgid "Insert T_OC..."
 msgstr "Lisää sis_ällysluettelo..."
@@ -1640,8 +1640,8 @@ msgstr "Lisää aika_leima"
 msgid "Insert Timestamp"
 msgstr "Lisää aikaleima"
 
-msgid "Insert _Special Character..."
-msgstr "Lisää _erikoismerkki"
+msgid "Insert _Symbol..."
+msgstr "Lisää symboli..."
 
 msgid "Insert a Special Character"
 msgstr "Lisää erikoismerkki"
@@ -1898,8 +1898,8 @@ msgstr "Käytä muotoilua"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Käytä kopioitua tai viimeksi käytettyä muotoilua valittuun tekstiin"
 
-msgid "_Remove Formatting"
-msgstr "_Poista muotoilu"
+msgid "Clea_r Formatting"
+msgstr "Tyhjennä muotoilu"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Poista valitun tekstin muotoilu"
@@ -1910,14 +1910,14 @@ msgstr "Ko_rosta koodina..."
 msgid "Color the Selected Text as Code"
 msgstr "Väritä valittu teksti koodina"
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr "Tekstin v_äri"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Vaihda valitun tekstin väriä"
 
-msgid "Text C_olor Background"
-msgstr "Tekstin _taustaväri"
+msgid "Highlight C_olor"
+msgstr "Koros_tuksen väri"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Vaihda valitun tekstin taustaväriä"
@@ -2042,11 +2042,11 @@ msgstr "_Sisennä kappale"
 msgid "Indent the Current Paragraph"
 msgstr "Sisennä nykyinen kappale"
 
-msgid "_Unindent Paragraph"
-msgstr "_Poista kappaleen sisennys"
+msgid "O_utdent Paragraph"
+msgstr "Vähennä ka_ppaleen sisennystä"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Poista nykyinen kappaleen sisennys"
+msgid "Outdent the Current Paragraph"
+msgstr "Vähennä nykyisen kappaleen sisennystä"
 
 msgid "Tools"
 msgstr "Työkalut"
@@ -2066,8 +2066,8 @@ msgstr "_Salli/estä tekoälyagenttien pääsy"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Salli tai estä tekoälyagenttien (MCP) pääsy avoimeen asiakirjaan"
 
-msgid "_Re-OCR All Images"
-msgstr "OCR _uudelleen kaikille kuville"
+msgid "Scan _Text in All Images"
+msgstr "Skannaa kaikkien k_uvien teksti"
 
 msgid "Re-run OCR on All Images"
 msgstr "Lue kaikki kuvat OCR:llä uudelleen"
@@ -2567,14 +2567,14 @@ msgstr "Muokkaa _linkkiä"
 msgid "Edit the Link Associated to the Image"
 msgstr "Muokkaa kuvaan yhdistettyä linkkiä"
 
-msgid "D_ismiss Link"
-msgstr "_Erota linkki"
+msgid "Remove L_ink"
+msgstr "Poista linkki"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Erota kuvaan liitetty linkki"
+msgid "Remove the Link of the Image"
+msgstr "Poista kuvan linkki"
 
-msgid "_OCR This Image"
-msgstr "_OCR tälle kuvalle"
+msgid "Scan _Text in Image"
+msgstr "Skannaa kuvan teksti"
 
 msgid "Run OCR on This Image"
 msgstr "Lue tämän kuvan teksti OCR:llä"
@@ -2588,8 +2588,8 @@ msgstr "_Kopioi linkki"
 msgid "Copy the Selected Link"
 msgstr "Kopioi valittu linkki"
 
-msgid "Dismiss the Selected Link"
-msgstr "Hylkää valittu linkki"
+msgid "Remove the Selected Link"
+msgstr "Poista valittu linkki"
 
 msgid "Theme"
 msgstr "Teema"
@@ -3006,8 +3006,8 @@ msgstr "Väärä salasana"
 msgid "Failed to restore the content of the area."
 msgstr "Alueen sisältöä ei voitu palauttaa."
 
-msgid "Canvas Editing Mode"
-msgstr "Piirtoalueiden muokkaustila"
+msgid "Drawing Mode"
+msgstr "Piirrostila"
 
 msgid "Stop"
 msgstr "Pysäytä"
@@ -3251,8 +3251,8 @@ msgstr "Lisää sarake"
 msgid "Remove Link"
 msgstr "Poista linkki"
 
-msgid "Rescan"
-msgstr "Skannaa uudelleen"
+msgid "Scan Text"
+msgstr "Skannaa teksti"
 
 msgid "Save As"
 msgstr "Tallenna nimellä"

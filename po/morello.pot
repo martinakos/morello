@@ -75,7 +75,7 @@ msgstr ""
 msgid "No Headings Were Found."
 msgstr ""
 
-msgid "Special Characters"
+msgid "Symbols"
 msgstr ""
 
 #, c-format
@@ -1550,10 +1550,10 @@ msgstr ""
 msgid "Insert an Anchor"
 msgstr ""
 
-msgid "Canvas _Editing Mode"
+msgid "Drawing Mod_e"
 msgstr ""
 
-msgid "Toggle Canvas Editing Mode On/Off"
+msgid "Toggle Drawing Mode On/Off"
 msgstr ""
 
 msgid "Insert T_OC..."
@@ -1568,7 +1568,7 @@ msgstr ""
 msgid "Insert Timestamp"
 msgstr ""
 
-msgid "Insert _Special Character..."
+msgid "Insert _Symbol..."
 msgstr ""
 
 msgid "Insert a Special Character"
@@ -1826,7 +1826,7 @@ msgstr ""
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr ""
 
-msgid "_Remove Formatting"
+msgid "Clea_r Formatting"
 msgstr ""
 
 msgid "Remove the Formatting from the Selected Text"
@@ -1838,13 +1838,13 @@ msgstr ""
 msgid "Color the Selected Text as Code"
 msgstr ""
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr ""
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr ""
 
-msgid "Text C_olor Background"
+msgid "Highlight C_olor"
 msgstr ""
 
 msgid "Change the Color of the Selected Text Background"
@@ -1970,10 +1970,10 @@ msgstr ""
 msgid "Indent the Current Paragraph"
 msgstr ""
 
-msgid "_Unindent Paragraph"
+msgid "O_utdent Paragraph"
 msgstr ""
 
-msgid "Unindent the Current Paragraph"
+msgid "Outdent the Current Paragraph"
 msgstr ""
 
 msgid "Tools"
@@ -1994,7 +1994,7 @@ msgstr ""
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr ""
 
-msgid "_Re-OCR All Images"
+msgid "Scan _Text in All Images"
 msgstr ""
 
 msgid "Re-run OCR on All Images"
@@ -2495,13 +2495,13 @@ msgstr ""
 msgid "Edit the Link Associated to the Image"
 msgstr ""
 
-msgid "D_ismiss Link"
+msgid "Remove L_ink"
 msgstr ""
 
-msgid "Dismiss the Link Associated to the Image"
+msgid "Remove the Link of the Image"
 msgstr ""
 
-msgid "_OCR This Image"
+msgid "Scan _Text in Image"
 msgstr ""
 
 msgid "Run OCR on This Image"
@@ -2516,7 +2516,7 @@ msgstr ""
 msgid "Copy the Selected Link"
 msgstr ""
 
-msgid "Dismiss the Selected Link"
+msgid "Remove the Selected Link"
 msgstr ""
 
 #, c-format
@@ -2929,7 +2929,7 @@ msgstr ""
 msgid "Failed to restore the content of the area."
 msgstr ""
 
-msgid "Canvas Editing Mode"
+msgid "Drawing Mode"
 msgstr ""
 
 msgid "Zoom"
@@ -3176,7 +3176,7 @@ msgstr ""
 msgid "Remove Link"
 msgstr ""
 
-msgid "Rescan"
+msgid "Scan Text"
 msgstr ""
 
 msgid "Save As"

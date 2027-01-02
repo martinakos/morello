@@ -66,8 +66,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "書式付きの表のセルに目次を挿入することはできません。"
 
-msgid "Special Characters"
-msgstr "特殊文字"
+msgid "Symbols"
+msgstr "記号"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1620,11 +1620,11 @@ msgstr "アンカーを挿入(_A)..."
 msgid "Insert an Anchor"
 msgstr "アンカーを挿入"
 
-msgid "Canvas _Editing Mode"
-msgstr "キャンバス編集モード(_E)"
+msgid "Drawing Mod_e"
+msgstr "図の編集モード(_E)"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "キャンバス編集モードのオン/オフ"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "図の編集モードのオン/オフ"
 
 msgid "Insert T_OC..."
 msgstr "目次を挿入(_O)..."
@@ -1638,8 +1638,8 @@ msgstr "日時を挿入(_P)"
 msgid "Insert Timestamp"
 msgstr "日時を挿入"
 
-msgid "Insert _Special Character..."
-msgstr "特殊文字を挿入(_S)..."
+msgid "Insert _Symbol..."
+msgstr "記号を挿入(_S)..."
 
 msgid "Insert a Special Character"
 msgstr "特殊文字を挿入"
@@ -1896,8 +1896,8 @@ msgstr "書式を適用"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "コピーした書式、または最後に使用した書式を選択テキストに適用"
 
-msgid "_Remove Formatting"
-msgstr "書式を削除(_R)"
+msgid "Clea_r Formatting"
+msgstr "書式をクリア(_R)"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "選択テキストから書式を取り除く"
@@ -1908,14 +1908,14 @@ msgstr "コードとして強調表示(_C)..."
 msgid "Color the Selected Text as Code"
 msgstr "選択した文字をコードとして色付け"
 
-msgid "Text _Color Foreground"
-msgstr "文字色(_C)"
+msgid "Text _Color"
+msgstr "文字の色(_C)"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "選択テキストの文字色を変更"
 
-msgid "Text C_olor Background"
-msgstr "背景色(_O)"
+msgid "Highlight C_olor"
+msgstr "ハイライトの色(_O)"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "選択テキストの背景色を変更"
@@ -2040,11 +2040,11 @@ msgstr "段落をインデント(_I)"
 msgid "Indent the Current Paragraph"
 msgstr "現在の段落をインデント"
 
-msgid "_Unindent Paragraph"
-msgstr "段落を逆インデント(_U)"
+msgid "O_utdent Paragraph"
+msgstr "段落のインデント解除(_U)"
 
-msgid "Unindent the Current Paragraph"
-msgstr "現在の段落を逆インデント"
+msgid "Outdent the Current Paragraph"
+msgstr "現在の段落のインデントを解除"
 
 msgid "Tools"
 msgstr "ツール"
@@ -2064,8 +2064,8 @@ msgstr "AI エージェントのアクセスを許可/拒否(_A)"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "開いているドキュメントへの AI エージェント (MCP) のアクセスを許可または拒否"
 
-msgid "_Re-OCR All Images"
-msgstr "すべての画像を再 OCR(_R)"
+msgid "Scan _Text in All Images"
+msgstr "すべての画像の文字を読み取る(_R)"
 
 msgid "Re-run OCR on All Images"
 msgstr "すべての画像を OCR でもう一度読み取る"
@@ -2565,14 +2565,14 @@ msgstr "リンクを編集(_L)..."
 msgid "Edit the Link Associated to the Image"
 msgstr "画像に関連付けられたリンクを編集"
 
-msgid "D_ismiss Link"
+msgid "Remove L_ink"
 msgstr "リンクを解除(_I)"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "画像に関連付けられたリンクを解除"
+msgid "Remove the Link of the Image"
+msgstr "画像のリンクを解除"
 
-msgid "_OCR This Image"
-msgstr "この画像を OCR(_O)"
+msgid "Scan _Text in Image"
+msgstr "画像の文字を読み取る(_O)"
 
 msgid "Run OCR on This Image"
 msgstr "この画像の文字を OCR で読み取る"
@@ -2586,8 +2586,8 @@ msgstr "リンクをコピー(_C)"
 msgid "Copy the Selected Link"
 msgstr "選択リンクをコピー"
 
-msgid "Dismiss the Selected Link"
-msgstr "選択リンクを解除"
+msgid "Remove the Selected Link"
+msgstr "選択したリンクを解除"
 
 msgid "Theme"
 msgstr "テーマ"
@@ -3003,8 +3003,8 @@ msgstr "パスワードが違います"
 msgid "Failed to restore the content of the area."
 msgstr "領域の内容を復元できませんでした。"
 
-msgid "Canvas Editing Mode"
-msgstr "キャンバス編集モード"
+msgid "Drawing Mode"
+msgstr "図の編集モード"
 
 msgid "Stop"
 msgstr "停止"
@@ -3249,8 +3249,8 @@ msgstr "列を追加"
 msgid "Remove Link"
 msgstr "リンクを解除"
 
-msgid "Rescan"
-msgstr "再スキャン"
+msgid "Scan Text"
+msgstr "文字を読み取る"
 
 msgid "Save As"
 msgstr "名前を付けて保存"

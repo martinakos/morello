@@ -65,8 +65,8 @@ msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Вмъкване на съдържание в клетка на форматирана таблица не се поддържа."
 
-msgid "Special Characters"
-msgstr "Специални символи"
+msgid "Symbols"
+msgstr "Символи"
 
 #, c-format
 msgid "Write to %s Failed"
@@ -1622,11 +1622,11 @@ msgstr "Вмъкване на котва..."
 msgid "Insert an Anchor"
 msgstr "Вмъкване на котва"
 
-msgid "Canvas _Editing Mode"
-msgstr "_Режим за редактиране на платна"
+msgid "Drawing Mod_e"
+msgstr "_Режим за рисунка"
 
-msgid "Toggle Canvas Editing Mode On/Off"
-msgstr "Включване/изключване на режима за редактиране на платна"
+msgid "Toggle Drawing Mode On/Off"
+msgstr "Включване/изключване на режима за рисунка"
 
 msgid "Insert T_OC..."
 msgstr "Вмъкване на _съдържание..."
@@ -1640,8 +1640,8 @@ msgstr "Вмъкване на времеви печат"
 msgid "Insert Timestamp"
 msgstr "Вмъкване на дата"
 
-msgid "Insert _Special Character..."
-msgstr "Вмъкване на специален символ..."
+msgid "Insert _Symbol..."
+msgstr "Вмъкване на символ..."
 
 msgid "Insert a Special Character"
 msgstr "Вмъкване на специален знак"
@@ -1898,8 +1898,8 @@ msgstr "Прилагане на формат"
 msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
 msgstr "Прилагане на копирания или последно използвания формат върху избрания текст"
 
-msgid "_Remove Formatting"
-msgstr "Премахни форматирането"
+msgid "Clea_r Formatting"
+msgstr "Изчисти форматирането"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Премахване на форматирането от избрания текст"
@@ -1910,14 +1910,14 @@ msgstr "_Оцветяване като код..."
 msgid "Color the Selected Text as Code"
 msgstr "Оцветяване на избрания текст като код"
 
-msgid "Text _Color Foreground"
+msgid "Text _Color"
 msgstr "Цвят на текста"
 
 msgid "Change the Color of the Selected Text Foreground"
 msgstr "Промяна на цвета на избрания текст"
 
-msgid "Text C_olor Background"
-msgstr "Цвят на фона"
+msgid "Highlight C_olor"
+msgstr "Цвят на открояването"
 
 msgid "Change the Color of the Selected Text Background"
 msgstr "Прмяна на цвета на фона на избрания текст"
@@ -2042,11 +2042,11 @@ msgstr "Добави отстъп"
 msgid "Indent the Current Paragraph"
 msgstr "Махни отстъпа от текущия параграф"
 
-msgid "_Unindent Paragraph"
-msgstr "Махни отстъпа"
+msgid "O_utdent Paragraph"
+msgstr "По-малък отстъп на параграфа"
 
-msgid "Unindent the Current Paragraph"
-msgstr "Махни отстъпа от текущия параграф"
+msgid "Outdent the Current Paragraph"
+msgstr "По-малък отстъп на текущия параграф"
 
 msgid "Tools"
 msgstr "Панел с инструменти"
@@ -2066,8 +2066,8 @@ msgstr "_Разрешаване/отказ на достъп на ИИ аген�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Разрешаване или отказ на ИИ агенти (MCP) да имат достъп до отворения документ"
 
-msgid "_Re-OCR All Images"
-msgstr "_Повторно OCR на всички изображения"
+msgid "Scan _Text in All Images"
+msgstr "Сканирай текста във всички изображения"
 
 msgid "Re-run OCR on All Images"
 msgstr "Повторно прочитане с OCR на всички изображения"
@@ -2567,14 +2567,14 @@ msgstr "Редактиране на връзка..."
 msgid "Edit the Link Associated to the Image"
 msgstr "Редактиране на връзката, свързана с изображение"
 
-msgid "D_ismiss Link"
-msgstr "Отхвърляне на връзката"
+msgid "Remove L_ink"
+msgstr "Махни връзката"
 
-msgid "Dismiss the Link Associated to the Image"
-msgstr "Отхвърляне на връзката, свързана с изображението"
+msgid "Remove the Link of the Image"
+msgstr "Премахване на връзката на изображението"
 
-msgid "_OCR This Image"
-msgstr "_OCR на това изображение"
+msgid "Scan _Text in Image"
+msgstr "Сканирай текста в изображението"
 
 msgid "Run OCR on This Image"
 msgstr "Прочитане с OCR на текста на това изображение"
@@ -2588,8 +2588,8 @@ msgstr "Копиране на връзка"
 msgid "Copy the Selected Link"
 msgstr "Копиране на избраната връзка"
 
-msgid "Dismiss the Selected Link"
-msgstr "Отхвърляне на маркираната връзка"
+msgid "Remove the Selected Link"
+msgstr "Премахване на избраната връзка"
 
 msgid "Theme"
 msgstr "Тема"
@@ -3005,8 +3005,8 @@ msgstr "Грешна парола"
 msgid "Failed to restore the content of the area."
 msgstr "Съдържанието на областта не можа да бъде възстановено."
 
-msgid "Canvas Editing Mode"
-msgstr "Режим за редактиране на платна"
+msgid "Drawing Mode"
+msgstr "Режим за рисунка"
 
 msgid "Stop"
 msgstr "Спиране"
@@ -3253,8 +3253,8 @@ msgstr "Добави колона"
 msgid "Remove Link"
 msgstr "Махни връзката"
 
-msgid "Rescan"
-msgstr "Сканирай отново"
+msgid "Scan Text"
+msgstr "Сканирай текста"
 
 msgid "Save As"
 msgstr "Запис като"

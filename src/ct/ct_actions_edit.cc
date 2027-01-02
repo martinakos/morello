@@ -487,7 +487,7 @@ void CtActions::special_char_insert()
         if (_pCtConfig->lastSpecialChar == specialChar) selected = items.size();
         items.push_back({"", specialChar});
     }
-    const std::optional<size_t> choice = CtDialogs::choose_item_dialog(*_pCtMainWin, _("Special Characters"), items, selected, true/*as_grid*/);
+    const std::optional<size_t> choice = CtDialogs::choose_item_dialog(*_pCtMainWin, _("Symbols"), items, selected, true/*as_grid*/);
     if (not choice) return;
     CtTextView& view = _active_view();
     (void)view.get_buffer()->insert_at_cursor(items[*choice].text);
