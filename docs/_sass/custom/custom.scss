@@ -94,3 +94,15 @@
     width: 16.5rem !important;
   }
 }
+
+// The list of the pages: each name keeps its place in one line when it is the selected one. Real bold letters are wider
+.nav-list .nav-list-item .nav-list-link.active {
+  font-weight: inherit;
+  -webkit-text-stroke: 0.03em currentColor;
+}
+
+@media (min-width: 50rem) {
+  .nav-list .nav-list-item .nav-list-link {
+    padding-right: 0.5rem;
+  }
+}
