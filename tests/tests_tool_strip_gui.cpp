@@ -1403,7 +1403,10 @@ protected:
         QTest::keyClicks(pField, text);
         ASSERT_EQ(text, pField->cleanText());
     }
-    void wait_for_save() { QTest::qWait(500); }
+    void wait_for_save() {
+        QTest::qWait(500);
+        QApplication::processEvents(); // a computer that was busy meanwhile has not run the timer yet
+    }
     void click(const char* id) {
         CtStripButton* const pButton = control<CtStripButton>(id);
         ASSERT_TRUE(pButton) << id;
