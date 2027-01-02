@@ -6,6 +6,10 @@ Morello is a hierarchical note-taking application built with Qt. It is based on 
 
 The manual is at [martinakos.github.io/morello](https://martinakos.github.io/morello/). [About Morello](https://martinakos.github.io/morello/about.html) tells how it came from CherryTree and what is different.
 
+## Install
+
+The packages for Linux, Windows and macOS are on the [releases page](https://github.com/martinakos/morello/releases). [Install](https://martinakos.github.io/morello/#install) tells which file you need. Morello is in beta: keep a copy of your documents somewhere else.
+
 ## Features
 
 - Rich text pages in a tree, stored in one SQLite document

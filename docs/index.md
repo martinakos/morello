@@ -13,16 +13,25 @@ It is built with Qt and based on [CherryTree DocModel](https://github.com/martin
 
 ## Install
 
-{: .note }
-There is no release of Morello yet. For now you can build it from the source code.
+{: .warning }
+Morello is in beta: it is ready to try, and it can still have faults. Keep a copy of your documents somewhere else.
 
-On Ubuntu 24.04 or later, or Debian 12 or later, get the code and follow [BUILDING.md](https://github.com/martinakos/morello/blob/main/BUILDING.md), which has the packages to install and the commands:
+Get the file for your system from the [releases page](https://github.com/martinakos/morello/releases):
 
-```sh
-git clone https://github.com/martinakos/morello.git
-```
+| System | File | How to install |
+|:--|:--|:--|
+| Ubuntu 24.04 or 26.04, Debian 12 or 13 | The `.deb` with the name of your system | `sudo apt install ./` followed by the name of the file |
+| Other Linux systems | `.AppImage` | Allow it to run with `chmod +x`, then start it. It needs no installation |
+| Windows 10 or 11, 64 bits | `_win64_setup.exe` | Run it |
+| macOS 15 or later, on a Mac with an Apple processor | `.dmg` | Open it and drag **Morello** to the **Applications** folder |
 
-The first release will be on the [releases page](https://github.com/martinakos/morello/releases).
+**Windows** may show a warning, because the installer is not signed. Choose **More info**, then **Run anyway**.
+
+**macOS** blocks the app the first time, because it is not signed with an Apple developer account. Close the message, open **System Settings > Privacy & Security**, and choose **Open Anyway**. To write formulas on a Mac, install [MacTeX](https://www.tug.org/mactex/) too.
+
+Morello is tested automatically on Windows and macOS, and few people have used it there so far.
+
+You can also build it from the source code: see [BUILDING.md](https://github.com/martinakos/morello/blob/main/BUILDING.md).
 
 ## Using it next to CherryTree
 
