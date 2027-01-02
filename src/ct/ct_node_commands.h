@@ -87,6 +87,7 @@ public:
     int64_t getNodeId() const override { return _nodeId; }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
     void collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const override;
+    void setPositions(const std::vector<CtPlaceChange>& changes) override { _position = changes.front().newPosition; }
     std::string getActionType() const override { return "NAd"; }
 
 private:
@@ -122,6 +123,7 @@ public:
     }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
     void collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const override;
+    void setPositions(const std::vector<CtPlaceChange>& changes) override;
     // The root of an area that was deleted with other nodes comes back locked
     bool forgetArea(int64_t areaId, const std::function<bool(int64_t)>& isInArea) override;
     std::string getActionType() const override { return "NDe"; }
@@ -159,6 +161,7 @@ public:
     int64_t getNodeId() const override { return _nodeId; }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
     void collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const override;
+    void setPositions(const std::vector<CtPlaceChange>& changes) override;
     std::string getActionType() const override { return "NMv"; }
 
 private:
@@ -189,6 +192,7 @@ public:
     std::string getDescription() const override;
     int64_t getNodeId() const override { return _nodeId; }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
+    std::pair<CtChildrenOrder*, CtChildrenOrder*> getOrders() override { return {&_oldOrder, &_newOrder}; }
     // The nodes outside of the area are still sorted
     bool forgetArea(int64_t areaId, const std::function<bool(int64_t)>& isInArea) override;
     std::string getActionType() const override { return "NMv"; }

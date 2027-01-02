@@ -133,7 +133,7 @@ void AddNodeCommand::collectNeededNodeIds(std::set<int64_t>& rNodeIds) const
 
 void AddNodeCommand::collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const
 {
-    rChanges.push_back({_nodeId, CtPlaceChange::NOT_IN_TREE, _parentId});
+    rChanges.push_back({_nodeId, CtPlaceChange::NOT_IN_TREE, _parentId, -1, _position});
 }
 
 // ─── DeleteNodeCommand ────────────────────────────────────────────────────────
@@ -196,7 +196,13 @@ void DeleteNodeCommand::collectNeededNodeIds(std::set<int64_t>& rNodeIds) const
 void DeleteNodeCommand::collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const
 {
     // From the bottom up
-    for (auto it = _snap.entries.rbegin(); it != _snap.entries.rend(); ++it) rChanges.push_back({it->nodeId, it->parentId, CtPlaceChange::NOT_IN_TREE});
+    for (auto it = _snap.entries.rbegin(); it != _snap.entries.rend(); ++it) rChanges.push_back({it->nodeId, it->parentId, CtPlaceChange::NOT_IN_TREE, it->position, -1});
+}
+
+void DeleteNodeCommand::setPositions(const std::vector<CtPlaceChange>& changes)
+{
+    auto it = changes.rbegin();
+    for (SubtreeSnapshot::Entry& entry : _snap.entries) entry.position = (it++)->oldPosition;
 }
 
 bool DeleteNodeCommand::forgetArea(const int64_t areaId, const std::function<bool(int64_t)>& isInArea)
@@ -251,7 +257,13 @@ void MoveNodeCommand::collectNeededNodeIds(std::set<int64_t>& rNodeIds) const
 
 void MoveNodeCommand::collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const
 {
-    rChanges.push_back({_nodeId, _oldParentId, _newParentId});
+    rChanges.push_back({_nodeId, _oldParentId, _newParentId, _oldPosition, _newPosition});
+}
+
+void MoveNodeCommand::setPositions(const std::vector<CtPlaceChange>& changes)
+{
+    _oldPosition = changes.front().oldPosition;
+    _newPosition = changes.front().newPosition;
 }
 
 // ─── SortNodesCommand ─────────────────────────────────────────────────────────

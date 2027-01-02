@@ -553,13 +553,13 @@ void CtProtectedAreas::_purge_history(const int64_t areaId)
 {
     CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge or not pBridge->isActive()) return;
-    std::map<int64_t, int64_t> parentIds;
-    _pCtMainWin->get_tree_store().foreach([&parentIds](CtTreeIter& treeIter) {
+    std::vector<std::pair<int64_t, int64_t>> tree;
+    _pCtMainWin->get_tree_store().foreach([&tree](CtTreeIter& treeIter) {
         const CtTreeIter parentIter = treeIter.parent();
-        parentIds[treeIter.get_node_id()] = parentIter ? parentIter.get_node_id() : 0;
+        tree.emplace_back(treeIter.get_node_id(), parentIter ? parentIter.get_node_id() : 0);
         return false; /* continue */
     });
-    pBridge->getCommandManager().forgetArea(areaId, parentIds);
+    pBridge->getCommandManager().forgetArea(areaId, tree);
 }
 
 bool CtProtectedAreas::seal_changes_below(CtTreeIter topIter, CtString& rError)

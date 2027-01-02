@@ -532,9 +532,9 @@ namespace {
 class NodePlaces
 {
 public:
-    explicit NodePlaces(const std::map<int64_t, int64_t>& parentIds)
+    explicit NodePlaces(const std::vector<std::pair<int64_t, int64_t>>& tree)
     {
-        for (const auto& [nodeId, parentId] : parentIds) _put(nodeId, parentId);
+        for (const auto& [nodeId, parentId] : tree) _put(nodeId, parentId, -1);
     }
     bool hasNode(const int64_t nodeId) const { return 0 == nodeId or 0u != _parentIds.count(nodeId); }
     bool isBelowOrSame(int64_t nodeId, const int64_t topId) const
@@ -549,72 +549,157 @@ public:
     }
     void follow(const std::vector<CtPlaceChange>& changes)
     {
-        for (const CtPlaceChange& change : changes) _put(change.nodeId, change.newParentId);
+        for (const CtPlaceChange& change : changes) {
+            _take(change.nodeId);
+            _put(change.nodeId, change.newParentId, change.newPosition);
+        }
     }
-    // Nothing is changed when one of them is not possible
-    bool followIfPossible(const std::vector<CtPlaceChange>& changes)
+    // As CtDocumentModel::setChildrenOrder
+    void follow(const CtChildrenOrder& order)
+    {
+        for (const auto& [parentId, childrenIds] : order) {
+            const auto it = _children.find(parentId);
+            if (_children.end() == it) continue;
+            std::vector<int64_t> ids;
+            for (const int64_t nodeId : childrenIds) if (_isBelow(nodeId, parentId)) ids.push_back(nodeId);
+            if (ids.size() == it->second.size()) it->second = std::move(ids);
+        }
+    }
+    // Nothing is changed when one of them is not possible. Each node gets the same neighbours as in other, where
+    // the changes were followed already, and the positions are set to the ones in this tree. The nodes of
+    // elsewhereIds are not in the place that they had in other
+    bool followIfPossible(std::vector<CtPlaceChange>& changes, const NodePlaces& other, const std::set<int64_t>& elsewhereIds)
     {
         for (size_t i = 0u; i < changes.size(); ++i) {
-            if (_isPossible(changes[i])) {
-                _put(changes[i].nodeId, changes[i].newParentId);
+            CtPlaceChange& change = changes[i];
+            if (_isPossible(change)) {
+                change.oldPosition = _take(change.nodeId);
+                change.newPosition = CtPlaceChange::NOT_IN_TREE == change.newParentId ? -1 : _positionAsIn(other, change.nodeId, change.newParentId, elsewhereIds);
+                _put(change.nodeId, change.newParentId, change.newPosition);
                 continue;
             }
-            while (i-- > 0u) _put(changes[i].nodeId, changes[i].oldParentId);
+            while (i-- > 0u) {
+                _take(changes[i].nodeId);
+                _put(changes[i].nodeId, changes[i].oldParentId, changes[i].oldPosition);
+            }
             return false;
         }
         return true;
     }
+    // Sorts the nodes as they are in other. The ones that are not there, or elsewhere, stay where they are.
+    // Both orders are set to the ones in this tree
+    void followOrder(CtChildrenOrder& rBefore, CtChildrenOrder& rAfter, const NodePlaces& other, const std::set<int64_t>& elsewhereIds)
+    {
+        for (auto& [parentId, childrenIds] : rAfter) {
+            const auto it = _children.find(parentId);
+            const auto itOther = other._children.find(parentId);
+            if (_children.end() == it or other._children.end() == itOther) continue;
+            const auto f_is_in_both = [&, id = parentId](const int64_t nodeId) {
+                return _isBelow(nodeId, id) and other._isBelow(nodeId, id) and 0u == elsewhereIds.count(nodeId);
+            };
+            rBefore[parentId] = it->second;
+            auto itNext = itOther->second.begin();
+            for (int64_t& nodeId : it->second) {
+                if (not f_is_in_both(nodeId)) continue;
+                itNext = std::find_if(itNext, itOther->second.end(), f_is_in_both);
+                nodeId = *itNext++;
+            }
+            childrenIds = it->second;
+        }
+    }
 
 private:
+    bool _isBelow(const int64_t nodeId, const int64_t parentId) const
+    {
+        const auto it = _parentIds.find(nodeId);
+        return _parentIds.end() != it and it->second == parentId;
+    }
     bool _isPossible(const CtPlaceChange& change) const
     {
         const auto it = _parentIds.find(change.nodeId);
         if (change.oldParentId != (_parentIds.end() == it ? CtPlaceChange::NOT_IN_TREE : it->second)) return false;
         // The nodes below it would go too
-        if (CtPlaceChange::NOT_IN_TREE == change.newParentId) return 0u == _numChildren.count(change.nodeId);
+        if (CtPlaceChange::NOT_IN_TREE == change.newParentId) return 0u == _children.count(change.nodeId);
         return hasNode(change.newParentId) and not isBelowOrSame(change.newParentId, change.nodeId);
     }
-    void _put(const int64_t nodeId, const int64_t parentId)
+    // After the nearest node above it in other that is here too, or else before the nearest one below it
+    int _positionAsIn(const NodePlaces& other, const int64_t nodeId, const int64_t parentId, const std::set<int64_t>& elsewhereIds) const
+    {
+        const auto it = _children.find(parentId);
+        if (_children.end() == it) return 0;
+        const std::vector<int64_t>& here = it->second;
+        const auto itOther = other._children.find(parentId);
+        if (other._children.end() != itOther) {
+            const std::vector<int64_t>& there = itOther->second;
+            const auto itNode = std::find(there.begin(), there.end(), nodeId);
+            const auto f_is_here = [&](const int64_t id) { return id != nodeId and _isBelow(id, parentId) and 0u == elsewhereIds.count(id); };
+            const auto f_position = [&](const int64_t id) { return static_cast<int>(std::find(here.begin(), here.end(), id) - here.begin()); };
+            const auto itAbove = std::find_if(std::make_reverse_iterator(itNode), there.rend(), f_is_here);
+            if (there.rend() != itAbove) return f_position(*itAbove) + 1;
+            const auto itBelow = std::find_if(itNode, there.end(), f_is_here);
+            if (there.end() != itBelow) return f_position(*itBelow);
+        }
+        return static_cast<int>(here.size());
+    }
+    // Returns the position that it had
+    int _take(const int64_t nodeId)
     {
         const auto it = _parentIds.find(nodeId);
-        if (_parentIds.end() != it) {
-            const auto itNum = _numChildren.find(it->second);
-            if (0 == --itNum->second) _numChildren.erase(itNum);
-            _parentIds.erase(it);
-        }
+        if (_parentIds.end() == it) return -1;
+        const auto itChildren = _children.find(it->second);
+        std::vector<int64_t>& children = itChildren->second;
+        const auto itNode = std::find(children.begin(), children.end(), nodeId);
+        const int position = static_cast<int>(itNode - children.begin());
+        children.erase(itNode);
+        if (children.empty()) _children.erase(itChildren);
+        _parentIds.erase(it);
+        return position;
+    }
+    // As CtDocumentModel::addNode
+    void _put(const int64_t nodeId, const int64_t parentId, const int position)
+    {
         if (CtPlaceChange::NOT_IN_TREE == parentId) return;
         _parentIds[nodeId] = parentId;
-        ++_numChildren[parentId];
+        std::vector<int64_t>& children = _children[parentId];
+        children.insert(position < 0 or position >= static_cast<int>(children.size()) ? children.end() : children.begin() + position, nodeId);
     }
     std::map<int64_t, int64_t> _parentIds;
-    std::map<int64_t, int>     _numChildren;
+    CtChildrenOrder            _children; // only the parents that have some
 };
+
+// For the undo in the order of the undo, and back
+void turn_round(std::vector<CtPlaceChange>& rChanges)
+{
+    std::reverse(rChanges.begin(), rChanges.end());
+    for (CtPlaceChange& change : rChanges) {
+        std::swap(change.oldParentId, change.newParentId);
+        std::swap(change.oldPosition, change.newPosition);
+    }
+}
 
 std::vector<CtPlaceChange> place_changes(const CtCommand& command, const bool isUndo)
 {
     std::vector<CtPlaceChange> changes;
     command.collectPlaceChanges(changes);
-    if (isUndo) {
-        std::reverse(changes.begin(), changes.end());
-        for (CtPlaceChange& change : changes) std::swap(change.oldParentId, change.newParentId);
-    }
+    if (isUndo) turn_round(changes);
     return changes;
 }
 
 } // anonymous namespace
 
-void CtCommandManager::forgetArea(const int64_t areaId, const std::map<int64_t, int64_t>& parentIds)
+void CtCommandManager::forgetArea(const int64_t areaId, const std::vector<std::pair<int64_t, int64_t>>& tree)
 {
     for (std::deque<std::unique_ptr<CtCommand>>* pStack : {&_undoStack, &_redoStack}) {
         const bool isUndo = pStack == &_undoStack;
         // The tree as it was at each step, and as it will be when only the commands that stay are run
-        NodePlaces then{parentIds};
-        std::map<int64_t, int64_t> locked = parentIds;
-        for (auto it = locked.begin(); it != locked.end();) {
-            if (it->first != areaId and then.isBelowOrSame(it->first, areaId)) it = locked.erase(it);
-            else ++it;
+        NodePlaces then{tree};
+        std::vector<std::pair<int64_t, int64_t>> locked;
+        for (const auto& node : tree) {
+            if (node.first == areaId or not then.isBelowOrSame(node.first, areaId)) locked.push_back(node);
         }
         NodePlaces now{locked};
+        // The nodes that stay in another place than then, because the command that put them there is dropped
+        std::set<int64_t> elsewhereIds;
         // The nodes with a change that cannot be undone or redone any more
         std::set<int64_t> changedIds;
 
@@ -624,8 +709,14 @@ void CtCommandManager::forgetArea(const int64_t areaId, const std::map<int64_t, 
             const auto f_note_area = [&]() {
                 for (const int64_t nodeId : ids) if (then.isBelowOrSame(nodeId, areaId)) idsInArea.insert(nodeId);
             };
+            const std::vector<CtPlaceChange> changesThen = place_changes(command, isUndo);
+            const auto [pOldOrder, pNewOrder] = command.getOrders();
+            CtChildrenOrder* const pOrderBefore = isUndo ? pNewOrder : pOldOrder;
+            CtChildrenOrder* const pOrderAfter = isUndo ? pOldOrder : pNewOrder;
+            const CtChildrenOrder orderThen = pOrderAfter ? *pOrderAfter : CtChildrenOrder{};
             f_note_area();
-            then.follow(place_changes(command, isUndo));
+            then.follow(changesThen);
+            then.follow(orderThen);
             f_note_area();
 
             std::set<int64_t> touchedBefore;
@@ -633,7 +724,7 @@ void CtCommandManager::forgetArea(const int64_t areaId, const std::map<int64_t, 
             const auto f_is_possible = [&]() {
                 std::set<int64_t> touchedIds;
                 command.collectNodeIds(touchedIds);
-                const std::vector<CtPlaceChange> changes = place_changes(command, isUndo);
+                std::vector<CtPlaceChange> changes = place_changes(command, isUndo);
                 // The undo of an added node takes its page away. The redo of a deletion takes the page as it is then
                 const bool isAdded = isUndo and std::any_of(changes.begin(), changes.end(), [](const CtPlaceChange& change) {
                     return CtPlaceChange::NOT_IN_TREE == change.newParentId;
@@ -642,9 +733,20 @@ void CtCommandManager::forgetArea(const int64_t areaId, const std::map<int64_t, 
                     if ((changes.empty() or isAdded) and 0u != changedIds.count(nodeId)) return false;
                     if (changes.empty() and not now.hasNode(nodeId)) return false;
                 }
-                return now.followIfPossible(changes);
+                if (pOrderAfter) now.followOrder(*pOrderBefore, *pOrderAfter, then, elsewhereIds);
+                if (changes.empty()) return true;
+                if (not now.followIfPossible(changes, then, elsewhereIds)) return false;
+                for (const CtPlaceChange& change : changes) elsewhereIds.erase(change.nodeId);
+                if (isUndo) turn_round(changes);
+                command.setPositions(changes);
+                return true;
             };
-            if (command.forgetArea(areaId, [&](const int64_t nodeId) { return 0u != idsInArea.count(nodeId); }) and f_is_possible()) return true;
+            const bool isKept = command.forgetArea(areaId, [&](const int64_t nodeId) { return 0u != idsInArea.count(nodeId); }) and f_is_possible();
+            for (const auto& [parentId, childrenIds] : orderThen) {
+                if (not isKept or 0u == pOrderAfter->count(parentId)) elsewhereIds.insert(childrenIds.begin(), childrenIds.end());
+            }
+            if (isKept) return true;
+            for (const CtPlaceChange& change : changesThen) elsewhereIds.insert(change.nodeId);
             // A move does not change the text of the node
             if (place_changes(command, isUndo).empty()) changedIds.insert(touchedBefore.begin(), touchedBefore.end());
             return false;

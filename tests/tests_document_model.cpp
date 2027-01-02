@@ -28,7 +28,12 @@
 #include "ct_text_commands.h"
 #include "ct_widget_commands.h"
 #include "gtest/gtest.h"
+#include <algorithm>
 #include <functional>
+#include <map>
+#include <random>
+#include <set>
+#include <string>
 #include <vector>
 
 // ─── Test observer that records which callbacks were fired ────────────────────
@@ -608,6 +613,181 @@ TEST(NodeCommandsTest, CommandManager_ForgetArea)
     manager.redo(2);
     EXPECT_EQ("plain ", f_text(5));
     EXPECT_FALSE(model.getNodeById(1));
+}
+
+namespace {
+
+CtDocumentModel::ChildrenOrder order_of(const CtDocumentModel& model, const int64_t parentId = 0)
+{
+    CtDocumentModel::ChildrenOrder ret;
+    for (const auto& pChild : model.getNodeById(parentId)->getChildren()) {
+        ret[parentId].push_back(pChild->getNodeId());
+        ret.merge(order_of(model, pChild->getNodeId()));
+    }
+    return ret;
+}
+
+// As the lock of an area does it: its steps are dropped, and then the nodes below its root go
+void lock_area_of(CtDocumentModel& model, CtCommandManager& manager, const int64_t areaId)
+{
+    std::vector<std::pair<int64_t, int64_t>> tree;
+    std::function<void(const CtNodeModel&)> f_add = [&](const CtNodeModel& parent) {
+        for (const auto& pChild : parent.getChildren()) {
+            tree.emplace_back(pChild->getNodeId(), parent.getNodeId());
+            f_add(*pChild);
+        }
+    };
+    f_add(*model.getNodeById(0));
+    manager.forgetArea(areaId, tree);
+    while (not model.getNodeById(areaId)->getChildren().empty()) model.removeNodeWithChildren(model.getNodeById(areaId)->getChildren().front()->getNodeId());
+}
+
+std::unique_ptr<CtCommand> new_move(CtDocumentModel& model, const int64_t nodeId, const int64_t newParentId, const int newPosition)
+{
+    const auto& siblings = model.getNodeById(nodeId)->getParent()->getChildren();
+    int oldPosition{0};
+    while (siblings[static_cast<size_t>(oldPosition)]->getNodeId() != nodeId) ++oldPosition;
+    return std::make_unique<MoveNodeCommand>(&model, nodeId, model.getNodeById(nodeId)->getParent()->getNodeId(), oldPosition, newParentId, newPosition);
+}
+
+} // anonymous namespace
+
+// The nodes 1, 2, 3 and the area 9 with the page 5. The page goes out of the area to the top, and the lock drops this step
+TEST(NodeCommandsTest, ForgetArea_OrderOfTheNodes)
+{
+    for (const bool isSorted : {false, true}) {
+        CtDocumentModel model;
+        CtCommandManager manager;
+        for (const int64_t id : {1, 2, 3, 9}) model.addNode(model.createNode(id), 0, -1);
+        model.addNode(model.createNode(5), 9, -1);
+        if (isSorted) {
+            ASSERT_TRUE(manager.executeCommand(std::make_unique<SortNodesCommand>(&model, 0, CtDocumentModel::ChildrenOrder{{0, {1, 2, 3, 9}}},
+                                                                                  CtDocumentModel::ChildrenOrder{{0, {3, 1, 2, 9}}})));
+        }
+        else ASSERT_TRUE(manager.executeCommand(new_move(model, 3, 0, 0)));
+        ASSERT_TRUE(manager.executeCommand(new_move(model, 5, 0, 0)));
+        lock_area_of(model, manager, 9);
+        const CtDocumentModel::ChildrenOrder locked{{0, {5, 3, 1, 2, 9}}}, undone{{0, {5, 1, 2, 3, 9}}};
+        EXPECT_EQ(locked, order_of(model)) << isSorted;
+        ASSERT_EQ(1u, manager.getUndoStackDescriptions().size());
+        for (int i = 0; i < 2; ++i) {
+            ASSERT_TRUE(manager.undo());
+            EXPECT_EQ(undone, order_of(model)) << isSorted;
+            ASSERT_TRUE(manager.redo());
+            EXPECT_EQ(locked, order_of(model)) << isSorted;
+        }
+    }
+}
+
+// Any steps, some undone, and a lock. The nodes that no dropped step has put somewhere are in the order of before
+TEST(NodeCommandsTest, ForgetArea_OrderAfterAnySteps)
+{
+    const int64_t areaId{1};
+    size_t numKept{0u}, numDropped{0u};
+    for (unsigned seed = 1u; seed <= 3000u; ++seed) {
+        std::mt19937 engine{seed};
+        const auto f_random = [&engine](const size_t count) { return static_cast<size_t>(engine() % static_cast<unsigned>(count)); };
+        CtDocumentModel model;
+        CtCommandManager manager;
+        for (int64_t id = 1; id <= 12; ++id) model.addNode(model.createNode(id), id <= 7 ? 0 : id <= 10 ? areaId : 2, -1);
+        int64_t lastId{12};
+        const auto f_nodes = [&]() {
+            std::vector<int64_t> ids;
+            for (const auto& [parentId, children] : order_of(model)) ids.insert(ids.end(), children.begin(), children.end());
+            return ids;
+        };
+        const auto f_is_below = [&](const int64_t nodeId, const int64_t topId) {
+            for (const CtNodeModel* pNode = model.getNodeById(nodeId).get(); pNode; pNode = pNode->getParent()) if (pNode->getNodeId() == topId) return true;
+            return false;
+        };
+        const auto f_position = [&](const int64_t parentId) { return static_cast<int>(f_random(model.getNodeById(parentId)->getChildren().size() + 2u)) - 1; };
+        const CtDocumentModel::ChildrenOrder first = order_of(model);
+        std::set<int64_t> wereInArea; // the lock forgets how the nodes below them were sorted then
+        for (int i = 0; i < 14; ++i) {
+            const std::vector<int64_t> ids = f_nodes();
+            for (const int64_t id : ids) if (f_is_below(id, areaId)) wereInArea.insert(id);
+            const int64_t nodeId = ids[f_random(ids.size())];
+            const int64_t parentId = 0u == f_random(3u) ? 0 : ids[f_random(ids.size())];
+            switch (f_random(6u)) {
+                case 0:
+                    ++lastId;
+                    ASSERT_TRUE(manager.executeCommand(std::make_unique<AddNodeCommand>(&model, lastId, parentId, f_position(parentId), CtNodeProps{}, CtNodeContent{})));
+                    break;
+                case 1:
+                    if (f_is_below(areaId, nodeId)) break;
+                    ASSERT_TRUE(manager.executeCommand(std::make_unique<DeleteNodeCommand>(&model, nullptr, model.snapshotSubtree(nodeId), std::vector<int64_t>{},
+                                                                                           std::vector<int64_t>{}, 0, -1)));
+                    break;
+                case 2: {
+                    CtDocumentModel::ChildrenOrder oldOrder = order_of(model), newOrder;
+                    if (0u != f_random(2u)) oldOrder = {*oldOrder.begin()};
+                    newOrder = oldOrder;
+                    for (auto& [id, children] : newOrder) std::shuffle(children.begin(), children.end(), engine);
+                    ASSERT_TRUE(manager.executeCommand(std::make_unique<SortNodesCommand>(&model, 0, oldOrder, newOrder)));
+                    break;
+                }
+                default:
+                    if (not f_is_below(parentId, nodeId)) { ASSERT_TRUE(manager.executeCommand(new_move(model, nodeId, parentId, f_position(parentId)))); }
+            }
+        }
+        // All steps are on the list of the undo, or some on the one of the redo
+        const size_t numAll = manager.getUndoStackDescriptions().size();
+        const CtDocumentModel::ChildrenOrder last = order_of(model);
+        const size_t numUndone = f_random(2u) * f_random(numAll + 1u);
+        for (size_t i = 0u; i < numUndone; ++i) ASSERT_TRUE(manager.undo());
+
+        const auto f_steps = [&]() {
+            std::vector<std::string> steps = manager.getUndoStackDescriptions();
+            for (const std::string& step : manager.getRedoStackDescriptions()) steps.push_back(step);
+            return steps;
+        };
+        const std::vector<std::string> stepsBefore = f_steps();
+        lock_area_of(model, manager, areaId);
+        const std::vector<std::string> stepsAfter = f_steps();
+        numKept += stepsAfter.size();
+        numDropped += stepsBefore.size() - stepsAfter.size();
+        std::set<int64_t> droppedIds;
+        bool isDeletionDropped{false};
+        for (const std::string& step : stepsBefore) {
+            if (std::count(stepsBefore.begin(), stepsBefore.end(), step) == std::count(stepsAfter.begin(), stepsAfter.end(), step)) continue;
+            droppedIds.insert(std::stoll(step.substr(1)));
+            isDeletionDropped = isDeletionDropped or std::string::npos != step.find("Delete node");
+        }
+
+        const auto f_expect_order = [&](const CtDocumentModel::ChildrenOrder& expected) {
+            if (isDeletionDropped) return; // it can have had nodes below it too
+            const CtDocumentModel::ChildrenOrder found = order_of(model);
+            for (const auto& [parentId, children] : expected) {
+                const auto it = found.find(parentId);
+                if (found.end() == it or 0u != wereInArea.count(parentId)) continue;
+                const auto f_common = [&](const std::vector<int64_t>& ids, const std::vector<int64_t>& others) {
+                    std::vector<int64_t> ret;
+                    for (const int64_t id : ids) if (0u == droppedIds.count(id) and others.end() != std::find(others.begin(), others.end(), id)) ret.push_back(id);
+                    return ret;
+                };
+                EXPECT_EQ(f_common(children, it->second), f_common(it->second, children)) << "seed " << seed << ", below " << parentId;
+            }
+        };
+        // Back to the first step, to the last one and back: the same each time
+        std::map<size_t, CtDocumentModel::ChildrenOrder> walked;
+        const auto f_walk = [&](const bool isUndo) {
+            for (;;) {
+                const size_t num = manager.getUndoStackDescriptions().size();
+                const auto [it, isNew] = walked.emplace(num, order_of(model));
+                if (not isNew) { ASSERT_EQ(it->second, order_of(model)) << "seed " << seed << " step " << num; }
+                if (not (isUndo ? manager.canUndo() : manager.canRedo())) return;
+                ASSERT_TRUE(isUndo ? manager.undo() : manager.redo()) << "seed " << seed;
+            }
+        };
+        f_walk(true);
+        f_expect_order(first);
+        f_walk(false);
+        f_expect_order(last);
+        f_walk(true);
+        if (HasFailure()) return;
+    }
+    EXPECT_GT(numKept, 1000u);
+    EXPECT_GT(numDropped, 1000u);
 }
 
 TEST(NodeCommandsTest, MoveNodeCmd_ExecuteReordersWithinParent)

@@ -43,7 +43,13 @@ struct CtPlaceChange {
     int64_t nodeId{0};
     int64_t oldParentId{NOT_IN_TREE}; // 0 is the root of the tree
     int64_t newParentId{NOT_IN_TREE};
+    // Among the nodes below the parent, without the node itself. At the end when there are fewer, or with -1
+    int oldPosition{-1};
+    int newPosition{-1};
 };
+
+// The nodes below each parent, in their order
+using CtChildrenOrder = std::map<int64_t, std::vector<int64_t>>;
 
 // Base class for all commands in the command pattern
 class CtCommand {
@@ -87,6 +93,10 @@ public:
     virtual void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const { collectNodeIds(rNodeIds); }
     // The nodes that it adds, deletes or moves, in the order in which it is done
     virtual void collectPlaceChanges(std::vector<CtPlaceChange>& /*rChanges*/) const {}
+    // Takes the positions of these changes, which are the ones of collectPlaceChanges
+    virtual void setPositions(const std::vector<CtPlaceChange>& /*changes*/) {}
+    // The order of the nodes before and after it when it sorts them, or else nullptr
+    virtual std::pair<CtChildrenOrder*, CtChildrenOrder*> getOrders() { return {nullptr, nullptr}; }
     // Drops what it keeps of the nodes for which isInArea is true: the password protected area is locked.
     // False when it cannot be undone or redone without them. By default it can when it does not touch them
     virtual bool forgetArea(int64_t areaId, const std::function<bool(int64_t)>& isInArea);
@@ -272,8 +282,9 @@ public:
     // A password protected area is about to be locked, or is locked while it is deleted. Drops from both
     // stacks what is about the nodes that are, or were then, in the area: undo and redo must not bring back
     // their text. What depends on a dropped command goes too, so that each command that stays finds the
-    // nodes and the text that it has left. parentIds has the parent of each node of the tree, 0 is the root.
-    void forgetArea(int64_t areaId, const std::map<int64_t, int64_t>& parentIds);
+    // nodes and the text that it has left. The places of the nodes in the commands that stay are corrected.
+    // tree has each node and its parent, 0 is the root, and the nodes below a parent are in their order.
+    void forgetArea(int64_t areaId, const std::vector<std::pair<int64_t, int64_t>>& tree);
 
     // The nodes of the commands that touch one of these nodes
     std::set<int64_t> nodesInCommandsOf(const std::set<int64_t>& nodeIds) const;

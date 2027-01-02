@@ -2741,7 +2741,7 @@ protected:
     // Each step that is on the list can be undone and done again
     void expect_all_steps() {
         CtCommandBridge& bridge = *pWin->get_command_bridge();
-        const std::string before = str(pages());
+        const std::string before = str(pages(), true);
         std::set<int64_t> lockedIds;
         for (const int64_t areaId : areaIds) if (areas().is_locked(areaId) and with_id(areaId)) lockedIds.insert(areaId);
         int num{0};
@@ -2751,7 +2751,7 @@ protected:
             for (const int64_t areaId : lockedIds) { ASSERT_TRUE(with_id(areaId)) << "the locked area is gone: " << description; }
         }
         for (; num > 0; --num) { ASSERT_TRUE(bridge.redo()) << "refused: " << manager().getRedoStackDescriptions().at(0); }
-        ASSERT_EQ(before, str(pages()));
+        ASSERT_EQ(before, str(pages(), true));
     }
     void change(const char* name, const std::function<void()>& f_change) {
         log += std::string{name} + ", ";
@@ -2791,7 +2791,7 @@ protected:
         const bool isMovedArea = wasThere and isStill and lastBefore[areaId].parentId != lastAfter[areaId].parentId;
         const bool isAddedArea = not wasThere and isStill;
         if (isTheSame and not isMovedArea and not isAddedArea) {
-            expect_undo_and_redo(str(with_locked(lastBefore, areaId)), str(with_locked(lastAfter, areaId)), false);
+            expect_undo_and_redo(str(with_locked(lastBefore, areaId), true), str(with_locked(lastAfter, areaId), true), true);
             lastBefore = with_locked(lastBefore, areaId);
             lastAfter = with_locked(lastAfter, areaId);
         }
@@ -2824,9 +2824,9 @@ protected:
             if (isUndo and areas().is_locked(nodeId)) { ASSERT_TRUE(after.count(nodeId)) << "the locked area is gone"; }
         }
         ASSERT_TRUE(f_run(not isUndo));
-        ASSERT_EQ(str(before), str(pages()));
+        ASSERT_EQ(str(before, true), str(pages(), true));
         ASSERT_TRUE(f_run(isUndo));
-        ASSERT_EQ(str(after), str(pages()));
+        ASSERT_EQ(str(after, true), str(pages(), true));
         lastAfter.clear();
     }
     void save_document() {
