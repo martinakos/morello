@@ -3030,6 +3030,11 @@ msgstr "Morello는 암호화된 문서를 열지 않습니다. 대신 비밀번�
 msgid "Morello does not open XML documents."
 msgstr "Morello는 XML 문서를 열지 않습니다."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "이 문서에는 더 새로운 버전의 Morello가 필요합니다. 열려면 최신 버전을 설치하세요."
+
 msgid "This is not a document of Morello."
 msgstr "Morello 문서가 아닙니다."
 

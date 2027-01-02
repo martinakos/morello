@@ -3095,6 +3095,11 @@ msgstr "Morello n'ouvre pas les documents chiffrés. Il propose des zones proté
 msgid "Morello does not open XML documents."
 msgstr "Morello n'ouvre pas les documents XML."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Ce document nécessite une version plus récente de Morello. Installez la dernière version pour l'ouvrir."
+
 msgid "This is not a document of Morello."
 msgstr "Ce n'est pas un document Morello."
 

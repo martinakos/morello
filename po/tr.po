@@ -3033,6 +3033,11 @@ msgstr "Morello şifreli belgeleri açmaz. Parola korumalı alanları vardır."
 msgid "Morello does not open XML documents."
 msgstr "Morello XML belgelerini açmaz."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Bu belge için Morello'nun daha yeni bir sürümü gerekiyor. Açmak için en yeni sürümü kurun."
+
 msgid "This is not a document of Morello."
 msgstr "Bu bir Morello belgesi değil."
 

@@ -3033,6 +3033,11 @@ msgstr "Morello は暗号化されたドキュメントを開きません。代�
 msgid "Morello does not open XML documents."
 msgstr "Morello は XML ドキュメントを開きません。"
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "このドキュメントには新しいバージョンの Morello が必要です。開くには最新バージョンをインストールしてください。"
+
 msgid "This is not a document of Morello."
 msgstr "これは Morello のドキュメントではありません。"
 

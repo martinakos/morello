@@ -3029,6 +3029,11 @@ msgstr "குறியாக்கப்பட்ட ஆவணங்களை M
 msgid "Morello does not open XML documents."
 msgstr "XML ஆவணங்களை Morello திறக்காது."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "இந்த ஆவணத்திற்கு Morello இன் புதிய பதிப்பு தேவை. இதைத் திறக்க மிகப் புதிய பதிப்பை நிறுவவும்."
+
 msgid "This is not a document of Morello."
 msgstr "இது Morello ஆவணம் அல்ல."
 

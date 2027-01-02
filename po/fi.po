@@ -3036,6 +3036,11 @@ msgstr "Morello ei avaa salattuja asiakirjoja. Siinä on salasanalla suojattuja 
 msgid "Morello does not open XML documents."
 msgstr "Morello ei avaa XML-asiakirjoja."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Tämä asiakirja vaatii uudemman Morello-version. Asenna uusin versio avataksesi sen."
+
 msgid "This is not a document of Morello."
 msgstr "Tämä ei ole Morellon asiakirja."
 

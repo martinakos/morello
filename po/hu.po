@@ -3034,6 +3034,11 @@ msgstr "A Morello nem nyit meg titkosított dokumentumot. Jelszóval védett ter
 msgid "Morello does not open XML documents."
 msgstr "A Morello nem nyit meg XML-dokumentumot."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Ehhez a dokumentumhoz a Morello újabb verziója szükséges. A megnyitásához telepítse a legújabb verziót."
+
 msgid "This is not a document of Morello."
 msgstr "Ez nem Morello-dokumentum."
 

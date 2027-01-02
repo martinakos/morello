@@ -3029,6 +3029,11 @@ msgstr "Morello एन्क्रिप्ट किए गए दस्ता�
 msgid "Morello does not open XML documents."
 msgstr "Morello XML दस्तावेज़ नहीं खोलता।"
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "इस दस्तावेज़ के लिए Morello का नया संस्करण चाहिए। इसे खोलने के लिए नवीनतम संस्करण इंस्टॉल करें।"
+
 msgid "This is not a document of Morello."
 msgstr "यह Morello का दस्तावेज़ नहीं है।"
 

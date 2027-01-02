@@ -34,6 +34,8 @@
 #include "ct_table_ops.h"
 #include "ct_table_style.h"
 #include "ct_xml_helper.h"
+#include <QFile>
+#include <QtEndian>
 #include <chrono>
 #include <functional>
 #include <thread>
@@ -269,6 +271,18 @@ std::string CtStorageSqlite::_database_problems() const
     }
     ctlog::error("\n=== Database problems report ===\n{}", report.empty() ? std::string{sqlite3_errmsg(_pDb)} : report);
     return str::format(_("The database file %s is corrupt, see log for more details."), _file_path.string());
+}
+
+/*static*/uint32_t CtStorageSqlite::get_format_version(const fs::path& file_path)
+{
+    // From the header, without sqlite: also when another program is writing the file
+    static const QByteArray MAGIC{"SQLite format 3", 16}; // with the 0 at its end
+    static constexpr qsizetype OFFSET{60};
+    QFile file{QString::fromStdString(file_path.string())};
+    if (not file.open(QIODevice::ReadOnly)) return 0u;
+    const QByteArray header = file.read(OFFSET + 4);
+    if (header.size() < OFFSET + 4 or not header.startsWith(MAGIC)) return 0u;
+    return qFromBigEndian<quint32>(header.constData() + OFFSET);
 }
 
 /*static*/std::string CtStorageSqlite::in_use_text(const fs::path& file_path)
@@ -574,6 +588,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
         for (const CtProtectedAreaRecord* const pRecord : areaRecords) write_protected_area(*pRecord);
         const bool has_areas = is_new_file ? not areaRecords.empty() : areas.has_any();
         _write_protected_max_id(has_areas ? areas.max_node_id() : 0);
+        _write_format_version();
         _exec_no_callback("COMMIT");
         if (not is_new_file) _sharedMasters.clear();
         return true;
@@ -586,6 +601,15 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
         }
         return false;
     }
+}
+
+void CtStorageSqlite::_write_format_version()
+{
+    {
+        CHECKED_STMT(stmt, "PRAGMA user_version");
+        if (stmt.row() and stmt.integer(0) == static_cast<int64_t>(FORMAT_VERSION)) return;
+    }
+    _exec_no_callback(("PRAGMA user_version=" + std::to_string(FORMAT_VERSION)).c_str());
 }
 
 void CtStorageSqlite::vacuum()

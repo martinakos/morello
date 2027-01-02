@@ -106,7 +106,9 @@ static CtString changed_outside_text(const fs::path& file_path)
         return start + _("Morello does not open encrypted documents. It has password protected areas.") + "\n" + how;
     }
     switch (fs::get_doc_type_from_file_ext(file_path)) {
-        case CtDocType::SQLite: return "";
+        case CtDocType::SQLite:
+            if (CtStorageSqlite::get_format_version(file_path) <= CtStorageSqlite::FORMAT_VERSION) return "";
+            return start + _("This document needs a newer version of Morello. Install the newest version to open it.");
         case CtDocType::XML: return start + _("Morello does not open XML documents.") + "\n" + how;
         default: return start + _("This is not a document of Morello.");
     }
@@ -253,6 +255,11 @@ bool CtStorageControl::are_new_areas_in_file() const
     if (fs::is_regular_file(file_path) and CtStorageSqlite::is_in_use(file_path)) {
         error = CtStorageSqlite::in_use_text(file_path);
         return nullptr;
+    }
+    // A newer version of the program has written it meanwhile
+    if (is_over_itself) {
+        error = why_not_supported(file_path);
+        if (not error.empty()) return nullptr;
     }
 
     // Written beside, and then put in its place: until then a file that is there stays, and this document can be read from it

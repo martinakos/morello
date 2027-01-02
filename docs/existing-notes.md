@@ -22,6 +22,8 @@ A `.ctb` document needs this even more: the original CherryTree does not support
 
 ![The warning when you open a .ctb document](images/ctb-warning.png)
 
+A later version of Morello can add things that the earlier versions do not know. A document that has them opens only in a version that knows them. Earlier versions say that the document needs a newer Morello, and leave the file as it is.
+
 Morello also copies the document into its [backups](getting-started.md#saving) before it saves it for the first time.
 
 ## What changes in an old document

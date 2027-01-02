@@ -3038,6 +3038,11 @@ msgstr "Morello opent geen versleutelde documenten. Het heeft met een wachtwoord
 msgid "Morello does not open XML documents."
 msgstr "Morello opent geen XML-documenten."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Dit document heeft een nieuwere versie van Morello nodig. Installeer de nieuwste versie om het te openen."
+
 msgid "This is not a document of Morello."
 msgstr "Dit is geen document van Morello."
 

@@ -3031,6 +3031,11 @@ msgstr "Morello öppnar inte krypterade dokument. Det har lösenordsskyddade omr
 msgid "Morello does not open XML documents."
 msgstr "Morello öppnar inte XML-dokument."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Det här dokumentet kräver en nyare version av Morello. Installera den senaste versionen för att öppna det."
+
 msgid "This is not a document of Morello."
 msgstr "Det här är inget Morello-dokument."
 

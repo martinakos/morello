@@ -3028,6 +3028,11 @@ msgstr "لا يفتح Morello المستندات المشفّرة. لكن فيه
 msgid "Morello does not open XML documents."
 msgstr "لا يفتح Morello مستندات XML."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "يحتاج هذا المستند إلى إصدار أحدث من Morello. ثبّت أحدث إصدار لفتحه."
+
 msgid "This is not a document of Morello."
 msgstr "هذا ليس مستندًا من مستندات Morello."
 

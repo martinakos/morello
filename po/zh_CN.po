@@ -3027,6 +3027,11 @@ msgstr "Morello 不能打开加密的文档。它提供受密码保护的区域�
 msgid "Morello does not open XML documents."
 msgstr "Morello 不能打开 XML 文档。"
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "此文档需要更新版本的 Morello。请安装最新版本以打开它。"
+
 msgid "This is not a document of Morello."
 msgstr "这不是 Morello 的文档。"
 

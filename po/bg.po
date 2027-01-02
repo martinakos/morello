@@ -3035,6 +3035,11 @@ msgstr "Morello не отваря шифровани документи. Той 
 msgid "Morello does not open XML documents."
 msgstr "Morello не отваря XML документи."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Този документ изисква по-нова версия на Morello. Инсталирайте най-новата версия, за да го отворите."
+
 msgid "This is not a document of Morello."
 msgstr "Това не е документ на Morello."
 

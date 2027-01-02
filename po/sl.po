@@ -3034,6 +3034,11 @@ msgstr "Morello ne odpira šifriranih dokumentov. Ima območja, zaščitena z ge
 msgid "Morello does not open XML documents."
 msgstr "Morello ne odpira dokumentov XML."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Ta dokument potrebuje novejšo različico programa Morello. Če ga želite odpreti, namestite najnovejšo različico."
+
 msgid "This is not a document of Morello."
 msgstr "To ni dokument programa Morello."
 

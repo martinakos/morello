@@ -3032,6 +3032,11 @@ msgstr "Morello-ն չի բացում գաղտնագրված փաստաթղթեր
 msgid "Morello does not open XML documents."
 msgstr "Morello-ն չի բացում XML փաստաթղթեր։"
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Այս փաստաթղթին պետք է Morello-ի ավելի նոր տարբերակ։ Այն բացելու համար տեղադրեք ամենանոր տարբերակը։"
+
 msgid "This is not a document of Morello."
 msgstr "Սա Morello-ի փաստաթուղթ չէ։"
 

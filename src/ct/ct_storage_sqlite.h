@@ -52,6 +52,12 @@ public:
     CtStorageSqlite(const CtStorageSqlite&) = delete;
     CtStorageSqlite& operator=(const CtStorageSqlite&) = delete;
 
+    // The version of the format, in the user_version of sqlite. It goes up when a document can have something that
+    // the versions of the program before it would lose or could not save. Such a program does not open the document
+    static constexpr uint32_t FORMAT_VERSION{1u};
+    // 0 when the file has none: it is from before the number, or from another program
+    static uint32_t get_format_version(const fs::path& file_path);
+
     // Reads the file without changing anything in the program. Also in another thread
     void set_is_dry_run() { _isDryRun = true; }
 
@@ -163,6 +169,7 @@ private:
 
     // Adds the columns that a file of an older version does not have
     void _fix_db_tables();
+    void _write_format_version();
     std::unordered_set<std::string> _get_table_field_names(const std::string& table_name) const;
 
     void _exec_no_callback(const char* sqlCmd) const;

@@ -3566,6 +3566,11 @@ msgstr "Morello shıfrlanǵan qujattardy ashpaıdy. Onyń qupıa sózben qorǵal
 msgid "Morello does not open XML documents."
 msgstr "Morello XML qujattaryn ashpaıdy."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Būl qūjatqa Morello bağdarlamasynyñ jañaraq nūsqasy kerek. Ony aşu üşın eñ jaña nūsqasyn ornatyñyz."
+
 msgid "This is not a document of Morello."
 msgstr "Bul Morello qujaty emes."
 

@@ -3049,6 +3049,11 @@ msgstr "Το Morello δεν ανοίγει κρυπτογραφημένα έγγ
 msgid "Morello does not open XML documents."
 msgstr "Το Morello δεν ανοίγει έγγραφα XML."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Αυτό το έγγραφο χρειάζεται νεότερη έκδοση του Morello. Εγκαταστήστε τη νεότερη έκδοση για να το ανοίξετε."
+
 msgid "This is not a document of Morello."
 msgstr "Αυτό δεν είναι έγγραφο του Morello."
 

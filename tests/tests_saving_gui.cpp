@@ -466,6 +466,63 @@ TEST_F(SavingTest, LongName)
 }
 #endif // !_WIN32
 
+// ---- The version of the format
+
+TEST_F(SavingTest, FormatVersion)
+{
+    EXPECT_EQ("1|", query(_path, "PRAGMA user_version"));
+    EXPECT_EQ(1u, CtStorageSqlite::get_format_version(_path));
+    EXPECT_EQ(0u, CtStorageSqlite::get_format_version(UT::testCtbDocPath));
+    EXPECT_EQ(0u, CtStorageSqlite::get_format_version(_folder / "nothing.ctbx"));
+    // One without a number gets it with the next save
+    reopen(UT::testCtbDocPath);
+    (void)query(_path, "PRAGMA user_version=0");
+    EXPECT_EQ(0u, CtStorageSqlite::get_format_version(_path));
+    reopen(_path);
+    save_typed("d", "second ");
+    EXPECT_EQ(1u, CtStorageSqlite::get_format_version(_path));
+    EXPECT_TRUE(opens(_path));
+}
+
+TEST_F(SavingTest, DocumentOfANewerVersion)
+{
+    const fs::path newer = _folder / "newer.ctbx";
+    ASSERT_TRUE(fs::copy_file(_path, newer));
+    (void)query(newer, "PRAGMA user_version=2");
+    const std::string bytes = fs::file_get_contents(newer.string());
+    const int numFiles = num_files();
+    EXPECT_NE(std::string::npos, CtStorageControl::why_not_supported(newer).raw().find("newer version"));
+    EXPECT_FALSE(opens(newer));
+    // The document that is open stays, with its changes
+    type("d", "typed ");
+    EXPECT_FALSE(_pWin->file_open(newer, "", ""));
+    EXPECT_EQ(_path, _pWin->get_ct_storage()->get_file_path());
+    EXPECT_TRUE(_pWin->get_file_save_needed());
+    EXPECT_EQ(0u, _pWin->curr_buffer()->get_text().raw().find("typed first "));
+    EXPECT_THROW(_pWin->get_ct_storage()->add_nodes_from_storage(newer, CtTreeIter{}), std::runtime_error);
+    // No backup has taken its place
+    EXPECT_EQ(bytes, fs::file_get_contents(newer.string()));
+    EXPECT_EQ(numFiles, num_files());
+}
+
+// Another computer has a newer version, and has saved the document that is open here
+TEST_F(SavingTest, OpenDocumentIsSavedByANewerVersion)
+{
+    type("d", "typed ");
+    (void)query(_path, "UPDATE node SET name='new name' WHERE name='e'; PRAGMA user_version=2");
+    const std::string bytes = fs::file_get_contents(_path.string());
+    CtString error;
+    EXPECT_FALSE(save(error));
+    EXPECT_FALSE(save_as(_path, error));
+    EXPECT_NE(std::string::npos, error.raw().find("newer version")) << error.raw();
+    EXPECT_FALSE(_pWin->file_open(_path, "", "", true/*is_reload*/));
+    EXPECT_EQ(0u, _pWin->curr_buffer()->get_text().raw().find("typed first "));
+    EXPECT_EQ(bytes, fs::file_get_contents(_path.string()));
+    // What was typed can go into another file
+    EXPECT_TRUE(save_as(_folder / "other.ctbx", error)) << error.raw();
+    EXPECT_NE(std::string::npos, query(_folder / "other.ctbx", ALL_ROWS).find("typed first "));
+}
+
 // ---- A damaged document, opened from its backup. The parameters: the length of the name, whether the backup is good
 
 class DamagedDocumentTest : public SavingTest

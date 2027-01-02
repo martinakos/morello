@@ -2974,6 +2974,11 @@ msgstr ""
 msgid "Morello does not open XML documents."
 msgstr ""
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr ""
+
 msgid "This is not a document of Morello."
 msgstr ""
 

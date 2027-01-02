@@ -3045,6 +3045,11 @@ msgstr "Morello nu deschide documente criptate. Are zone protejate cu parolă."
 msgid "Morello does not open XML documents."
 msgstr "Morello nu deschide documente XML."
 
+msgid ""
+"This document needs a newer version of Morello. Install the newest version to "
+"open it."
+msgstr "Acest document are nevoie de o versiune mai nouă de Morello. Instalați cea mai nouă versiune pentru a-l deschide."
+
 msgid "This is not a document of Morello."
 msgstr "Acesta nu este un document Morello."
 
